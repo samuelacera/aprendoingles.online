@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { logout } from "@/app/auth/actions";
+import { getCourseBySlug } from "@/sanity/queries";
 
 export const metadata: Metadata = {
   title: "Mi cuenta",
@@ -26,6 +27,17 @@ export default async function MiCuentaPage() {
     .eq("user_id", user.id)
     .eq("active", true)
     .order("enrolled_at", { ascending: false });
+
+  // Real titles from Sanity (private courses included: getCourseBySlug checks
+  // the session against their allowlist). The slug is only a fallback.
+  const titles = new Map(
+    await Promise.all(
+      (enrollments ?? []).map(async (e) => {
+        const course = await getCourseBySlug(e.course_slug).catch(() => null);
+        return [e.course_slug, course?.title ?? null] as const;
+      }),
+    ),
+  );
 
   const { data: progress } = await supabase
     .from("lesson_progress")
@@ -110,8 +122,8 @@ export default async function MiCuentaPage() {
                         {enrollment.enrollment_type === "free" ? "Gratuito" : "Premium"}
                       </span>
                     </div>
-                    <h3 className="font-display font-semibold text-foreground group-hover:text-gold transition-colors mb-2 capitalize">
-                      {enrollment.course_slug.replace(/-/g, " ").replace("ingles para ", "Inglés para ")}
+                    <h3 className="font-display font-semibold text-foreground group-hover:text-gold transition-colors mb-2">
+                      {titles.get(enrollment.course_slug) ?? enrollment.course_slug.replace(/-/g, " ")}
                     </h3>
                     <div className="flex items-center gap-4 text-sm text-foreground/40">
                       {courseProgress && (
