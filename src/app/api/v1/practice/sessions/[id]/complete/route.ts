@@ -102,7 +102,7 @@ export async function POST(
     const words = countLearnerWords(transcript);
     const update =
       words < MIN_WORDS
-        ? tooShort(durationSeconds)
+        ? tooShort(durationSeconds, scenario.inPerson)
         : await evaluateCall({
             scenario,
             englishLevel: row.english_level ?? "B1",
@@ -120,6 +120,9 @@ export async function POST(
               corrections: e.corrections,
               phrases_used: e.phrases_used,
               next_focus: e.next_focus,
+              steps: e.steps,
+              level_note: e.level_note,
+              must_fix: e.must_fix,
               guided: row.guided === true,
             },
             evaluator_model: EVALUATOR_MODEL,
@@ -165,7 +168,7 @@ export async function POST(
   });
 }
 
-function tooShort(durationSeconds: number) {
+function tooShort(durationSeconds: number, inPerson: boolean) {
   return {
     overall_score: 0,
     goal_achieved: false,
@@ -174,12 +177,14 @@ function tooShort(durationSeconds: number) {
     feedback: {
       summary:
         durationSeconds < 20
-          ? "La llamada ha sido demasiado corta para darte una nota. Vuelve a llamar y lánzate: equivocarse aquí es gratis."
+          ? `La ${inPerson ? "conversación" : "llamada"} ha sido demasiado corta para darte una nota. Repítela y lánzate: equivocarse aquí es gratis.`
           : "Apenas te hemos oído hablar, así que no hay mucho que corregir. Prueba otra vez y habla tú más que el personaje.",
       strengths: [],
       corrections: [],
       phrases_used: [],
-      next_focus: "Abre la llamada con tu nombre, tu empresa y el motivo en una sola frase.",
+      next_focus: inPerson
+        ? "Empieza por decir tu nombre, quién eres y qué vais a hacer, en una sola frase."
+        : "Abre la llamada con tu nombre, tu empresa y el motivo en una sola frase.",
     },
     evaluator_model: null,
   };

@@ -13,6 +13,14 @@ import {
 export const dynamic = "force-dynamic";
 export const OPTIONS = apiOptions;
 
+/**
+ * A friendly goodbye followed by "mission not achieved" felt unfair to
+ * learners. Before leaving on good terms the character gives one natural
+ * chance to go on, without saying what is missing.
+ */
+const CLOSING_NUDGE =
+  "FIRST GOODBYE RULE (it overrides any other instruction about how the conversation ends): the first time the conversation is about to end, whether YOU are about to say goodbye or THE LEARNER says goodbye, thanks you or says that is everything, check whether they have achieved everything they are trying to achieve. If something is missing, do not say goodbye and do not end the conversation: answer with one short, natural question that fits your character and gives them another chance, for example \"Oh, is that everything? Nothing else you need to ask me?\" or \"Before you go, was there anything else?\". Never say what is missing. That turn is a question, not a goodbye: NEVER use end_call in it, stay and wait for their answer. Then carry on normally with whatever they ask. Do it only once: the second time, say goodbye. Skip it only if they were rude or pushy, or if they have really covered everything.";
+
 const slug = (v: unknown) =>
   typeof v === "string" && /^[a-z0-9-]{1,120}$/.test(v) ? v : null;
 
@@ -112,7 +120,7 @@ export async function POST(request: Request) {
         persona: scenario.persona,
         scenario: scenario.scenario,
         learner_goal: scenario.learnerGoal,
-        behaviour: scenario.behaviour,
+        behaviour: `${scenario.behaviour}\n${CLOSING_NUDGE}`,
         learner_name: learnerName,
         english_level: englishLevel,
       },
@@ -141,7 +149,7 @@ export async function GET(request: Request) {
     const admin = createAdminClient();
     const { data, error } = await admin
       .from("practice_sessions")
-      .select("id, started_at, duration_seconds, overall_score, goal_achieved, cefr_estimate, scores, guided:feedback->guided")
+      .select("id, started_at, duration_seconds, overall_score, goal_achieved, cefr_estimate, scores, guided:feedback->guided, steps:feedback->steps")
       .eq("user_id", user.id)
       .eq("course_slug", courseSlug)
       .eq("lesson_slug", lessonSlug)

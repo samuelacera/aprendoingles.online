@@ -73,6 +73,8 @@ export interface SanityPracticeBrief {
   mustUse: string[];
   characterName: string;
   characterRole: string;
+  /** Face-to-face scene (a ward, a meeting room), not a phone call. */
+  inPerson?: boolean;
 }
 
 export interface SanityChapter {
@@ -247,7 +249,8 @@ const LESSON_FULL_PROJECTION = `{${LESSON_BASE_FIELDS}
     mission,
     "mustUse": coalesce(mustUse, []),
     characterName,
-    characterRole
+    characterRole,
+    "inPerson": coalesce(inPerson, false)
   }, null)
 }`;
 

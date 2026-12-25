@@ -37,6 +37,9 @@ export const Evaluation = z.object({
   ),
   phrases_used: z.array(z.string()),
   next_focus: z.string(),
+  steps: z.array(z.object({ step: z.string(), status: z.enum(["done", "almost", "pending"]), tip: z.string(), phrase: z.string() })),
+  level_note: z.string(),
+  must_fix: z.string().nullable(),
 });
 
 export type EvaluationResult = z.infer<typeof Evaluation>;
@@ -53,7 +56,14 @@ Scale for each 0-10 score: 0-3 blocks communication or ignores the method, 4-5 g
 
 cefr_estimate: the CEFR level their speaking shows in THIS call.
 
-Write summary, strengths, corrections.why and next_focus in Spanish (Spain), second person (tú), warm and direct, no fluff. summary: 2-3 sentences. strengths: 2-3 concrete things, quoting them when possible. corrections: up to 5, the ones that matter most for a professional; "said" quotes the learner verbatim from the transcript, "better" is the natural English a native professional would use, "why" one short line in Spanish. phrases_used: the requested expressions they actually used (or a close variant of), each copied exactly as written in the list, character for character. next_focus: one concrete thing to practise on the next call.`;
+Write summary, strengths, corrections.why and next_focus in Spanish (Spain), second person (tú), warm and direct, no fluff. summary: 2-3 sentences. strengths: 2-3 concrete things, quoting them when possible. corrections: up to 5, the ones that matter most for a professional; "said" quotes the learner verbatim from the transcript, "better" is the natural English a native professional would use, "why" one short line in Spanish. phrases_used: the requested expressions they actually used (or a close variant of), each copied exactly as written in the list, character for character; if a key part is missing (they asked the name but not the date of birth), it was not used. next_focus: one concrete thing to practise on the next call.
+
+The learner does not see the numbers first: they see which steps of the method they completed and what to do next. They must leave knowing what worked and wanting to try again, without being told anything false.
+- steps: exactly one per skill criterion, in the same order. step: the criterion as a short action in Spanish, max 8 words, infinitive ("Preguntar por las alergias y la reacción"). status: "done" = they did what matters in that criterion, even with imperfect English or a minor detail missing; "almost" = they did a real part of it but something that matters is missing (asked about allergies but not what the reaction was); "pending" = they didn't do it, or did the opposite. Be honest: "almost" is not a consolation prize. tip: if not "done", one short Spanish line on exactly what was missing, starting from what they did do when there is something; if "done", "". phrase: if not "done", one natural English sentence, at their level, that would have completed it; if "done", "".
+- corrections: order them by importance, the single most useful one first. Never invent names for the learner: write [your name].
+- level_note: one Spanish sentence about their English measured against their OWN level, not a native's: what is already solid at that level and the one thing that would take them to the next.
+- must_fix: only if they said something that would be unsafe or seriously harmful in the real job (false reassurance about a new symptom, a wrong dose, a guarantee they can't give): one calm Spanish sentence with what to do instead. Otherwise null.
+- summary: start with what they achieved, then what was missing. Never use words like "suspenso", "fracaso" or "mal".`;
 
 /** ElevenLabs' expressive TTS leaves audio tags like "[slow]" in the text. */
 export function stripAudioTags(text: string) {
@@ -93,6 +103,9 @@ export async function evaluateCall(input: {
     `Lesson: ${scenario.lessonTitle}`,
     `Learner's declared English level: ${englishLevel}`,
     `Call duration: ${durationSeconds}s`,
+    ...(scenario.inPerson
+      ? ["Setting: this role-play is a FACE-TO-FACE conversation, not a phone call. In your Spanish feedback say «conversación», never «llamada» nor «colgar»."]
+      : []),
     guided
       ? "Guided mode: ON. The learner saw on-screen suggestions of what to say during the call. Grade what they said as usual, but weigh fluency and vocabulary knowing some lines may be read from screen, and in the summary note briefly (in Spanish) that it was a guided call and suggest trying it without help when ready."
       : "Guided mode: OFF (no on-screen help).",

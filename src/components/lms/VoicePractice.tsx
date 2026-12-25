@@ -30,7 +30,43 @@ interface Report {
     phrases_used: string[];
     next_focus: string;
     guided?: boolean;
+    /** Since 25-12-2026; older sessions don't have them. */
+    steps?: Step[];
+    level_note?: string;
+    must_fix?: string | null;
   } | null;
+}
+
+/** One step of the lesson's method, as graded in a session. */
+interface Step {
+  step: string;
+  status: "done" | "almost" | "pending";
+  tip: string;
+  phrase: string;
+}
+
+const STATUS = {
+  done: { icon: "✓", color: "text-green-500", sr: "Conseguido: ", fill: "100%" },
+  almost: { icon: "◐", color: "text-gold", sr: "A medias: ", fill: "50%" },
+  pending: { icon: "○", color: "text-foreground/50", sr: "Pendiente: ", fill: "0%" },
+} as const;
+const ORDER: Step["status"][] = ["done", "almost", "pending"];
+
+const count = (steps: Step[], status: Step["status"]) => steps.filter((s) => s.status === status).length;
+/** A half-done step counts half. */
+const points = (steps: Step[]) => count(steps, "done") + count(steps, "almost") / 2;
+
+/** "2 conseguidos, 3 a medias y 1 pendiente" */
+function stepsSummary(steps: Step[]) {
+  const d = count(steps, "done");
+  const a = count(steps, "almost");
+  const p = count(steps, "pending");
+  const parts = [
+    d && `${d} ${d === 1 ? "conseguido" : "conseguidos"}`,
+    a && `${a} a medias`,
+    p && `${p} ${p === 1 ? "pendiente" : "pendientes"}`,
+  ].filter(Boolean) as string[];
+  return parts.length > 1 ? `${parts.slice(0, -1).join(", ")} y ${parts.at(-1)}` : parts[0];
 }
 
 interface Suggestion {
@@ -54,6 +90,36 @@ interface HistoryItem {
   overall_score: number | null;
   goal_achieved: boolean | null;
   guided?: boolean | null;
+  steps?: Step[] | null;
+}
+
+/** Words for a phone call or for a face-to-face scene (practice.inPerson). */
+function wordsFor(inPerson?: boolean) {
+  return inPerson
+    ? {
+        noun: "conversación",
+        plural: "conversaciones",
+        how: "¿Cómo quieres practicar?",
+        leaves: "puede dar por terminada la conversación, como en la vida real.",
+        prepare: "Prepárala antes de empezar y aprovéchala.",
+        start: "Empezar la conversación",
+        again: "Repetir la conversación",
+        end: "Terminar",
+        theyLeft: "ha terminado la conversación.",
+        finished: "Conversación terminada.",
+      }
+    : {
+        noun: "llamada",
+        plural: "llamadas",
+        how: "¿Cómo quieres llamar?",
+        leaves: "puede colgarte, como en la vida real.",
+        prepare: "Prepárala antes de marcar y aprovéchala.",
+        start: "Llamar ahora",
+        again: "Volver a llamar",
+        end: "Colgar",
+        theyLeft: "ha colgado.",
+        finished: "Llamada terminada.",
+      };
 }
 
 type ScoreKey = "task" | "skill" | "fluency" | "grammar" | "vocabulary" | "clarity";
@@ -82,6 +148,7 @@ export default function VoicePractice(props: Props) {
 }
 
 function VoicePracticeInner({ courseSlug, lessonSlug, practice }: Props) {
+  const w = wordsFor(practice.inPerson);
   const [stage, setStage] = useState<Stage>("brief");
   const [error, setError] = useState<string | null>(null);
   const [needsLogin, setNeedsLogin] = useState(false);
@@ -171,17 +238,17 @@ function VoicePracticeInner({ courseSlug, lessonSlug, practice }: Props) {
         }
       } catch (e) {
         if (!alive.current) return;
-        setError(e instanceof Error ? e.message : "No se pudo evaluar la llamada.");
+        setError(e instanceof Error ? e.message : `No se pudo evaluar la ${practice.inPerson ? "conversación" : "llamada"}.`);
         setStage("brief");
         return;
       }
       await new Promise((res) => setTimeout(res, 3000));
     }
     if (alive.current) {
-      setError("La nota está tardando más de la cuenta. Recarga en un minuto: la llamada queda guardada.");
+      setError("La nota está tardando más de la cuenta. Recarga en un minuto: la práctica queda guardada.");
       setStage("brief");
     }
-  }, [loadHistory]);
+  }, [loadHistory, practice.inPerson]);
   const gradeRef = useRef(grade);
   useEffect(() => {
     gradeRef.current = grade;
@@ -201,7 +268,7 @@ function VoicePracticeInner({ courseSlug, lessonSlug, practice }: Props) {
     },
     onError: (message) => {
       console.error("[practice]", message);
-      if (alive.current) setError("Se ha cortado la llamada. Revisa tu conexión y el micrófono.");
+      if (alive.current) setError(`Se ha cortado la ${w.noun}. Revisa tu conexión y el micrófono.`);
     },
     onMessage: ({ message, role }) => {
       // Expressive TTS leaves audio tags like "[slow]" in the text.
@@ -288,7 +355,7 @@ function VoicePracticeInner({ courseSlug, lessonSlug, practice }: Props) {
         setNeedsLogin(true);
         return setStage("brief");
       }
-      if (!r.ok) throw new Error(j?.error?.message || "La llamada no está disponible ahora.");
+      if (!r.ok) throw new Error(j?.error?.message || "La práctica no está disponible ahora.");
 
       sessionId.current = j.sessionId;
       setMaxSeconds(j.maxSeconds ?? 300);
@@ -303,14 +370,15 @@ function VoicePracticeInner({ courseSlug, lessonSlug, practice }: Props) {
       });
     } catch (e) {
       console.error("[practice]", e);
-      setError(e instanceof Error ? e.message : "La llamada no está disponible ahora.");
+      setError(e instanceof Error ? e.message : "La práctica no está disponible ahora.");
       setStage("brief");
     }
   }
 
   const remaining = Math.max(0, maxSeconds - seconds);
   const pending = practice.mustUse.filter((p) => !saidIt(p, mySpeech));
-  const lastScore = history.find((h) => h.overall_score != null)?.overall_score ?? null;
+  const lastSteps = history[0]?.steps?.length ? history[0].steps : null;
+  const previous = history.find((h) => h.id !== report?.id);
 
   return (
     <section aria-labelledby="practice-title" className="rounded-2xl border border-line bg-surface p-4 sm:p-7">
@@ -366,7 +434,7 @@ function VoicePracticeInner({ courseSlug, lessonSlug, practice }: Props) {
           )}
 
           <fieldset>
-            <legend className="text-sm font-semibold">¿Cómo quieres llamar?</legend>
+            <legend className="text-sm font-semibold">{w.how}</legend>
             <div className="mt-2 grid gap-2 sm:grid-cols-2">
               {[
                 { value: true, title: "Guiada", text: "Mientras hablas te salen ideas de qué decir. Ideal para empezar." },
@@ -398,17 +466,16 @@ function VoicePracticeInner({ courseSlug, lessonSlug, practice }: Props) {
           </fieldset>
 
           <ul className="space-y-1 text-sm text-foreground/60">
-            <li>· La llamada es en inglés y dura 5 minutos como máximo.</li>
-            <li>· {practice.characterName} puede colgarte, como en la vida real.</li>
-            <li>· Al terminar recibes tu nota de inglés y de la habilidad, con correcciones.</li>
+            <li>· La {w.noun} es en inglés y dura 5 minutos como máximo.</li>
+            <li>· {practice.characterName} {w.leaves}</li>
+            <li>· Al terminar ves qué pasos has conseguido y cómo mejorar tu inglés y la habilidad.</li>
           </ul>
 
           <CostNote>
-            Cada minuto de llamada cuesta {euros(voiceCost(60))} y el análisis de tu llamada,{" "}
-            {euros(ANALYSIS_EUR)}: una llamada entera sale por hasta{" "}
+            Cada minuto de {w.noun} cuesta {euros(voiceCost(60))} y su análisis,{" "}
+            {euros(ANALYSIS_EUR)}: una {w.noun} entera sale por hasta{" "}
             {euros(voiceCost(maxSeconds) + ANALYSIS_EUR)}
-            {(guided ?? true) && <>, más {euros(HINT_EUR)} por cada ronda de ideas en modo guiado</>}. Prepárala
-            antes de marcar y aprovéchala.
+            {(guided ?? true) && <>, más {euros(HINT_EUR)} por cada ronda de ideas en modo guiado</>}. {w.prepare}
           </CostNote>
 
           {error && (
@@ -436,12 +503,13 @@ function VoicePracticeInner({ courseSlug, lessonSlug, practice }: Props) {
               disabled={stage === "connecting"}
               className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-gold px-6 py-3 font-semibold text-ink transition hover:bg-gold-light disabled:opacity-60 sm:w-auto"
             >
-              <PhoneIcon />
-              {stage === "connecting" ? "Conectando…" : history.length ? "Volver a llamar" : "Llamar ahora"}
+              {practice.inPerson ? <MicIcon /> : <PhoneIcon />}
+              {stage === "connecting" ? "Conectando…" : history.length ? w.again : w.start}
             </button>
-            {lastScore != null && (
+            {lastSteps && (
               <span className="text-sm text-foreground/60">
-                Tu última nota: <strong className="text-foreground">{lastScore}/100</strong>
+                La última vez:{" "}
+                <strong className="text-foreground">{stepsSummary(lastSteps)}</strong>
               </span>
             )}
           </div>
@@ -458,7 +526,7 @@ function VoicePracticeInner({ courseSlug, lessonSlug, practice }: Props) {
               }`}
               aria-hidden
             >
-              <PhoneIcon />
+              {practice.inPerson ? <MicIcon /> : <PhoneIcon />}
             </span>
             <div className="min-w-0 flex-1">
               <p className="truncate font-semibold">{practice.characterName}</p>
@@ -472,7 +540,7 @@ function VoicePracticeInner({ courseSlug, lessonSlug, practice }: Props) {
               </p>
               <p
                 className="mt-1 rounded-full border border-gold/40 px-2.5 py-0.5 font-mono text-xs font-bold tabular-nums text-gold"
-                aria-label="Coste de IA de esta llamada"
+                aria-label={`Coste de IA de esta ${w.noun}`}
               >
                 IA: {euros(voiceCost(seconds) + hintsUsed * HINT_EUR)}
               </p>
@@ -539,7 +607,7 @@ function VoicePracticeInner({ courseSlug, lessonSlug, practice }: Props) {
               onClick={() => conv.endSession()}
               className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-red-600 px-6 py-3 font-semibold text-white transition hover:bg-red-700 sm:w-auto"
             >
-              Colgar
+              {w.end}
             </button>
           </div>
         </div>
@@ -550,9 +618,9 @@ function VoicePracticeInner({ courseSlug, lessonSlug, practice }: Props) {
         <div className="mt-8 flex flex-col items-center gap-3 py-8 text-center">
           <span className="h-10 w-10 animate-spin rounded-full border-4 border-gold/30 border-t-gold" aria-hidden />
           <p className="font-semibold">
-            {hungUpBy === "them" ? `${practice.characterName} ha colgado.` : "Llamada terminada."} Corrigiendo…
+            {hungUpBy === "them" ? `${practice.characterName} ${w.theyLeft}` : w.finished} Corrigiendo…
           </p>
-          <p className="text-sm text-foreground/60">Revisamos tu inglés y cómo has llevado la llamada. Tarda unos segundos.</p>
+          <p className="text-sm text-foreground/60">Revisamos tu inglés y cómo has llevado la {w.noun}. Tarda unos segundos.</p>
         </div>
       )}
 
@@ -561,7 +629,7 @@ function VoicePracticeInner({ courseSlug, lessonSlug, practice }: Props) {
         <ResultView
           report={report}
           practice={practice}
-          hungUpBy={hungUpBy}
+          previousSteps={previous?.steps ?? null}
           fallbackSeconds={seconds}
           hintsUsed={hintsUsed}
           onRetry={() => setStage("brief")}
@@ -570,12 +638,17 @@ function VoicePracticeInner({ courseSlug, lessonSlug, practice }: Props) {
 
       {history.length > 1 && stage !== "live" && (
         <div className="mt-8 border-t border-line pt-5">
-          <p className="text-sm font-semibold">Tus llamadas en esta lección</p>
+          <p className="text-sm font-semibold">Tus {w.plural} en esta lección</p>
           <ol className="mt-3 flex flex-wrap gap-2">
             {[...history].reverse().map((h, i) => (
               <li key={h.id} className="rounded-lg border border-line bg-surface-2 px-3 py-2 text-center text-xs">
                 <span className="block text-foreground/50">#{i + 1}</span>
-                <span className="block font-mono text-base font-semibold">{h.overall_score ?? "–"}</span>
+                <span className="block font-mono text-base font-semibold">
+                  {h.goal_achieved ? "✓" : h.steps?.length ? "◐" : "–"}
+                </span>
+                {h.steps?.length ? (
+                  <span className="block text-[10px] text-foreground/60">{count(h.steps, "done")} conseguidos</span>
+                ) : null}
                 {h.guided && <span className="block text-[10px] text-gold">guiada</span>}
               </li>
             ))}
@@ -586,85 +659,67 @@ function VoicePracticeInner({ courseSlug, lessonSlug, practice }: Props) {
   );
 }
 
+/** Encouraging, but never says it went well when it didn't. */
+function headline(goalAchieved: boolean | null, pts: number, total: number) {
+  if (goalAchieved) return "¡Misión conseguida!";
+  if (!total) return "Primer contacto hecho";
+  if (pts / total >= 0.5) return "Te ha faltado poco";
+  return "Ya has roto el hielo";
+}
+
 function ResultView({
   report,
   practice,
-  hungUpBy,
+  previousSteps,
   fallbackSeconds,
   hintsUsed,
   onRetry,
 }: {
   report: Report;
   practice: SanityPracticeBrief;
-  hungUpBy: "me" | "them" | null;
+  previousSteps: Step[] | null;
   fallbackSeconds: number;
   hintsUsed: number;
   onRetry: () => void;
 }) {
+  const w = wordsFor(practice.inPerson);
   const f = report.feedback;
   const secs = Math.round(report.durationSeconds ?? fallbackSeconds);
   const callCost = voiceCost(secs);
   const hintsCost = hintsUsed * HINT_EUR;
   const used = new Set((f?.phrases_used ?? []).map((p) => p.trim().toLowerCase()));
+  const steps = f?.steps ?? [];
+  const improved = previousSteps?.length === steps.length && points(steps) > points(previousSteps);
+  const sorted = ORDER.flatMap((status) => steps.filter((s) => s.status === status));
+  const [first, ...others] = f?.corrections ?? [];
   return (
     <div className="mt-6 space-y-6">
-      <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-foreground/50">Nota</p>
-          <p className="font-display text-5xl font-bold text-gold">
-            {report.overall ?? 0}
-            <span className="text-2xl text-foreground/40">/100</span>
-          </p>
-        </div>
-        <span
-          className={`rounded-full px-3 py-1 text-sm font-semibold ${
-            report.goalAchieved ? "bg-green-500/15 text-green-500" : "bg-overlay text-foreground/60"
-          }`}
-        >
-          {report.goalAchieved ? "✓ Misión conseguida" : "Misión no conseguida"}
-        </span>
-        {f?.guided && (
-          <span className="rounded-full border border-gold/40 px-3 py-1 text-sm text-gold">Llamada guiada</span>
-        )}
-        {report.cefr && (
-          <span className="rounded-full border border-line px-3 py-1 text-sm">
-            Nivel en esta llamada: <strong>{report.cefr}</strong>
-          </span>
-        )}
-        {hungUpBy === "them" && !report.goalAchieved && (
-          <span className="text-sm text-foreground/60">{practice.characterName} te colgó.</span>
+      <div>
+        <h3 className="font-display text-2xl font-bold sm:text-3xl">
+          {headline(report.goalAchieved, points(steps), steps.length)}
+        </h3>
+        {steps.length > 0 && (
+          <>
+            <p className="mt-1 text-foreground/70">
+              Tus {steps.length} pasos: <strong className="text-gold">{stepsSummary(steps)}</strong>.
+              {improved && " Mejor que la última vez."}
+            </p>
+            <div className="mt-3 flex gap-1.5" aria-hidden>
+              {sorted.map((s) => (
+                <span key={s.step} className="h-2 flex-1 overflow-hidden rounded-full bg-overlay">
+                  <span className="block h-full bg-gold" style={{ width: STATUS[s.status].fill }} />
+                </span>
+              ))}
+            </div>
+          </>
         )}
       </div>
 
       {f?.summary && <p className="text-foreground/80">{f.summary}</p>}
 
-      {report.scores && (
-        <div className="grid gap-x-8 gap-y-3 sm:grid-cols-2">
-          {SCORE_LABELS.map((s) => (
-            <div key={s.key}>
-              <div className="flex justify-between text-sm">
-                <span>
-                  {s.label}
-                  <span className="ml-1 text-xs text-foreground/40">
-                    {s.group === "skill" ? "habilidad" : "inglés"}
-                  </span>
-                </span>
-                <span className="font-mono">{report.scores![s.key]}/10</span>
-              </div>
-              <div className="mt-1 h-2 overflow-hidden rounded-full bg-overlay">
-                <div
-                  className="h-full rounded-full bg-gold"
-                  style={{ width: `${(report.scores![s.key] ?? 0) * 10}%` }}
-                />
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-
       {f && f.strengths.length > 0 && (
         <div>
-          <h3 className="font-semibold">Lo que has hecho bien</h3>
+          <h4 className="font-semibold">Lo que has hecho bien</h4>
           <ul className="mt-2 space-y-1 text-sm text-foreground/80">
             {f.strengths.map((s) => (
               <li key={s}>✓ {s}</li>
@@ -673,24 +728,66 @@ function ResultView({
         </div>
       )}
 
-      {f && f.corrections.length > 0 && (
+      {steps.length > 0 && (
         <div>
-          <h3 className="font-semibold">Cómo sonaría mejor</h3>
-          <ul className="mt-3 space-y-3">
-            {f.corrections.map((c) => (
-              <li key={c.said} className="rounded-xl border border-line bg-surface-2 p-4 text-sm">
-                <p className="text-foreground/50 line-through decoration-red-500/60">{c.said}</p>
-                <p className="mt-1 font-semibold">{c.better}</p>
-                <p className="mt-1 text-foreground/60">{c.why}</p>
+          <h4 className="font-semibold">Tus pasos</h4>
+          <ul className="mt-3 space-y-2 text-sm">
+            {sorted.map((s) => (
+              <li key={s.step} className="flex gap-3 rounded-xl border border-line bg-surface-2 p-3">
+                <span className={STATUS[s.status].color} aria-hidden>
+                  {STATUS[s.status].icon}
+                </span>
+                <div className="min-w-0">
+                  <p className="font-semibold">
+                    <span className="sr-only">{STATUS[s.status].sr}</span>
+                    {s.step}
+                  </p>
+                  {s.status !== "done" && s.tip && <p className="mt-0.5 text-foreground/70">{s.tip}</p>}
+                  {s.status !== "done" && s.phrase && <p className="mt-1 text-gold">«{s.phrase}»</p>}
+                </div>
               </li>
             ))}
           </ul>
         </div>
       )}
 
+      {f?.must_fix && (
+        <p className="rounded-xl border border-gold bg-surface-2 px-4 py-3 text-sm">
+          <strong>Imprescindible para la próxima:</strong> {f.must_fix}
+        </p>
+      )}
+
+      {(f?.level_note || report.cefr) && (
+        <div>
+          <h4 className="font-semibold">Tu inglés{report.cefr && <>: nivel {report.cefr} en esta {w.noun}</>}</h4>
+          {f?.level_note && <p className="mt-1 text-sm text-foreground/80">{f.level_note}</p>}
+        </div>
+      )}
+
+      {first && (
+        <div>
+          <h4 className="font-semibold">La mejora que más se va a notar</h4>
+          <ul className="mt-3">
+            <Correction c={first} />
+          </ul>
+          {others.length > 0 && (
+            <details className="mt-3">
+              <summary className="cursor-pointer py-2 text-sm font-semibold text-gold">
+                Ver {others.length === 1 ? "otra mejora" : `otras ${others.length} mejoras`}
+              </summary>
+              <ul className="mt-2 space-y-3">
+                {others.map((c) => (
+                  <Correction key={c.said} c={c} />
+                ))}
+              </ul>
+            </details>
+          )}
+        </div>
+      )}
+
       {practice.mustUse.length > 0 && (
         <div>
-          <h3 className="font-semibold">Expresiones de la lección</h3>
+          <h4 className="font-semibold">Expresiones de la lección</h4>
           <ul className="mt-2 space-y-1 text-sm">
             {practice.mustUse.map((p) => {
               const ok = used.has(p.trim().toLowerCase());
@@ -706,25 +803,63 @@ function ResultView({
 
       {f?.next_focus && (
         <p className="rounded-xl border border-gold/30 bg-gold/10 px-4 py-3 text-sm">
-          <strong>Para la próxima llamada:</strong> {f.next_focus}
+          <strong>Para la próxima {w.noun}:</strong> {f.next_focus}
         </p>
       )}
-
-      <CostNote>
-        Esta llamada de {Math.floor(secs / 60)} min {secs % 60} s ha costado {euros(callCost)}
-        {hintsUsed > 0 && <>, las {hintsUsed} rondas de ideas {euros(hintsCost)}</>} y su análisis,{" "}
-        {euros(ANALYSIS_EUR)}:{" "}
-        <strong className="text-foreground">{euros(callCost + hintsCost + ANALYSIS_EUR)}</strong> en total.
-      </CostNote>
 
       <button
         type="button"
         onClick={onRetry}
         className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-gold sm:w-auto px-6 py-3 font-semibold text-ink transition hover:bg-gold-light"
       >
-        <PhoneIcon /> Repetir la llamada
+        {!practice.inPerson && <PhoneIcon />}
+        {points(steps) < steps.length ? "Repetir y rematar los pasos" : `Repetir la ${w.noun}`}
       </button>
+
+      {report.scores && (
+        <details>
+          <summary className="cursor-pointer py-2 text-sm text-foreground/60">Ver el detalle por apartados</summary>
+          <p className="mt-1 text-sm text-foreground/60">
+            Aquí un 10 es un profesional que habla como un nativo: con un B1, lo normal es moverse entre 4 y 6.
+          </p>
+          <div className="mt-3 grid gap-x-8 gap-y-3 sm:grid-cols-2">
+            {SCORE_LABELS.map((s) => (
+              <div key={s.key}>
+                <div className="flex justify-between text-sm">
+                  <span>
+                    {s.label}
+                    <span className="ml-1 text-xs text-foreground/40">
+                      {s.group === "skill" ? "habilidad" : "inglés"}
+                    </span>
+                  </span>
+                  <span className="font-mono">{report.scores![s.key]}/10</span>
+                </div>
+                <div className="mt-1 h-2 overflow-hidden rounded-full bg-overlay">
+                  <div className="h-full rounded-full bg-gold" style={{ width: `${(report.scores![s.key] ?? 0) * 10}%` }} />
+                </div>
+              </div>
+            ))}
+          </div>
+        </details>
+      )}
+
+      <CostNote>
+        Esta {w.noun} de {Math.floor(secs / 60)} min {secs % 60} s ha costado {euros(callCost)}
+        {hintsUsed > 0 && <>, las {hintsUsed} rondas de ideas {euros(hintsCost)}</>} y su análisis,{" "}
+        {euros(ANALYSIS_EUR)}:{" "}
+        <strong className="text-foreground">{euros(callCost + hintsCost + ANALYSIS_EUR)}</strong> en total.
+      </CostNote>
     </div>
+  );
+}
+
+function Correction({ c }: { c: { said: string; better: string; why: string } }) {
+  return (
+    <li className="rounded-xl border border-line bg-surface-2 p-4 text-sm">
+      <p className="text-foreground/60">Dijiste: «{c.said}»</p>
+      <p className="mt-1 font-semibold">{c.better}</p>
+      <p className="mt-1 text-foreground/60">{c.why}</p>
+    </li>
   );
 }
 
@@ -745,6 +880,15 @@ function PhoneIcon() {
   return (
     <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
       <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z" />
+    </svg>
+  );
+}
+
+function MicIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+      <rect x="9" y="2" width="6" height="12" rx="3" />
+      <path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8" />
     </svg>
   );
 }
