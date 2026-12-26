@@ -55,6 +55,7 @@ Ideas para los siguientes: elevator pitch a un inversor (cuando haya lecciones e
 - Piloto «Inglés para enfermería · Irlanda»: 4 lecciones con su práctica (`nursing-ie-admission`, `nursing-ie-pain`, `nursing-ie-discharge-meds`, `nursing-ie-handover`). Lección y escenario van juntos en `scripts/enfermeria-irlanda.mjs`, con sus fuentes, y se suben con `scripts/seed-lecciones.mjs enfermeria-irlanda` (`--check` valida; sin opciones sube sin publicar; `--publicar` los hace visibles).
 - Falta que lo revise una enfermera o un enfermero.
 - **«Inglés para liderazgo» (B1, 26-12-2026)**: 8 lecciones con su práctica (`leadership-*`) en `scripts/liderazgo-b1.mjs`; se suben con `scripts/seed-lecciones.mjs liderazgo-b1`. Los personajes hablan en B1: frases de 20 palabras como máximo y un solo contratiempo.
+- **Hostelería (A2), reuniones (B1) y entrevistas de trabajo (B1), 26-12-2026**: 8 lecciones por curso, cada una con su práctica (`hospitality-*`, `meetings-*`, `interview-*`), en `scripts/hosteleria-a2.mjs`, `scripts/reuniones-b1.mjs` y `scripts/entrevistas-b1.mjs`. En A2 el personaje dice una frase de 10 palabras como máximo por turno, trae un solo problema sencillo y se despide a los tres minutos; la traducción de cada ejemplo va al final de la definición.
 - Las páginas de curso son estáticas: después de subir lecciones hay que volver a desplegar.
 
 ## Escenarios de cursos privados

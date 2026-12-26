@@ -10,8 +10,11 @@ const ORDER: Cefr[] = ["A1", "A2", "B1", "B2", "C1", "C2"];
 const COURSE_LEVELS: Record<string, { from: Cefr; to: Cefr }> = {
   "ingles-para-consultoria": { from: "B1", to: "B2" },
   "ingles-para-enfermeria": { from: "B1", to: "B2" },
+  "ingles-para-entrevistas-de-trabajo": { from: "B1", to: "B1" },
   "ingles-para-finanzas": { from: "B1", to: "B2" },
+  "ingles-para-hosteleria": { from: "A2", to: "A2" },
   "ingles-para-liderazgo": { from: "B1", to: "B1" },
+  "ingles-para-reuniones": { from: "B1", to: "B1" },
   "ingles-para-seo": { from: "B1", to: "B1" },
   "ingles-para-ventas": { from: "B1", to: "B2" },
 };

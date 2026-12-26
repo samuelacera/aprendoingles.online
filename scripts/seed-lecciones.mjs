@@ -5,7 +5,7 @@
  *   node --env-file=.env.local scripts/seed-lecciones.mjs liderazgo-b1            # sube SIN publicar
  *   node --env-file=.env.local scripts/seed-lecciones.mjs liderazgo-b1 --publicar # visible en la web
  *
- * Cursos: liderazgo-b1 y enfermeria-irlanda.
+ * Cursos: enfermeria-irlanda, liderazgo-b1, hosteleria-a2, reuniones-b1 y entrevistas-b1.
  */
 import { existsSync, readFileSync } from "node:fs";
 
