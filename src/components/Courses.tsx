@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getCategories } from "@/sanity/queries";
 import { categoryAccent } from "@/lib/categoryColors";
+import SectorSketch, { SketchFilter } from "@/components/SectorSketch";
 
 export default async function Courses() {
   const categories = await getCategories();
@@ -27,6 +28,7 @@ export default async function Courses() {
           </p>
         </div>
 
+        <SketchFilter />
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
           {featured.map(({ cat, course }) => {
             const accent = categoryAccent(cat.color);
@@ -41,6 +43,11 @@ export default async function Courses() {
                 <div className={`absolute inset-0 ${cat.color} opacity-25 group-hover:opacity-45 transition-opacity duration-500`} />
                 <div className={`absolute inset-0 bg-gradient-to-t ${accent.gradient} to-transparent`} />
                 <div className="absolute inset-0 bg-gradient-to-t from-background via-background/20 to-transparent" />
+
+                <SectorSketch
+                  slug={cat.slug}
+                  className="absolute left-1/2 top-[13%] w-[58%] -translate-x-1/2 text-foreground/65 transition duration-500 group-hover:-translate-y-2 group-hover:text-foreground/90"
+                />
 
                 {/* Content */}
                 <div className="absolute inset-0 p-6 flex flex-col justify-end">
