@@ -50,8 +50,24 @@ Lección (Sanity: lesson.practice)
 
 Ideas para los siguientes: elevator pitch a un inversor (cuando haya lecciones en «Inglés para emprendedores»), entrevista de trabajo, queja de un cliente, small talk en un evento, presentar resultados al jefe y daily con un equipo de fuera.
 
+## Escenas cara a cara y piloto de enfermería (25-12-2026)
+- `practice.inPerson: true` marca una escena que no es por teléfono: la web, las ideas del modo guiado y el corrector dicen «conversación» en vez de «llamada». El agente de ElevenLabs es el mismo; que no es una llamada se le dice en `scenario`.
+- Piloto «Inglés para enfermería · Irlanda»: 4 lecciones con su práctica (`nursing-ie-admission`, `nursing-ie-pain`, `nursing-ie-discharge-meds`, `nursing-ie-handover`). Lección y escenario van juntos en `scripts/enfermeria-irlanda.mjs`, con sus fuentes, y se suben con `scripts/seed-lecciones.mjs enfermeria-irlanda` (`--check` valida; sin opciones sube sin publicar; `--publicar` los hace visibles).
+- Falta que lo revise una enfermera o un enfermero.
+- **«Inglés para liderazgo» (B1, 26-12-2026)**: 8 lecciones con su práctica (`leadership-*`) en `scripts/liderazgo-b1.mjs`; se suben con `scripts/seed-lecciones.mjs liderazgo-b1`. Los personajes hablan en B1: frases de 20 palabras como máximo y un solo contratiempo.
+- Las páginas de curso son estáticas: después de subir lecciones hay que volver a desplegar.
+
 ## Escenarios de cursos privados
 Los escenarios de un curso privado no van en `scripts/practice-scenarios.mjs` (este repo es público): viven con el contenido del curso, fuera del repo. Ver `docs/cursos-privados.md`.
 
 ## Pruebas
 Simulaciones en ElevenLabs (pestaña Tests del agente): un alumno simulado por Claude habla con el personaje y otro modelo comprueba las condiciones (no sale del personaje, no corrige, objeciones, no regala la misión…). Hay tres: `aprendoingles · cold call · alumno bueno`, `· alumno flojo` y `· precio · descuento regalado`. Para un escenario nuevo, copia una y cambia las variables.
+
+## Resultado por pasos (25-12-2026)
+
+Una alumna contó que una conversación que había ido más o menos bien terminaba con una nota baja y desmoralizaba. En las prácticas guardadas nadie pasaba de 62/100, ni con la misión conseguida. Desde entonces:
+
+- La pantalla enseña los pasos del método (`feedback.steps`: `done`, `almost`, `pending`), uno por criterio, con lo que faltó y una frase para la próxima. La nota 0-100 se sigue calculando y guardando igual en `overall_score`, pero no se muestra; los apartados sobre 10 van en un desplegable.
+- `feedback.level_note` mide el inglés contra el nivel del alumno, no contra un nativo. `feedback.must_fix` señala lo que sería peligroso en el trabajo real: no se suaviza.
+- `CLOSING_NUDGE` (en `sessions/route.ts`) hace que el personaje dé una oportunidad de seguir antes de despedirse si falta algo, sin decir qué.
+- Las sesiones anteriores no tienen `steps`: la pantalla funciona sin ellos.

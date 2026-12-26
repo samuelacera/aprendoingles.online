@@ -14,6 +14,11 @@ import EnrollButton from "@/components/lms/EnrollButton";
 import ContinueButton from "@/components/lms/ContinueButton";
 import { categoryAccent } from "@/lib/categoryColors";
 import CourseStatusBadge from "@/components/CourseStatusBadge";
+import CourseRequestForm from "@/components/lms/CourseRequestForm";
+import { courseLevel, levelLabel } from "@/lib/course-levels";
+import { REQUEST_PRICE_EUR, requestsOpen, suggestedLevel } from "@/lib/course-requests";
+import { proOpen } from "@/lib/billing";
+import { PRICES, PRO_MINUTES, price as formatPrice } from "@/lib/plans";
 import CourseCelebrities from "@/components/CourseCelebrities";
 
 export async function generateStaticParams() {
@@ -31,6 +36,7 @@ export async function generateMetadata({
   if (!course) return {};
   return {
     title: course.title,
+    alternates: { canonical: `/cursos/${slug}` },
     ...(course.isPrivate && { robots: { index: false, follow: false } }),
     description: course.metaDescription,
     openGraph: {
@@ -64,10 +70,13 @@ export default async function CoursePage({
     : await getRelatedCourses(course.categorySlug, slug);
 
   const available = lessons.length > 0;
+  const level = available ? courseLevel(slug) : undefined;
+  const onDemand = !available && !course.isPrivate && requestsOpen();
   const hasFree = lessons.some((l) => l.free);
-  const isFreeCourse = (price ?? 0) <= 0;
-  const priceLabel = isFreeCourse ? "Gratis" : `${price} €`;
-  const ctaTitle = isFreeCourse ? "Empieza gratis" : "Accede al curso";
+  const pro = proOpen();
+  const isFreeCourse = !pro && (price ?? 0) <= 0;
+  const priceLabel = pro ? "Pro" : isFreeCourse ? "Gratis" : `${price} €`;
+  const ctaTitle = pro ? "Todos los cursos" : isFreeCourse ? "Empieza gratis" : "Accede al curso";
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -143,6 +152,11 @@ export default async function CoursePage({
               {course.category}
             </span>
             <CourseStatusBadge lessonCount={lessons.length} />
+            {level && (
+              <span className="border border-gold/40 text-gold text-sm px-3 py-1 rounded-full">
+                Nivel {levelLabel(slug)}
+              </span>
+            )}
           </div>
           <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight mb-6">
             {course.h1}
@@ -195,7 +209,8 @@ export default async function CoursePage({
                     "Expresiones y frases clave para situaciones profesionales",
                     "Simulaciones de escenarios reales de trabajo",
                     "Documentos y plantillas profesionales en inglés",
-                    "Certificado de nivel al completar el curso",
+                    // No certificate exists yet: never promise it on something we charge for.
+                    ...(onDemand || pro ? [] : ["Certificado de nivel al completar el curso"]),
                   ].map((item) => (
                     <li key={item} className="group flex items-start gap-3">
                       <span className="mt-0.5 shrink-0 w-5 h-5 rounded-full bg-gold/15 text-gold flex items-center justify-center group-hover:bg-gold group-hover:text-ink transition-colors">
@@ -213,10 +228,20 @@ export default async function CoursePage({
                 <h2 className="font-display text-2xl font-semibold mb-4">Para quién es este curso</h2>
                 <p className="text-foreground/70 leading-relaxed">
                   Este curso está diseñado para profesionales del sector de {course.category.toLowerCase()} que
-                  necesitan comunicarse en inglés en su día a día laboral. No importa si tu nivel actual es
-                  intermedio o avanzado: el contenido se adapta a tu punto de partida y te lleva al siguiente nivel
-                  con vocabulario y situaciones 100% relevantes para tu trabajo.
+                  necesitan comunicarse en inglés en su día a día laboral, con vocabulario y situaciones
+                  relevantes para su trabajo.
                 </p>
+                {level && (
+                  <p className="mt-3 text-foreground/70 leading-relaxed">
+                    <strong className="text-foreground">Necesitas al menos un {level.from}</strong>
+                    {level.to !== level.from && <>, y hay lecciones que llegan a {level.to}</>}. Las explicaciones
+                    están en español.{" "}
+                    <Link href="/test-nivel" className="text-gold underline">
+                      ¿No sabes tu nivel? Haz el test
+                    </Link>
+                    .
+                  </p>
+                )}
               </div>
 
               <div>
@@ -250,15 +275,18 @@ export default async function CoursePage({
                       </span>
                     </div>
                     <p className="text-sm text-foreground/50 mb-6">
-                      {lessons.length} lecciones · {hasFree ? "Primera lección gratuita" : "Acceso completo al temario"}
+                      {lessons.length} lecciones · {pro ? `desde ${formatPrice(PRICES.monthly.eur)} al mes` : hasFree ? "Primera lección gratuita" : "Acceso completo al temario"}
                     </p>
                     <ContinueButton
                       courseSlug={slug}
                       lessons={lessons.map((l) => ({ slug: l.slug, h1: l.h1 }))}
                     />
-                    <EnrollButton courseSlug={slug} courseName={course.h1} free={hasFree} />
+                    <EnrollButton courseSlug={slug} courseName={course.h1} free={hasFree} pro={pro} />
                     <div className="mt-6 space-y-3 text-sm text-foreground/50">
-                      {["Sin compromiso", "Acceso desde cualquier dispositivo", "Certificado al completar"].map((t) => (
+                      {(pro
+                        ? ["Primera lección gratis", `${PRO_MINUTES} minutos de llamadas al mes`, "Cancelas cuando quieras"]
+                        : ["Sin compromiso", "Acceso desde cualquier dispositivo", "Certificado al completar"]
+                      ).map((t) => (
                         <div key={t} className="flex items-center gap-2">
                           <svg className="w-4 h-4 text-gold shrink-0" fill="currentColor" viewBox="0 0 20 20">
                             <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
@@ -269,6 +297,10 @@ export default async function CoursePage({
                     </div>
                   </div>
                 </div>
+              ) : onDemand ? (
+                <div id="pedir" className="scroll-mt-24 bg-surface-2 border border-gold/30 rounded-2xl p-6">
+                  <CourseRequestForm courseSlug={slug} price={REQUEST_PRICE_EUR} suggestedLevel={suggestedLevel(slug)} proMonth={pro} />
+                </div>
               ) : (
                 <div className="sticky top-24 bg-surface-2 border border-line rounded-2xl p-6 text-center">
                   <div className="w-12 h-12 bg-overlay rounded-xl flex items-center justify-center mx-auto mb-4 text-foreground/40">
@@ -277,9 +309,9 @@ export default async function CoursePage({
                     </svg>
                   </div>
                   <CourseStatusBadge lessonCount={0} className="justify-center mb-2" />
-                  <h3 className="font-display text-lg font-semibold mb-2">Curso en preparación</h3>
+                  <h3 className="font-display text-lg font-semibold mb-2">Lo creamos bajo demanda</h3>
                   <p className="text-sm text-foreground/50 mb-6">
-                    Estamos creando el contenido de este curso. Mientras tanto, explora los cursos ya disponibles de {course.category}.
+                    Muy pronto podrás pedirlo a tu medida. Mientras tanto, explora los cursos ya disponibles de {course.category}.
                   </p>
                   <Link
                     href={`/categorias/${course.categorySlug}`}
@@ -390,14 +422,24 @@ export default async function CoursePage({
               </p>
             </div>
             <div className="shrink-0">
-              <EnrollButton courseSlug={slug} courseName={course.h1} free={hasFree} />
+              <EnrollButton courseSlug={slug} courseName={course.h1} free={hasFree} pro={pro} />
             </div>
+          </div>
+        ) : onDemand ? (
+          <div className="flex items-center gap-3">
+            <div className="flex-1 min-w-0">
+              <p className="font-display font-semibold text-foreground text-sm leading-tight">A tu medida en 48 h</p>
+              <p className="text-xs text-foreground/60">{REQUEST_PRICE_EUR} € · pagas al recibirlo</p>
+            </div>
+            <a href="#pedir" className="w-40 shrink-0 text-center bg-gold text-ink text-sm font-bold py-2.5 rounded-lg">
+              Pedir mi curso
+            </a>
           </div>
         ) : (
           <div className="flex items-center gap-3">
             <div className="flex-1 min-w-0">
               <CourseStatusBadge lessonCount={0} />
-              <p className="text-xs text-foreground/50 leading-tight">Curso en preparación</p>
+              <p className="text-xs text-foreground/50 leading-tight">Muy pronto podrás pedirlo</p>
             </div>
             <Link
               href={`/categorias/${course.categorySlug}`}

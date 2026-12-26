@@ -6,7 +6,7 @@ const faqs = [
   {
     question: "¿Qué nivel de inglés necesito para empezar?",
     answer:
-      "Nuestros cursos especializados parten desde un nivel A2. Si apenas entiendes inglés básico, te recomendamos empezar por nuestro módulo de fundamentos antes de elegir especialidad. El test gratuito te indica exactamente dónde empezar.",
+      "Los cursos que tenemos ahora parten de un nivel B1 y algunos llegan a B2. En la ficha de cada curso verás el nivel que necesitas. Si no sabes el tuyo, haz el test gratuito: te lo dice y te avisa si el curso que te interesa aún te queda grande.",
   },
   {
     question: "¿En qué se diferencia de un curso de inglés normal?",

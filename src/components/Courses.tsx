@@ -48,7 +48,7 @@ export default async function Courses() {
                     <span className={`w-1.5 h-1.5 rounded-full ${available > 0 ? "bg-emerald-400" : accent.dot}`} />
                     {available > 0
                       ? `${available} de ${cat.courses.length} disponibles`
-                      : `${cat.courses.length} cursos · próximamente`}
+                      : `${cat.courses.length} cursos bajo demanda`}
                   </span>
                   <h3 className={`font-display text-2xl font-semibold leading-tight mb-3 transition-colors ${accent.hoverText}`}>
                     {cat.name}

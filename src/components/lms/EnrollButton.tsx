@@ -9,9 +9,11 @@ interface EnrollButtonProps {
   courseSlug: string;
   courseName: string;
   free?: boolean;
+  /** Pro is on sale: courses open with a plan instead of enrolling. */
+  pro?: boolean;
 }
 
-export default function EnrollButton({ courseSlug, courseName, free }: EnrollButtonProps) {
+export default function EnrollButton({ courseSlug, courseName, free, pro }: EnrollButtonProps) {
   const router = useRouter();
   const [user, setUser] = useState<string | null>(null);
   const [enrolled, setEnrolled] = useState(false);
@@ -42,6 +44,10 @@ export default function EnrollButton({ courseSlug, courseName, free }: EnrollBut
   }, [courseSlug]);
 
   async function handleEnroll() {
+    if (pro) {
+      router.push("/precios");
+      return;
+    }
     if (!user) {
       router.push(`/registro?next=/cursos/${courseSlug}`);
       return;
@@ -97,7 +103,7 @@ export default function EnrollButton({ courseSlug, courseName, free }: EnrollBut
       {/* shine sweep on hover */}
       <span className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/40 to-transparent transition-transform duration-700 group-hover/cta:translate-x-full" />
       <span className="relative inline-flex items-center justify-center gap-2">
-        {free ? "Inscribirme gratis" : "Comprar acceso"}
+        {pro ? "Hacerme Pro" : free ? "Inscribirme gratis" : "Comprar acceso"}
         <svg className="w-4 h-4 transition-transform group-hover/cta:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
         </svg>

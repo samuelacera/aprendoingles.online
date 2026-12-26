@@ -3,7 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getAllCategorySlugs, getCategoryBySlug } from "@/sanity/queries";
 import { categoryAccent } from "@/lib/categoryColors";
-import CourseStatusBadge from "@/components/CourseStatusBadge";
+import CoursesByLevel from "@/components/CoursesByLevel";
+import { courseLevel } from "@/lib/course-levels";
 
 export async function generateStaticParams() {
   return getAllCategorySlugs();
@@ -100,30 +101,18 @@ export default async function CategoryPage({
 
       <section className="py-16">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {[...category.courses]
-              .sort((a, b) => (b.lessonCount > 0 ? 1 : 0) - (a.lessonCount > 0 ? 1 : 0))
-              .map((course) => (
-              <Link
-                key={course.slug}
-                href={`/cursos/${course.slug}`}
-                className={`group relative bg-surface rounded-xl border border-line p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${accent.hoverBorder} ${accent.hoverShadow} ${course.lessonCount === 0 ? "opacity-70 hover:opacity-100" : ""}`}
-              >
-                <CourseStatusBadge lessonCount={course.lessonCount} className="mb-3" />
-                <h2 className={`font-display text-lg font-semibold mb-2 transition-colors ${accent.hoverText}`}>
-                  {course.h1.replace("Curso de inglés para ", "")}
-                </h2>
-                <p className="text-sm text-foreground/50 line-clamp-2 mb-3">{course.description}</p>
-                <div className="flex flex-wrap gap-1.5">
-                  {course.tags.map((tag) => (
-                    <span key={tag} className="text-xs border border-line text-foreground/50 px-2 py-0.5 rounded-full">
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              </Link>
-            ))}
-          </div>
+          <CoursesByLevel
+            categoryName={category.name}
+            accent={{ hoverText: accent.hoverText, hoverBorder: accent.hoverBorder, hoverShadow: accent.hoverShadow }}
+            courses={category.courses.map((c) => ({
+              slug: c.slug,
+              name: c.h1.replace("Curso de inglés para ", ""),
+              description: c.description,
+              tags: c.tags,
+              ready: c.lessonCount > 0,
+              level: c.lessonCount > 0 ? courseLevel(c.slug) : undefined,
+            }))}
+          />
         </div>
       </section>
     </div>

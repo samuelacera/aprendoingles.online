@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 import type { User } from "@supabase/supabase-js";
 import ThemeToggle from "@/components/ThemeToggle";
 
-export default function Navbar() {
+export default function Navbar({ showPricing }: { showPricing?: boolean }) {
   const [open, setOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [user, setUser] = useState<User | null>(null);
@@ -76,6 +76,11 @@ export default function Navbar() {
                 </div>
               )}
             </div>
+            {showPricing && (
+              <Link href="/precios" className="text-sm font-medium text-foreground/80 hover:text-foreground transition-colors">
+                Precios
+              </Link>
+            )}
             <Link href="/blog" className="text-sm font-medium text-foreground/80 hover:text-foreground transition-colors">
               Blog
             </Link>
@@ -131,6 +136,11 @@ export default function Navbar() {
           <Link href="/cursos" className="block text-sm font-medium text-gold" onClick={() => setMobileOpen(false)}>
             Todos los cursos
           </Link>
+          {showPricing && (
+            <Link href="/precios" className="block text-sm text-foreground/80 hover:text-foreground" onClick={() => setMobileOpen(false)}>
+              Precios
+            </Link>
+          )}
           <Link href="/blog" className="block text-sm text-foreground/80 hover:text-foreground" onClick={() => setMobileOpen(false)}>
             Blog
           </Link>

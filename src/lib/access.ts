@@ -36,6 +36,20 @@ const ACTIVE_STATUSES = new Set([
   "in_grace_period",
 ]);
 
+/**
+ * Whether a `subscriptions` row gives access right now. A cancelled plan
+ * keeps it until the period already paid for ends.
+ */
+export function grantsAccess(
+  sub: { status: string; current_period_end: string | null } | null | undefined,
+): boolean {
+  return (
+    !!sub &&
+    ACTIVE_STATUSES.has(sub.status) &&
+    (!sub.current_period_end || new Date(sub.current_period_end).getTime() > Date.now())
+  );
+}
+
 const NO_ACCESS: CourseAccess = {
   userId: null,
   hasSubscription: false,
@@ -73,14 +87,7 @@ export async function getCourseAccessForUser(
   ]);
 
   const now = Date.now();
-
-  const hasSubscription =
-    !!sub &&
-    ACTIVE_STATUSES.has(sub.status) &&
-    // A store subscription keeps access until the period it paid for ends,
-    // even after the user cancels — that's the contract with the store.
-    (!sub.current_period_end ||
-      new Date(sub.current_period_end).getTime() > now);
+  const hasSubscription = grantsAccess(sub);
 
   const isEnrolled =
     !!enrollment &&
@@ -130,11 +137,7 @@ export async function hasActiveSubscription(userId: string): Promise<boolean> {
     .eq("user_id", userId)
     .maybeSingle();
 
-  if (!sub || !ACTIVE_STATUSES.has(sub.status)) return false;
-  return (
-    !sub.current_period_end ||
-    new Date(sub.current_period_end).getTime() > Date.now()
-  );
+  return grantsAccess(sub);
 }
 
 /** Whether a specific lesson is viewable given the course access + free flag. */

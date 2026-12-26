@@ -22,7 +22,7 @@ export interface SanityCourse {
   category: string;
   categorySlug: string;
   influences: string[];
-  /** Number of published lessons. 0 = "Próximamente" (not yet built). */
+  /** Number of published lessons. 0 = "Bajo demanda" (made to order). */
   lessonCount: number;
   /** Per-course referents (populated by the generation pipeline). */
   celebrities?: SanityCelebrity[];
@@ -73,6 +73,8 @@ export interface SanityPracticeBrief {
   mustUse: string[];
   characterName: string;
   characterRole: string;
+  /** Face-to-face scene (a ward, a meeting room), not a phone call. */
+  inPerson?: boolean;
 }
 
 export interface SanityChapter {
@@ -247,7 +249,8 @@ const LESSON_FULL_PROJECTION = `{${LESSON_BASE_FIELDS}
     mission,
     "mustUse": coalesce(mustUse, []),
     characterName,
-    characterRole
+    characterRole,
+    "inPerson": coalesce(inPerson, false)
   }, null)
 }`;
 

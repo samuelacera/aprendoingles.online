@@ -11,6 +11,8 @@ import {
 } from "@/sanity/queries";
 import { getCourseAccess, canViewLesson } from "@/lib/access";
 import LessonPaywall from "@/components/lms/LessonPaywall";
+import VoicePractice from "@/components/lms/VoicePractice";
+import { proOpen } from "@/lib/billing";
 import LessonNavigator, { type NavLesson } from "@/components/lms/LessonNavigator";
 
 type Params = { slug: string; lessonSlug: string };
@@ -32,6 +34,7 @@ export async function generateMetadata({
   if (!lesson) return {};
   return {
     title: lesson.title,
+    alternates: { canonical: `/cursos/${slug}/${lessonSlug}` },
     ...(course?.isPrivate && { robots: { index: false, follow: false } }),
     description: lesson.metaDescription,
     openGraph: {
@@ -121,13 +124,20 @@ export default async function LessonPage({
       chapters={chapters}
       lesson={canView ? lesson : null}
       paywall={
-        <LessonPaywall
-          courseSlug={slug}
-          courseName={course.h1}
-          loggedIn={loggedIn}
-          price={price}
-          next={`/cursos/${slug}/${lessonSlug}`}
-        />
+        <div key="paywall" className="space-y-6">
+          <LessonPaywall
+            courseSlug={slug}
+            courseName={course.h1}
+            loggedIn={loggedIn}
+            price={price}
+            pro={proOpen()}
+            next={`/cursos/${slug}/${lessonSlug}`}
+          />
+          {/* The free call works here: no free lesson has a practice. */}
+          {!canView && proOpen() && lesson.practice && (
+            <VoicePractice courseSlug={slug} lessonSlug={lessonSlug} practice={lesson.practice} trial />
+          )}
+        </div>
       }
     />
   );

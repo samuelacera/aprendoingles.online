@@ -1,5 +1,6 @@
 import { getApiUser } from "@/lib/api/auth";
 import { apiError, apiOk, apiOptions, guard } from "@/lib/api/response";
+import { proOpen } from "@/lib/billing";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getCoursePrice } from "@/sanity/queries";
 
@@ -9,7 +10,7 @@ export const OPTIONS = apiOptions;
 /**
  * POST /api/v1/enroll  { courseSlug }
  *
- * Free enrollment only. Paid access is NEVER granted here — it arrives
+ * Free enrollment only, and only while Pro is closed. Paid access is NEVER granted here — it arrives
  * through the RevenueCat webhook (app) or Stripe (web). The client has no
  * write policy on `enrollments`, so this route is the only free path in.
  */
@@ -30,7 +31,7 @@ export async function POST(request: Request) {
     if (price === undefined) {
       return apiError("not_found", "Curso no encontrado.");
     }
-    if (price > 0) {
+    if (price > 0 || proOpen()) {
       return apiError(
         "payment_required",
         "Este curso requiere acceso de pago.",

@@ -3,6 +3,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { logout } from "@/app/auth/actions";
+import PlanCard from "@/components/billing/PlanCard";
+import { proOpen } from "@/lib/billing";
 import { getCourseBySlug } from "@/sanity/queries";
 
 export const metadata: Metadata = {
@@ -10,7 +12,12 @@ export const metadata: Metadata = {
   description: "Tu panel de aprendizaje en aprendoingles.online",
 };
 
-export default async function MiCuentaPage() {
+export default async function MiCuentaPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ pago?: string }>;
+}) {
+  const { pago } = await searchParams;
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
@@ -28,21 +35,30 @@ export default async function MiCuentaPage() {
     .eq("active", true)
     .order("enrolled_at", { ascending: false });
 
-  // Real titles from Sanity (private courses included: getCourseBySlug checks
-  // the session against their allowlist). The slug is only a fallback.
-  const titles = new Map(
-    await Promise.all(
-      (enrollments ?? []).map(async (e) => {
-        const course = await getCourseBySlug(e.course_slug).catch(() => null);
-        return [e.course_slug, course?.title ?? null] as const;
-      }),
-    ),
-  );
-
   const { data: progress } = await supabase
     .from("lesson_progress")
     .select("*")
     .eq("user_id", user.id);
+
+  // With a subscription nobody enrols: a course is "mine" once it's started.
+  const courses: { slug: string; type: string }[] = (enrollments ?? []).map((e) => ({
+    slug: e.course_slug,
+    type: e.enrollment_type,
+  }));
+  for (const { course_slug } of progress ?? []) {
+    if (!courses.some((c) => c.slug === course_slug)) courses.push({ slug: course_slug, type: "started" });
+  }
+
+  // Real titles from Sanity (private courses included: getCourseBySlug checks
+  // the session against their allowlist). The slug is only a fallback.
+  const titles = new Map(
+    await Promise.all(
+      courses.map(async ({ slug }) => {
+        const course = await getCourseBySlug(slug).catch(() => null);
+        return [slug, course?.title ?? null] as const;
+      }),
+    ),
+  );
 
   const progressByCoure = (progress ?? []).reduce<
     Record<string, { completed: number; total_time: number; best_score: number }>
@@ -84,11 +100,17 @@ export default async function MiCuentaPage() {
 
       <section className="py-12">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          {proOpen() && (
+            <div className="mb-12">
+              <h2 className="font-display text-xl font-semibold mb-6">Tu plan</h2>
+              <PlanCard user={user} paid={pago} />
+            </div>
+          )}
           <h2 className="font-display text-xl font-semibold mb-6">Mis cursos</h2>
 
-          {(!enrollments || enrollments.length === 0) ? (
+          {courses.length === 0 ? (
             <div className="bg-surface border border-line rounded-xl p-8 text-center">
-              <p className="text-foreground/50 mb-4">Aún no estás inscrito en ningún curso.</p>
+              <p className="text-foreground/50 mb-4">Aún no has empezado ningún curso.</p>
               <Link
                 href="/cursos"
                 className="inline-flex items-center gap-2 bg-gold text-ink font-semibold px-6 py-3 rounded-lg hover:bg-gold-light transition-colors"
@@ -101,29 +123,31 @@ export default async function MiCuentaPage() {
             </div>
           ) : (
             <div className="grid sm:grid-cols-2 gap-4">
-              {enrollments.map((enrollment) => {
-                const courseProgress = progressByCoure[enrollment.course_slug];
+              {courses.map((course) => {
+                const courseProgress = progressByCoure[course.slug];
                 const totalTime = courseProgress?.total_time ?? 0;
                 const hours = Math.floor(totalTime / 3600);
                 const minutes = Math.floor((totalTime % 3600) / 60);
 
                 return (
                   <Link
-                    key={enrollment.id}
-                    href={`/cursos/${enrollment.course_slug}`}
+                    key={course.slug}
+                    href={`/cursos/${course.slug}`}
                     className="bg-surface border border-line rounded-xl p-6 hover:border-gold/50 transition-colors group"
                   >
-                    <div className="flex items-center gap-2 mb-3">
-                      <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${
-                        enrollment.enrollment_type === "free"
-                          ? "bg-emerald-500/15 text-emerald-300"
-                          : "bg-gold/15 text-gold"
-                      }`}>
-                        {enrollment.enrollment_type === "free" ? "Gratuito" : "Premium"}
-                      </span>
-                    </div>
+                    {course.type !== "started" && (
+                      <div className="flex items-center gap-2 mb-3">
+                        <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${
+                          course.type === "free"
+                            ? "bg-emerald-500/15 text-emerald-300"
+                            : "bg-gold/15 text-gold"
+                        }`}>
+                          {course.type === "free" ? "Gratuito" : "Premium"}
+                        </span>
+                      </div>
+                    )}
                     <h3 className="font-display font-semibold text-foreground group-hover:text-gold transition-colors mb-2">
-                      {titles.get(enrollment.course_slug) ?? enrollment.course_slug.replace(/-/g, " ")}
+                      {titles.get(course.slug) ?? course.slug.replace(/-/g, " ")}
                     </h3>
                     <div className="flex items-center gap-4 text-sm text-foreground/40">
                       {courseProgress && (

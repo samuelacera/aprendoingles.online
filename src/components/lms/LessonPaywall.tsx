@@ -1,5 +1,6 @@
 import Link from "next/link";
 import EnrollButton from "./EnrollButton";
+import { PRICES, PRO_MINUTES, price as formatPrice } from "@/lib/plans";
 
 interface LessonPaywallProps {
   courseSlug: string;
@@ -8,6 +9,8 @@ interface LessonPaywallProps {
   loggedIn: boolean;
   /** Course price in euros (0 = free course). */
   price: number;
+  /** Pro is on sale: the lesson opens with a plan. */
+  pro?: boolean;
   /** Path to return to after auth, e.g. the current lesson URL. */
   next: string;
 }
@@ -15,6 +18,7 @@ interface LessonPaywallProps {
 /**
  * Server-rendered lock state for a lesson the viewer can't access yet.
  * The CTA adapts to the situation:
+ *   - Pro on sale          → plans page
  *   - anonymous            → create account / log in
  *   - free course, no enrol → enroll for free (inline)
  *   - paid course, no access → purchase / subscribe
@@ -24,6 +28,7 @@ export default function LessonPaywall({
   courseName,
   loggedIn,
   price,
+  pro,
   next,
 }: LessonPaywallProps) {
   const isFreeCourse = price <= 0;
@@ -36,7 +41,30 @@ export default function LessonPaywall({
         </svg>
       </div>
 
-      {!loggedIn ? (
+      {pro ? (
+        <>
+          <h3 className="font-display text-xl font-semibold text-foreground mb-2">Sigue con Pro</h3>
+          <p className="text-foreground/60 max-w-md mx-auto mb-6">
+            Todos los cursos completos y {PRO_MINUTES} minutos de llamadas al mes, desde {formatPrice(PRICES.monthly.eur)} al mes.
+          </p>
+          <div className="max-w-xs mx-auto space-y-3">
+            <Link
+              href="/precios"
+              className="block w-full text-center bg-gold text-ink font-semibold py-3 rounded-lg hover:bg-gold-light transition-colors"
+            >
+              Ver Pro
+            </Link>
+            {!loggedIn && (
+              <p className="text-sm text-foreground/50">
+                ¿Ya lo tienes?{" "}
+                <Link href={`/login?next=${encodeURIComponent(next)}`} className="text-gold hover:text-gold-light font-medium">
+                  Inicia sesión
+                </Link>
+              </p>
+            )}
+          </div>
+        </>
+      ) : !loggedIn ? (
         <>
           <h3 className="font-display text-xl font-semibold text-foreground mb-2">
             Crea tu cuenta para acceder

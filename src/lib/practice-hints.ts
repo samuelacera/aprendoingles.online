@@ -50,6 +50,9 @@ export async function suggestNext(input: {
     `The learner is talking to: ${scenario.characterName}, ${scenario.characterRole}`,
     `Situation (learner's side): ${scenario.brief}`,
     `Mission: ${scenario.mission}`,
+    ...(scenario.inPerson
+      ? ["Setting: FACE-TO-FACE conversation, not a phone call. Never suggest phone expressions."]
+      : []),
     "Method of the lesson:",
     ...scenario.skillCriteria.map((c) => `- ${c}`),
     "Lesson expressions:",
@@ -60,7 +63,7 @@ export async function suggestNext(input: {
     ? lines
         .map((l) => `${l.who === "me" ? "LEARNER" : scenario.characterName.toUpperCase()}: ${l.text}`)
         .join("\n")
-    : "(The call is just connecting. Nobody has spoken yet.)";
+    : "(It is just starting. Nobody has spoken yet.)";
 
   const response = await client.beta.messages.parse({
     model: HINT_MODEL,

@@ -3,6 +3,7 @@ import { Geist, Geist_Mono, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import { proOpen } from "@/lib/billing";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -30,9 +31,6 @@ export const metadata: Metadata = {
   description:
     "Cursos de inglés especializados para profesionales: Business, Marketing, Sales, Tech, Finance, Legal, Medical y más. Aprende el inglés que tu carrera necesita.",
   metadataBase: new URL("https://aprendoingles.online"),
-  alternates: {
-    canonical: "/",
-  },
   openGraph: {
     type: "website",
     locale: "es_ES",
@@ -72,9 +70,9 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-full flex flex-col">
-        <Navbar />
+        <Navbar showPricing={proOpen()} />
         <main className="flex-1">{children}</main>
-        <Footer />
+        <Footer showPricing={proOpen()} />
       </body>
     </html>
   );

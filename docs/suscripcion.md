@@ -1,0 +1,30 @@
+# aprendoinglés Pro
+
+Suscripción con minutos de llamadas. Cerrada mientras no estén `PRO_OPEN=1`, `STRIPE_SECRET_KEY` y `STRIPE_WEBHOOK_SECRET`: sin ellas la web se comporta como antes.
+
+## Reglas
+- **Gratis**: la primera lección de cada curso y una llamada, una sola vez, en cualquier lección (también las bloqueadas). Pide email confirmado y test de nivel. Una llamada de menos de 30 s no la gasta.
+- **Pro** (14,99 €/mes o 119 €/año): todos los cursos y 40 min al mes, contados desde el día del alta. No se acumulan. Con 1 minuto o más se puede llamar, y la llamada se deja terminar.
+- **Recarga** (9,99 €): 30 min que no caducan. Solo se gastan cuando se acaban los del mes, y solo con Pro activo.
+- **Equipo** (`entitlement = team`): sin tope mensual. Los cursos privados tampoco gastan minutos.
+- **Curso a medida**: al entregarlo, `scripts/pedidos.mjs` da un mes de Pro (o 40 min extra a quien ya lo tiene).
+- El límite de 10 llamadas al día sigue para todos.
+- Quien ya estaba inscrito gratis conserva el curso, pero sus llamadas siguen la regla de Gratis.
+
+## Piezas
+| Archivo | Qué hace |
+|---|---|
+| `src/lib/plans.ts` | Precios y minutos que se muestran. El importe cobrado es el de Stripe (`pro_mensual`, `pro_anual`, `recarga_30`) |
+| `src/lib/billing.ts` | Compra, portal y copia de la suscripción a nuestra tabla |
+| `src/lib/practice-usage.ts` | Minutos que quedan. Cierra las llamadas abandonadas con la duración real de ElevenLabs |
+| `src/app/api/v1/webhooks/stripe` | Avisos de Stripe |
+| `supabase/migrations/007_pro_minutes.sql` | Recargas y segundos pagados con ellas |
+
+## Pagos de prueba en la web pública
+Con una clave de Stripe que no sea `sk_live_`, en producción solo pueden comprar los correos de `STRIPE_TESTERS` (separados por comas). Sin ese freno, la tarjeta de prueba de Stripe daría Pro y minutos de voz a cualquiera. El resto ve los precios con un aviso.
+
+## Para abrirlo
+1. ~~Ejecutar las migraciones 006 y 007 en Supabase~~ (hecho el 26-12-2026).
+2. En Stripe real: productos con las mismas claves, portal, nombre público y webhook a `https://aprendoingles.online/api/v1/webhooks/stripe` con `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `checkout.session.completed`, `checkout.session.expired` y `payment_intent.canceled`.
+3. En Vercel: las tres variables, y volver a desplegar (las páginas de curso son estáticas).
+4. Antes: condiciones, desistimiento, privacidad y cookies publicadas, e IVA revisado con la asesoría.

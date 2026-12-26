@@ -16,12 +16,14 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useFormStatus } from "react-dom";
 import { registerFromTest, saveTestResult } from "@/app/auth/actions";
+import { courseLevel, isTooHard } from "@/lib/course-levels";
 import { LISTENING, familyOf, type Item, type ListeningItem } from "@/lib/level-test/bank";
 import {
   TEST_LENGTH, TEST_VERSION, buildPlan, computeResult, getItem, listeningDone,
   listeningStart, pickItem, selectionTarget, shuffledOptions,
   type Answer, type Perception, type Scale, type TestResult,
 } from "@/lib/level-test/engine";
+import { STORAGE_KEY } from "@/lib/level-test/saved";
 
 export interface TestCategory {
   slug: string;
@@ -53,7 +55,6 @@ interface Saved {
   takenAt: string;
 }
 
-const STORAGE_KEY = "aprendoingles:test-nivel";
 
 const SELF_LEVELS = [
   { value: "a1", emoji: "🌱", title: "Empiezo de cero", sub: "Sé decir hello y poco más." },
@@ -309,7 +310,7 @@ export default function LevelTest({
                 <Choice
                   key={c.slug}
                   title={skillName(c.h1)}
-                  sub={c.lessonCount > 0 ? "Disponible ya" : "Próximamente"}
+                  sub={c.lessonCount > 0 ? "Disponible ya" : "Bajo demanda"}
                   selected={profile.courseSlug === c.slug}
                   onClick={() => set({ courseSlug: c.slug }, "skill")}
                 />
@@ -696,6 +697,7 @@ function Result({ saved, categories, loggedIn, error, onRestart }: { saved: Save
   const { result, profile } = saved;
   const cat = categories.find((c) => c.slug === profile.categorySlug);
   const course = cat?.courses.find((c) => c.slug === profile.courseSlug);
+  const tooHard = !!course && isTooHard(course.slug, result.cefr);
   const plan = buildPlan(course?.lessonCount ?? 0, profile.dailyMinutes ?? 15);
   const next = course ? `/cursos/${course.slug}` : "/mi-cuenta";
   const mistakes = [...saved.answers, ...saved.listeningAnswers].filter((a) => !a.correct);
@@ -772,8 +774,15 @@ function Result({ saved, categories, loggedIn, error, onRestart }: { saved: Save
           <li>🗣️ Tu inglés: <strong>{result.cefr} → {result.targetCefr}</strong></li>
           <li>⏱️ Ritmo: <strong>{profile.dailyMinutes ?? 15} min al día · {plan.lessonsPerWeek} {plan.lessonsPerWeek === 1 ? "lección" : "lecciones"} por semana</strong></li>
           {profile.goal && <li>🏁 Para: <strong>{GOAL_TITLE[profile.goal]}</strong></li>}
-          <li>📞 Llamadas de práctica por voz con IA, con nota al terminar</li>
+          <li>📞 Llamadas de práctica por voz con IA, con correcciones al terminar</li>
         </ul>
+        {tooHard && (
+          <p role="note" className="mt-5 rounded-xl border border-gold bg-surface px-4 py-3 text-sm">
+            <strong>Este curso te va a costar.</strong> Está pensado para un {courseLevel(course!.slug)?.from} y tu
+            resultado es {result.cefr}. Puedes empezarlo, porque las explicaciones están en español, pero ve despacio y
+            activa el modo guiado en las prácticas.
+          </p>
+        )}
       </div>
 
       <div id="registro" className="bg-surface border border-line rounded-2xl p-5 sm:p-6 mb-8">

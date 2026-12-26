@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { proOpen } from "@/lib/billing";
 import { getSitemapData, getBlogPosts, getAllCategorySlugs } from "@/sanity/queries";
 
 const BASE_URL = "https://aprendoingles.online";
@@ -43,6 +44,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.8,
     },
   ];
+
+  if (proOpen()) {
+    staticPages.push({ url: `${BASE_URL}/precios`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.9 });
+  }
 
   const blogPages: MetadataRoute.Sitemap = blogPosts.map((p) => ({
     url: `${BASE_URL}/blog/${p.slug}`,

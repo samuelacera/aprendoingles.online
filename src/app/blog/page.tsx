@@ -4,6 +4,7 @@ import { getBlogPosts } from "@/sanity/queries";
 import BlogCard from "@/components/BlogCard";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/blog" },
   title: "Blog | aprendoingles.online",
   description:
     "Guías, vocabulario y expresiones de inglés profesional por sector: negocios, marketing, ventas, tecnología, finanzas y más.",

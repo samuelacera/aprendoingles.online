@@ -42,6 +42,8 @@ export interface PracticeScenario {
   learnerGoal: string;
   behaviour: string;
   skillCriteria: string[];
+  /** Face-to-face scene, not a phone call. */
+  inPerson: boolean;
   lessonTitle: string;
   lessonFree: boolean;
   courseTitle: string;
@@ -63,6 +65,7 @@ const SCENARIO_PROJECTION = `{
   "learnerGoal": practice.learnerGoal,
   "behaviour": practice.behaviour,
   "skillCriteria": coalesce(practice.skillCriteria, []),
+  "inPerson": coalesce(practice.inPerson, false),
   "lessonTitle": h1,
   "lessonFree": coalesce(free, false),
   "courseTitle": course->h1,
@@ -132,6 +135,34 @@ export async function getConversation(id: string): Promise<ElevenConversation> {
   });
   if (!r.ok) throw new Error(`ElevenLabs conversation ${r.status}`);
   return r.json();
+}
+
+/**
+ * The conversation of one of our sessions, when the browser never told us its
+ * id. `null` = that call never connected.
+ */
+export async function findConversation(sessionId: string, startedAt: Date): Promise<string | null> {
+  const t = Math.floor(startedAt.getTime() / 1000);
+  const query = new URLSearchParams({
+    agent_id: AGENT_ID,
+    call_start_after_unix: String(t - 10),
+    // The signed URL can be used for 15 minutes.
+    call_start_before_unix: String(t + 16 * 60),
+    page_size: "100",
+  });
+  const r = await fetch(`${ELEVEN}/conversations?${query}`, {
+    headers: { "xi-api-key": elevenKey() },
+    cache: "no-store",
+  });
+  if (!r.ok) throw new Error(`ElevenLabs conversations ${r.status}`);
+  const { conversations } = (await r.json()) as { conversations: { conversation_id: string }[] };
+  for (const { conversation_id } of conversations) {
+    const c = await getConversation(conversation_id);
+    if (c.conversation_initiation_client_data?.dynamic_variables?.session_id === sessionId) {
+      return conversation_id;
+    }
+  }
+  return null;
 }
 
 /** Learner's English level from the onboarding (falls back to B1). */

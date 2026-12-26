@@ -22,7 +22,7 @@ const footerLinks = {
   ],
 };
 
-export default function Footer() {
+export default function Footer({ showPricing }: { showPricing?: boolean }) {
   return (
     <footer className="bg-background text-foreground/50 border-t border-line">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
@@ -43,7 +43,7 @@ export default function Footer() {
                 {title}
               </h3>
               <ul className="space-y-2.5">
-                {links.map((link) => (
+                {[...(showPricing && title === "Recursos" ? [{ name: "Precios", href: "/precios" }] : []), ...links].map((link) => (
                   <li key={link.href + link.name}>
                     <Link
                       href={link.href}

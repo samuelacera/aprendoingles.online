@@ -33,7 +33,7 @@ export async function GET() {
             categorySlug: course.categorySlug ?? c.slug,
             categoryName: course.category ?? c.name,
             lessonCount: course.lessonCount ?? 0,
-            // "Próximamente" in the UI: built but not yet populated.
+            // "Bajo demanda" in the UI: no lessons yet, made to order.
             available: (course.lessonCount ?? 0) > 0,
           })),
         })),

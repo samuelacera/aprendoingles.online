@@ -432,6 +432,13 @@ export default defineType({
       fields: [
         defineField({ name: "enabled", title: "Activada", type: "boolean", initialValue: false }),
         defineField({
+          name: "inPerson",
+          title: "Cara a cara",
+          type: "boolean",
+          initialValue: false,
+          description: "Actívalo si la escena no es por teléfono: la web y el corrector hablan de «conversación», no de «llamada».",
+        }),
+        defineField({
           name: "key",
           title: "Clave del escenario",
           type: "string",
