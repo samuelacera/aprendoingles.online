@@ -67,3 +67,14 @@ body {
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: none; }
 }
+
+/* Course path: the gold line is drawn from the top down. */
+@media (prefers-reduced-motion: no-preference) {
+  .path-draw {
+    animation: pathDraw 1.4s ease-in-out;
+  }
+}
+@keyframes pathDraw {
+  from { clip-path: inset(0 -20px 100% -20px); }
+  to { clip-path: inset(0 -20px 0 -20px); }
+}

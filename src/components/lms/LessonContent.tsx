@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
+import { hasPath } from "@/lib/course-path";
 import type { SanityLesson } from "@/sanity/queries";
 import SketchIcon from "@/components/SketchIcon";
 import SpeakButton from "./SpeakButton";
@@ -27,6 +29,7 @@ export default function LessonContent({
   const hide = (part: LessonTab) => (tab && tab !== part ? "hidden" : "");
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [submitted, setSubmitted] = useState(false);
+  const [saved, setSaved] = useState(false);
 
   function handleSelect(questionIdx: number, optionIdx: number) {
     if (submitted) return;
@@ -71,6 +74,7 @@ export default function LessonContent({
     } catch {
       // best-effort
     }
+    setSaved(true);
   }
 
   return (
@@ -180,6 +184,15 @@ export default function LessonContent({
                 ? "¡Excelente! Has acertado todas."
                 : "Revisa las respuestas marcadas en rojo y vuelve a intentarlo."}
             </p>
+            {/* Only once the lesson is saved, so the path is up to date. */}
+            {saved && hasPath(courseSlug) && (
+              <Link
+                href={`/cursos/${courseSlug}#camino`}
+                className="mt-4 inline-block rounded-lg bg-gold px-5 py-3 font-semibold text-ink transition-colors hover:bg-gold-light"
+              >
+                Volver al camino
+              </Link>
+            )}
             </div>
           </div>
         )}

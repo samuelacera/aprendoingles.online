@@ -22,6 +22,8 @@ import { requestMode } from "@/lib/course-leads";
 import { REQUEST_PRICE_EUR, suggestedLevel } from "@/lib/course-requests";
 import { proOpen } from "@/lib/billing";
 import { PRICES, PRO_MINUTES, price as formatPrice } from "@/lib/plans";
+import CoursePath, { PathBar } from "@/components/lms/CoursePath";
+import { hasPath } from "@/lib/course-path";
 import CourseCelebrities from "@/components/CourseCelebrities";
 
 export async function generateStaticParams() {
@@ -128,6 +130,15 @@ export default async function CoursePage({
     {},
   );
   const sectionEntries = Object.entries(sections);
+  // On trial: the syllabus as a path of stops, right under the header.
+  const asPath = available && hasPath(slug);
+  const stops = lessons.map((l) => ({
+    slug: l.slug,
+    h1: l.h1,
+    section: l.section,
+    duration: l.duration,
+    free: !!l.free,
+  }));
 
   return (
     <div className="bg-background text-foreground pb-24 lg:pb-0">
@@ -203,6 +214,8 @@ export default async function CoursePage({
           )}
         </div>
       </section>
+
+      {asPath && <CoursePath courseSlug={slug} lessons={stops} />}
 
       <section className="py-16">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -328,7 +341,7 @@ export default async function CoursePage({
         </div>
       </section>
 
-      {lessons.length > 0 && (
+      {available && !asPath && (
         <section className="py-16 bg-surface border-t border-line">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
             <h2 className="font-display text-2xl font-semibold mb-2">Temario del curso</h2>
@@ -415,6 +428,7 @@ export default async function CoursePage({
       {/* Mobile sticky CTA — stays visible during scroll */}
       <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 border-t border-line bg-background/95 backdrop-blur px-4 py-3">
         {available ? (
+          <PathBar courseSlug={slug} lessons={asPath ? stops : []}>
           <div className="flex items-center gap-3">
             <div className="flex-1 min-w-0">
               <p className="font-display font-semibold text-foreground text-sm leading-tight">{ctaTitle}</p>
@@ -426,6 +440,7 @@ export default async function CoursePage({
               <EnrollButton courseSlug={slug} courseName={course.h1} free={hasFree} pro={pro} />
             </div>
           </div>
+          </PathBar>
         ) : onDemand ? (
           <div className="flex items-center gap-3">
             <div className="flex-1 min-w-0">

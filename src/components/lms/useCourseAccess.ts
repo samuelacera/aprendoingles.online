@@ -11,8 +11,15 @@ export interface ClientCourseAccess {
 
 // One request per course per page view, shared by every lock on the page.
 const cache = new Map<string, Promise<ClientCourseAccess | null>>();
+let cachedSession = "";
 
 function load(courseSlug: string) {
+  // Logging in or out doesn't reload the page: drop the previous answers.
+  const session = document.cookie.split("; ").filter((c) => c.startsWith("sb-")).sort().join();
+  if (session !== cachedSession) {
+    cache.clear();
+    cachedSession = session;
+  }
   let p = cache.get(courseSlug);
   if (!p) {
     p = fetch(`/api/v1/access/${courseSlug}`, { cache: "no-store" })
