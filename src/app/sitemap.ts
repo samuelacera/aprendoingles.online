@@ -45,6 +45,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ];
 
+  for (const page of ["aviso-legal", "privacidad", "terminos", "cookies"]) {
+    staticPages.push({ url: `${BASE_URL}/${page}`, changeFrequency: "yearly", priority: 0.2 });
+  }
+
   if (proOpen()) {
     staticPages.push({ url: `${BASE_URL}/precios`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.9 });
   }

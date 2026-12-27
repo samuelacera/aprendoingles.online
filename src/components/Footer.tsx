@@ -14,11 +14,11 @@ const footerLinks = {
     { name: "Test de nivel", href: "/test-nivel" },
     { name: "Guías gratuitas", href: "/blog" },
   ],
-  Empresa: [
-    { name: "Sobre nosotros", href: "/sobre-nosotros" },
-    { name: "Contacto", href: "/contacto" },
+  Legal: [
+    { name: "Aviso legal y contacto", href: "/aviso-legal" },
     { name: "Política de privacidad", href: "/privacidad" },
     { name: "Términos de uso", href: "/terminos" },
+    { name: "Cookies", href: "/cookies" },
   ],
 };
 

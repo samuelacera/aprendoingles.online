@@ -528,6 +528,13 @@ function VoicePracticeInner({ courseSlug, lessonSlug, practice, trial }: Props) 
               </span>
             )}
           </div>
+          <p className="text-xs text-foreground/60">
+            Hablas con una inteligencia artificial. La {w.noun} se transcribe y se conserva para poder corregirte.
+            No des datos reales de otras personas.{" "}
+            <Link href="/privacidad" target="_blank" className="text-gold underline">
+              Cómo tratamos tus datos
+            </Link>
+          </p>
         </div>
       )}
 

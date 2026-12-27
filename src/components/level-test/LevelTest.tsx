@@ -12,6 +12,7 @@
  * (see registerFromTest) and end up in learning_profiles. The result is kept
  * in localStorage so a reload, a failed signup or a login doesn't lose it.
  */
+import SignupTerms from "@/components/auth/SignupTerms";
 import SketchIcon, { type SketchIconName } from "@/components/SketchIcon";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -808,6 +809,7 @@ function Result({ saved, categories, loggedIn, error, onRestart }: { saved: Save
               <Field name="email" label="Email" type="email" placeholder="tu@email.com" autoComplete="email" />
               <Field name="password" label="Contraseña" type="password" placeholder="Mínimo 6 caracteres" autoComplete="new-password" minLength={6} />
               <Submit label="Crear cuenta y ver mi plan" />
+              <SignupTerms />
             </form>
             <p className="text-center text-sm text-foreground/50 mt-4">
               ¿Ya tienes cuenta?{" "}

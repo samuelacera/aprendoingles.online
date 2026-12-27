@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { login, register } from "@/app/auth/actions";
+import SignupTerms from "@/components/auth/SignupTerms";
 
 interface AuthFormProps {
   mode: "login" | "register";
@@ -111,6 +112,7 @@ export default function AuthForm({ mode, redirectTo }: AuthFormProps) {
         >
           {isLogin ? "Iniciar sesión" : "Crear cuenta"}
         </button>
+        {!isLogin && <SignupTerms />}
       </form>
 
       <p className="text-center text-sm text-foreground/50 mt-6">

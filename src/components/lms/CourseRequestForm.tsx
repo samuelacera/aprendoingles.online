@@ -204,7 +204,10 @@ export default function CourseRequestForm({
               className={FIELD}
             />
             <span className="mt-1 block text-xs font-normal text-foreground/60">
-              Lo usamos solo para responder a esta solicitud.
+              Lo usamos solo para responder a esta solicitud.{" "}
+              <a href="/privacidad" target="_blank" className="text-gold underline">
+                Privacidad
+              </a>
             </span>
           </label>
           <input
