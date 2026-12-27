@@ -25,9 +25,9 @@ const faqs = [
       "Sí, puedes combinar especialidades o cambiar en cualquier momento. Muchos alumnos hacen Business English + su especialidad técnica.",
   },
   {
-    question: "¿Hay profesores o es todo contenido grabado?",
+    question: "¿Hay clases en directo con profesores?",
     answer:
-      "Los cursos combinan lecciones grabadas de alta calidad con ejercicios interactivos. Los planes avanzados incluyen sesiones en vivo con profesores especializados en tu sector.",
+      "No hay clases en directo: aprendes a tu ritmo. Cada lección tiene explicaciones en español, vocabulario, frases con audio y un ejercicio. En muchas, además, practicas hablando con un personaje de inteligencia artificial y al terminar recibes correcciones.",
   },
 ];
 

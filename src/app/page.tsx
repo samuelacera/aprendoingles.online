@@ -3,7 +3,7 @@ import LevelCourses from "@/components/LevelCourses";
 import { getCategories } from "@/sanity/queries";
 import Hero from "@/components/Hero";
 import TestNivel from "@/components/TestNivel";
-import Stats from "@/components/Stats";
+import Awards from "@/components/Awards";
 import WhyUs from "@/components/WhyUs";
 import Courses from "@/components/Courses";
 import Blog from "@/components/Blog";
@@ -47,7 +47,7 @@ export default async function Home() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <Hero />
-      <Stats />
+      <Awards />
       <Courses />
       <LevelCourses level="B1" hint="Te defiendes, pero en una reunión te atascas. Con estos puedes empezar hoy: explicaciones en español y frases que usarás en el trabajo." categories={categories} />
       <WhyUs />
