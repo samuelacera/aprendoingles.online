@@ -56,6 +56,7 @@ export default function Page() {
         <li><strong>Vercel:</strong> alojamiento de la web.</li>
         <li><strong>ElevenLabs:</strong> voz de las prácticas. Genera al personaje, procesa, transcribe y conserva la conversación, con ayuda de un modelo de Google.</li>
         <li><strong>Anthropic:</strong> corrección de las prácticas y sugerencias a partir de la transcripción.</li>
+        <li><strong>Resend:</strong> envío de las solicitudes de cursos por email.</li>
       </ul>
       <p>
         Varios son empresas de Estados Unidos, así que tus datos pueden tratarse fuera del Espacio Económico Europeo. En

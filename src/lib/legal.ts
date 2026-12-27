@@ -5,7 +5,7 @@
 export const COMPANY = {
   name: "Instituto Seguridad y Futuro, S.L.",
   taxId: "B70873237",
-  address: "Badajoz, España",
+  address: "C/ Roble, 31, 06011 Badajoz, España",
   email: "hola@oposicionespolicianacional.com",
 };
 
