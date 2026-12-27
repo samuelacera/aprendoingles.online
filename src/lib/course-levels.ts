@@ -8,6 +8,7 @@ const ORDER: Cefr[] = ["A1", "A2", "B1", "B2", "C1", "C2"];
  * Add a line here when a course is published.
  */
 const COURSE_LEVELS: Record<string, { from: Cefr; to: Cefr }> = {
+  "ingles-para-ciberseguridad": { from: "A2", to: "B2" },
   "ingles-para-consultoria": { from: "B1", to: "B2" },
   "ingles-para-enfermeria": { from: "B1", to: "B2" },
   "ingles-para-entrevistas-de-trabajo": { from: "B1", to: "B1" },

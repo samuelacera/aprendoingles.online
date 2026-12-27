@@ -5,7 +5,8 @@
  *   node --env-file=.env.local scripts/seed-lecciones.mjs liderazgo-b1            # sube SIN publicar
  *   node --env-file=.env.local scripts/seed-lecciones.mjs liderazgo-b1 --publicar # visible en la web
  *
- * Cursos: enfermeria-irlanda, liderazgo-b1, hosteleria-a2, reuniones-b1 y entrevistas-b1.
+ * Cursos: enfermeria-irlanda, liderazgo-b1, hosteleria-a2, reuniones-b1, entrevistas-b1
+ * y ciberseguridad-a2, ciberseguridad-b1 y ciberseguridad-b2 (un solo curso en tres bloques).
  */
 import { existsSync, readFileSync } from "node:fs";
 

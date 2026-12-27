@@ -56,6 +56,7 @@ Ideas para los siguientes: elevator pitch a un inversor (cuando haya lecciones e
 - Falta que lo revise una enfermera o un enfermero.
 - **«Inglés para liderazgo» (B1, 26-12-2026)**: 8 lecciones con su práctica (`leadership-*`) en `scripts/liderazgo-b1.mjs`; se suben con `scripts/seed-lecciones.mjs liderazgo-b1`. Los personajes hablan en B1: frases de 20 palabras como máximo y un solo contratiempo.
 - **Hostelería (A2), reuniones (B1) y entrevistas de trabajo (B1), 26-12-2026**: 8 lecciones por curso, cada una con su práctica (`hospitality-*`, `meetings-*`, `interview-*`), en `scripts/hosteleria-a2.mjs`, `scripts/reuniones-b1.mjs` y `scripts/entrevistas-b1.mjs`. En A2 el personaje dice una frase de 10 palabras como máximo por turno, trae un solo problema sencillo y se despide a los tres minutos; la traducción de cada ejemplo va al final de la definición.
+- **Ciberseguridad (A2, B1 y B2, 27-12-2026)**: un solo curso con 24 lecciones en tres bloques de 8 (`cyber-a2-*`, `cyber-b1-*`, `cyber-b2-*`), en `scripts/ciberseguridad-{a2,b1,b2}.mjs`. La primera lección de cada bloque es gratuita. En B2 el personaje pone dos objeciones y sus turnos llegan a 40 palabras.
 - Las páginas de curso son estáticas: después de subir lecciones hay que volver a desplegar.
 
 ## Escenarios de cursos privados
