@@ -1,27 +1,33 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Playfair_Display } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { SketchFilter } from "@/components/SectorSketch";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { proOpen } from "@/lib/billing";
 
-const geistSans = Geist({
+// The fonts live in the repo (./fonts, Latin subset, OFL licence): downloading
+// them from Google in every build made some deployments fail.
+const geistSans = localFont({
   variable: "--font-geist-sans",
-  subsets: ["latin"],
+  src: "./fonts/geist.woff2",
+  weight: "100 900",
 });
 
-const geistMono = Geist_Mono({
+const geistMono = localFont({
   variable: "--font-geist-mono",
-  subsets: ["latin"],
+  src: "./fonts/geist-mono.woff2",
+  weight: "100 900",
 });
 
 // Cinematic serif for display headings (MasterClass-style)
-const playfair = Playfair_Display({
+const playfair = localFont({
   variable: "--font-playfair",
-  subsets: ["latin"],
-  weight: ["500", "600", "700", "800", "900"],
-  style: ["normal", "italic"],
+  src: [
+    { path: "./fonts/playfair-display.woff2", weight: "400 900", style: "normal" },
+    { path: "./fonts/playfair-display-italic.woff2", weight: "400 900", style: "italic" },
+  ],
+  adjustFontFallback: "Times New Roman",
 });
 
 export const metadata: Metadata = {

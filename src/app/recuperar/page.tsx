@@ -1,5 +1,6 @@
 import { Metadata } from "next";
 import Link from "next/link";
+import SubmitButton from "@/components/auth/SubmitButton";
 import { requestPasswordReset } from "@/app/auth/actions";
 
 export const metadata: Metadata = {
@@ -16,7 +17,7 @@ export default async function RecuperarPage({
 
   if (status === "sent") {
     return (
-      <section className="bg-background text-foreground min-h-[calc(100vh-64px)] flex items-center justify-center py-16">
+      <section className="bg-background text-foreground min-h-[calc(100svh-64px)] flex items-center justify-center py-10 sm:py-16">
         <div className="w-full max-w-md mx-auto px-4 text-center">
           <div className="w-14 h-14 bg-gold/15 rounded-2xl flex items-center justify-center mx-auto mb-5 text-gold">
             <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -37,7 +38,7 @@ export default async function RecuperarPage({
   }
 
   return (
-    <section className="bg-background text-foreground min-h-[calc(100vh-64px)] flex items-center justify-center py-16">
+    <section className="bg-background text-foreground min-h-[calc(100svh-64px)] flex items-center justify-center py-10 sm:py-16">
       <div className="w-full max-w-md mx-auto px-4">
         <div className="text-center mb-8">
           <h1 className="font-display text-3xl font-bold">Recuperar contraseña</h1>
@@ -46,7 +47,7 @@ export default async function RecuperarPage({
           </p>
         </div>
 
-        <div className="bg-surface-2 border border-line rounded-2xl p-8">
+        <div className="bg-surface-2 border border-line rounded-2xl p-5 sm:p-8">
           <form action={requestPasswordReset} className="space-y-4">
             <div>
               <label htmlFor="email" className="block text-sm font-medium text-foreground/80 mb-1">
@@ -57,16 +58,12 @@ export default async function RecuperarPage({
                 name="email"
                 type="email"
                 required
+                autoComplete="email"
                 className="w-full bg-background border border-line text-foreground placeholder:text-foreground/30 rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-gold/60 focus:border-transparent outline-none"
                 placeholder="tu@email.com"
               />
             </div>
-            <button
-              type="submit"
-              className="w-full bg-gold text-ink font-semibold py-3 rounded-lg hover:bg-gold-light transition-colors text-sm"
-            >
-              Enviar enlace de recuperación
-            </button>
+            <SubmitButton>Enviar enlace de recuperación</SubmitButton>
           </form>
           <p className="text-center text-sm text-foreground/50 mt-6">
             <Link href="/login" className="text-gold hover:text-gold-light font-medium">

@@ -189,7 +189,7 @@ export default async function LessonPage({
           </div>
           {author && (
             <div className="mt-6 flex items-center gap-3 pt-4 border-t border-line">
-              <div className="w-8 h-8 bg-gold/15 text-gold rounded-full flex items-center justify-center text-xs font-bold">
+              <div className="w-8 h-8 shrink-0 bg-gold/15 text-gold rounded-full flex items-center justify-center text-xs font-bold">
                 JS
               </div>
               <div>

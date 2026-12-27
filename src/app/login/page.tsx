@@ -29,14 +29,14 @@ export default async function LoginPage({
           : null;
 
   return (
-    <section className="bg-background text-foreground min-h-[calc(100vh-64px)] flex items-center justify-center py-16">
+    <section className="bg-background text-foreground min-h-[calc(100svh-64px)] flex items-center justify-center py-10 sm:py-16">
       <div className="w-full max-w-md mx-auto px-4">
         <div className="text-center mb-8">
           <h1 className="font-display text-3xl font-bold">Inicia sesión</h1>
           <p className="text-foreground/50 mt-2">Accede a tus cursos y continúa aprendiendo</p>
         </div>
         {errorMessage && (
-          <div className="bg-rose-500/10 border border-rose-500/30 text-rose-300 text-sm rounded-lg p-4 mb-6">
+          <div role="alert" className="bg-rose-500/10 border border-rose-500/40 text-foreground text-sm rounded-lg p-4 mb-6">
             {errorMessage}
           </div>
         )}

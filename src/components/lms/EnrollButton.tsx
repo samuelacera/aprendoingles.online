@@ -81,7 +81,7 @@ export default function EnrollButton({ courseSlug, courseName, free, pro }: Enro
   if (enrolled || access?.hasFullAccess) {
     return (
       <div className="text-center">
-        <div className="bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 font-semibold py-3 rounded-lg text-sm mb-2">
+        <div className="bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 font-semibold py-3 rounded-lg text-sm mb-2">
           {enrolled ? "Inscrito en este curso" : "Tienes acceso completo"}
         </div>
         <button

@@ -71,15 +71,15 @@ export default async function CursosPage() {
               const accent = categoryAccent(cat.color);
               return (
                 <div key={cat.slug} id={cat.slug} className="scroll-mt-24">
-                  <div className="flex items-center gap-3 mb-8">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-8 sm:flex-nowrap">
                     <SectorSketch slug={cat.slug} className="-my-2 w-14 shrink-0 text-gold sm:w-16" />
                     <Link
                       href={`/categorias/${cat.slug}`}
-                      className={`font-display text-2xl sm:text-3xl font-semibold transition-colors ${accent.hoverText}`}
+                      className={`min-w-0 flex-1 basis-[calc(100%-5rem)] font-display text-2xl sm:flex-initial sm:basis-auto sm:text-3xl font-semibold transition-colors ${accent.hoverText}`}
                     >
                       {cat.name}
                     </Link>
-                    <span className="text-sm text-foreground/30">{cat.courses.length} cursos</span>
+                    <span className="shrink-0 pl-17 text-sm text-foreground/30 sm:pl-0">{cat.courses.length} cursos</span>
                     <Link
                       href={`/categorias/${cat.slug}`}
                       className="ml-auto text-sm text-gold hover:text-gold-light transition-colors shrink-0"

@@ -166,8 +166,10 @@ export default function LevelTest({
   }, []);
 
   useEffect(() => {
-    window.scrollTo({ top: 0 });
-  }, [step, current]);
+    // A failed signup comes back to the form, at the bottom of the result.
+    if (step === "result" && error) document.getElementById("registro")?.scrollIntoView();
+    else window.scrollTo({ top: 0 });
+  }, [step, current, error]);
 
   const category = categories.find((c) => c.slug === profile.categorySlug);
   const course = category?.courses.find((c) => c.slug === profile.courseSlug);
@@ -266,12 +268,12 @@ export default function LevelTest({
   };
 
   return (
-    <section className="bg-background text-foreground min-h-[calc(100vh-64px)] pb-16">
+    <section className="bg-background text-foreground min-h-[calc(100svh-64px)] pb-16">
       {step !== "intro" && step !== "result" && (
         <div className="sticky top-16 z-10 bg-background/90 backdrop-blur border-b border-line">
           <div className="max-w-2xl mx-auto px-4 h-12 flex items-center gap-3">
             {back[step] ? (
-              <button onClick={() => setStep(back[step]!)} className="text-foreground/50 hover:text-foreground text-sm shrink-0" aria-label="Atrás">
+              <button onClick={() => setStep(back[step]!)} className="py-3 text-foreground/50 hover:text-foreground text-sm shrink-0" aria-label="Atrás">
                 ← Atrás
               </button>
             ) : (
@@ -787,7 +789,7 @@ function Result({ saved, categories, loggedIn, error, onRestart }: { saved: Save
         )}
       </div>
 
-      <div id="registro" className="bg-surface border border-line rounded-2xl p-5 sm:p-6 mb-8">
+      <div id="registro" className="scroll-mt-20 bg-surface border border-line rounded-2xl p-5 sm:p-6 mb-8">
         {loggedIn ? (
           <form action={saveTestResult}>
             <input type="hidden" name="onboarding" value={onboarding} />
@@ -801,7 +803,7 @@ function Result({ saved, categories, loggedIn, error, onRestart }: { saved: Save
             <h2 className="font-display text-2xl font-bold mb-1">Crea tu cuenta y guarda tu plan</h2>
             <p className="text-foreground/60 text-sm mb-5">Gratis y en 10 segundos: solo email y contraseña.</p>
             {error && (
-              <div className="bg-rose-500/10 border border-rose-500/30 text-rose-400 text-sm rounded-lg p-3 mb-4">{error}</div>
+              <div role="alert" className="bg-rose-500/10 border border-rose-500/40 text-foreground text-sm rounded-lg p-3 mb-4">{error}</div>
             )}
             <form action={registerFromTest} className="space-y-3">
               <input type="hidden" name="onboarding" value={onboarding} />

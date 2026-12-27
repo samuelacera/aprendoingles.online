@@ -73,7 +73,7 @@ export default function PricingPage() {
         )}
 
         <div className="mt-10 grid items-start gap-6 md:grid-cols-5">
-          <div className="rounded-2xl border border-gold/40 bg-surface-2 p-6 sm:p-8 md:col-span-3">
+          <div className="rounded-2xl border border-gold/40 bg-surface-2 p-5 sm:p-8 md:col-span-3">
             <h2 className="font-display text-2xl font-semibold">Pro</h2>
             <div className="mt-5">
               <List items={PRO} />
@@ -82,7 +82,7 @@ export default function PricingPage() {
               <PlanPicker />
             </div>
           </div>
-          <div className="rounded-2xl border border-line bg-surface p-6 sm:p-8 md:col-span-2">
+          <div className="rounded-2xl border border-line bg-surface p-5 sm:p-8 md:col-span-2">
             <h2 className="font-display text-2xl font-semibold">Gratis</h2>
             <div className="mt-5">
               <List items={FREE} />

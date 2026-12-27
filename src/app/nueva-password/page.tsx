@@ -1,5 +1,6 @@
 import { Metadata } from "next";
 import Link from "next/link";
+import SubmitButton from "@/components/auth/SubmitButton";
 import { createClient } from "@/lib/supabase/server";
 import { updatePassword } from "@/app/auth/actions";
 
@@ -23,7 +24,7 @@ export default async function NuevaPasswordPage({
   } = await supabase.auth.getUser();
 
   return (
-    <section className="bg-background text-foreground min-h-[calc(100vh-64px)] flex items-center justify-center py-16">
+    <section className="bg-background text-foreground min-h-[calc(100svh-64px)] flex items-center justify-center py-10 sm:py-16">
       <div className="w-full max-w-md mx-auto px-4">
         <div className="text-center mb-8">
           <h1 className="font-display text-3xl font-bold">Nueva contraseña</h1>
@@ -44,9 +45,9 @@ export default async function NuevaPasswordPage({
             </Link>
           </div>
         ) : (
-          <div className="bg-surface-2 border border-line rounded-2xl p-8">
+          <div className="bg-surface-2 border border-line rounded-2xl p-5 sm:p-8">
             {error && (
-              <div className="bg-rose-500/10 border border-rose-500/30 text-rose-300 text-sm rounded-lg p-4 mb-6">
+              <div role="alert" className="bg-rose-500/10 border border-rose-500/40 text-foreground text-sm rounded-lg p-4 mb-6">
                 No se pudo actualizar la contraseña. Inténtalo de nuevo.
               </div>
             )}
@@ -61,16 +62,12 @@ export default async function NuevaPasswordPage({
                   type="password"
                   required
                   minLength={6}
+                  autoComplete="new-password"
                   className="w-full bg-background border border-line text-foreground placeholder:text-foreground/30 rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-gold/60 focus:border-transparent outline-none"
                   placeholder="Mínimo 6 caracteres"
                 />
               </div>
-              <button
-                type="submit"
-                className="w-full bg-gold text-ink font-semibold py-3 rounded-lg hover:bg-gold-light transition-colors text-sm"
-              >
-                Guardar contraseña
-              </button>
+              <SubmitButton>Guardar contraseña</SubmitButton>
             </form>
           </div>
         )}

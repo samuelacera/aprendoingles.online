@@ -79,15 +79,15 @@ export default async function MiCuentaPage({
     <div className="bg-background text-foreground min-h-screen">
       <section className="border-b border-line">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <div className="flex items-center gap-4">
-            <div className="w-14 h-14 bg-gold/15 text-gold rounded-full flex items-center justify-center text-xl font-bold">
+          <div className="flex flex-wrap items-center gap-4">
+            <div className="w-14 h-14 shrink-0 bg-gold/15 text-gold rounded-full flex items-center justify-center text-xl font-bold">
               {displayName[0]?.toUpperCase()}
             </div>
-            <div>
-              <h1 className="font-display text-2xl font-bold">Hola, {displayName}</h1>
-              <p className="text-foreground/50 text-sm">{user.email}</p>
+            <div className="min-w-0 flex-1 basis-40">
+              <h1 className="font-display text-2xl font-bold break-words">Hola, {displayName}</h1>
+              <p className="text-foreground/50 text-sm break-all">{user.email}</p>
             </div>
-            <form action={logout} className="ml-auto">
+            <form action={logout}>
               <button
                 type="submit"
                 className="text-sm text-foreground/60 hover:text-foreground border border-line px-4 py-2 rounded-lg transition-colors"
@@ -141,7 +141,7 @@ export default async function MiCuentaPage({
                       <div className="flex items-center gap-2 mb-3">
                         <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${
                           course.type === "free"
-                            ? "bg-emerald-500/15 text-emerald-300"
+                            ? "bg-emerald-500/15 text-emerald-600"
                             : "bg-gold/15 text-gold"
                         }`}>
                           {course.type === "free" ? "Gratuito" : "Premium"}
@@ -151,7 +151,7 @@ export default async function MiCuentaPage({
                     <h3 className="font-display font-semibold text-foreground group-hover:text-gold transition-colors mb-2">
                       {titles.get(course.slug) ?? course.slug.replace(/-/g, " ")}
                     </h3>
-                    <div className="flex items-center gap-4 text-sm text-foreground/40">
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-foreground/40">
                       {courseProgress && (
                         <>
                           <span>{courseProgress.completed} lecciones completadas</span>

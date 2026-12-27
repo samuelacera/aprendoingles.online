@@ -327,7 +327,7 @@ export default function LessonNavigator({
             data-lesson-bar
             className="sticky bottom-0 z-30 -mx-4 mt-12 border-t border-line bg-background/90 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-t-xl sm:border-x"
           >
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center justify-between gap-1 sm:gap-2">
               {hasPrevChapter ? (
                 <NavButton onClick={() => goToChapter(chapterIndex - 1)} dir="prev">
                   Capítulo anterior
@@ -343,7 +343,7 @@ export default function LessonNavigator({
               <button
                 type="button"
                 onClick={() => setIndexOpen(true)}
-                className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-foreground/70 transition-colors hover:text-gold lg:hidden"
+                className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm text-foreground/70 transition-colors hover:text-gold sm:px-3 lg:hidden"
               >
                 <MenuIcon />
                 Índice
@@ -376,14 +376,14 @@ export default function LessonNavigator({
 
       {/* Mobile index: bottom sheet */}
       {indexOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Índice del curso">
+        <div data-scroll-lock="index" className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Índice del curso">
           <button
             type="button"
             aria-label="Cerrar índice"
             onClick={() => setIndexOpen(false)}
             className="absolute inset-0 bg-black/60 backdrop-blur-sm"
           />
-          <div className="absolute inset-x-0 bottom-0 max-h-[82vh] overflow-y-auto rounded-t-2xl border-t border-line bg-surface-2 px-5 pb-8 pt-3 shadow-2xl">
+          <div className="absolute inset-x-0 bottom-0 max-h-[82dvh] overflow-y-auto overscroll-contain rounded-t-2xl border-t border-line bg-surface-2 px-5 pb-8 pt-3 shadow-2xl">
             <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-foreground/20" />
             {index}
           </div>
@@ -507,7 +507,7 @@ function CourseIndex({
 }
 
 const navClasses = (primary?: boolean) =>
-  `inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+  `inline-flex items-center gap-1.5 rounded-lg px-2 py-2 text-sm sm:px-3 font-medium transition-colors ${
     primary
       ? "bg-gold text-ink hover:bg-gold-light"
       : "text-foreground/70 hover:text-gold"

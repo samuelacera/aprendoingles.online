@@ -27,7 +27,7 @@ export default async function RegistroPage({
   // Confirmation email sent — show a check-your-inbox panel instead of the form.
   if (status === "check-email") {
     return (
-      <section className="bg-background text-foreground min-h-[calc(100vh-64px)] flex items-center justify-center py-16">
+      <section className="bg-background text-foreground min-h-[calc(100svh-64px)] flex items-center justify-center py-10 sm:py-16">
         <div className="w-full max-w-md mx-auto px-4 text-center">
           <div className="w-14 h-14 bg-gold/15 rounded-2xl flex items-center justify-center mx-auto mb-5 text-gold">
             <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -48,14 +48,14 @@ export default async function RegistroPage({
   }
 
   return (
-    <section className="bg-background text-foreground min-h-[calc(100vh-64px)] flex items-center justify-center py-16">
+    <section className="bg-background text-foreground min-h-[calc(100svh-64px)] flex items-center justify-center py-10 sm:py-16">
       <div className="w-full max-w-md mx-auto px-4">
         <div className="text-center mb-8">
           <h1 className="font-display text-3xl font-bold">Crea tu cuenta</h1>
           <p className="text-foreground/50 mt-2">Empieza a aprender inglés profesional hoy</p>
         </div>
         {error && (
-          <div className="bg-rose-500/10 border border-rose-500/30 text-rose-300 text-sm rounded-lg p-4 mb-6">
+          <div role="alert" className="bg-rose-500/10 border border-rose-500/40 text-foreground text-sm rounded-lg p-4 mb-6">
             {ERRORS[error] ?? "No se pudo crear la cuenta. Revisa los datos e inténtalo de nuevo."}
           </div>
         )}

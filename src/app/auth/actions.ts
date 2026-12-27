@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
+import { safePath } from "@/lib/safe-path";
 import { parseOnboarding, saveLearningProfile } from "@/lib/learning-profile";
 
 /** Absolute origin of the current request (works in local, preview and prod). */
@@ -15,7 +16,7 @@ async function getOrigin() {
 
 export async function login(formData: FormData) {
   const supabase = await createClient();
-  const redirectTo = (formData.get("redirectTo") as string) || "/mi-cuenta";
+  const redirectTo = safePath(formData.get("redirectTo"), "/mi-cuenta");
 
   const { error } = await supabase.auth.signInWithPassword({
     email: formData.get("email") as string,
@@ -23,7 +24,7 @@ export async function login(formData: FormData) {
   });
 
   if (error) {
-    redirect(`/login?error=${encodeURIComponent(error.message)}`);
+    redirect(`/login?error=${encodeURIComponent(error.message)}&next=${encodeURIComponent(redirectTo)}`);
   }
 
   redirect(redirectTo);
@@ -32,7 +33,7 @@ export async function login(formData: FormData) {
 export async function register(formData: FormData) {
   const supabase = await createClient();
   const origin = await getOrigin();
-  const redirectTo = (formData.get("redirectTo") as string) || "/mi-cuenta";
+  const redirectTo = safePath(formData.get("redirectTo"), "/mi-cuenta");
 
   const { data, error } = await supabase.auth.signUp({
     email: formData.get("email") as string,
@@ -46,7 +47,7 @@ export async function register(formData: FormData) {
   });
 
   if (error) {
-    redirect(`/registro?error=${encodeURIComponent(error.message)}`);
+    redirect(`/registro?error=${encodeURIComponent(error.message)}&next=${encodeURIComponent(redirectTo)}`);
   }
 
   // If a session came back, email confirmation is OFF → the user is logged in now.
@@ -57,10 +58,6 @@ export async function register(formData: FormData) {
   // Otherwise Supabase sent a confirmation email — tell the user to check it.
   redirect(`/registro?status=check-email`);
 }
-
-/** Only same-site paths, never an open redirect. */
-const safePath = (value: unknown, fallback: string) =>
-  typeof value === "string" && value.startsWith("/") && !value.startsWith("//") ? value : fallback;
 
 /**
  * Signup at the end of the level test (/test-nivel). The answers travel in

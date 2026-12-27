@@ -21,7 +21,7 @@ export default function PlanPicker() {
         {OPTIONS.map((o) => (
           <label
             key={o.value}
-            className={`flex cursor-pointer items-center gap-3 rounded-xl border p-4 transition ${
+            className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3 sm:p-4 transition ${
               plan === o.value ? "border-gold bg-gold/10" : "border-line hover:border-gold/40"
             }`}
           >

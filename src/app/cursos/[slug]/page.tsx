@@ -426,7 +426,7 @@ export default async function CoursePage({
       )}
 
       {/* Mobile sticky CTA — stays visible during scroll */}
-      <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 border-t border-line bg-background/95 backdrop-blur px-4 py-3">
+      <div data-bottom-bar className="lg:hidden fixed bottom-0 inset-x-0 z-40 border-t border-line bg-background/95 backdrop-blur px-4 py-3">
         {available ? (
           <PathBar courseSlug={slug} lessons={asPath ? stops : []}>
           <div className="flex items-center gap-3">
@@ -447,7 +447,7 @@ export default async function CoursePage({
               <p className="font-display font-semibold text-foreground text-sm leading-tight">A tu medida en 48 h</p>
               <p className="text-xs text-foreground/60">{REQUEST_PRICE_EUR} € · {onDemand === "email" ? "hoy no pagas nada" : "pagas al recibirlo"}</p>
             </div>
-            <a href="#pedir" className="w-40 shrink-0 text-center bg-gold text-ink text-sm font-bold py-2.5 rounded-lg">
+            <a href="#pedir" className="w-32 sm:w-40 shrink-0 text-center bg-gold text-ink text-sm font-bold py-2.5 rounded-lg">
               {onDemand === "email" ? "Solicitar" : "Pedir mi curso"}
             </a>
           </div>
@@ -459,7 +459,7 @@ export default async function CoursePage({
             </div>
             <Link
               href={`/categorias/${course.categorySlug}`}
-              className="w-40 shrink-0 text-center border border-gold/40 text-gold text-sm font-semibold py-2.5 rounded-lg"
+              className="w-32 sm:w-40 shrink-0 text-center border border-gold/40 text-gold text-sm font-semibold py-2.5 rounded-lg"
             >
               Ver disponibles
             </Link>
