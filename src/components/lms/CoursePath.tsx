@@ -98,6 +98,23 @@ export default function CoursePath({ courseSlug, lessons }: { courseSlug: string
     return acc;
   }, []);
 
+  // The level on screen: the last one whose start is above the middle.
+  const [inView, setInView] = useState(0);
+  const total = sections.length;
+  useEffect(() => {
+    const read = () => {
+      let k = 0;
+      for (let i = 1; i < total; i++) {
+        const top = document.getElementById(`tramo-${i + 1}`)?.getBoundingClientRect().top;
+        if (top !== undefined && top < window.innerHeight / 2) k = i;
+      }
+      setInView(k);
+    };
+    read();
+    window.addEventListener("scroll", read, { passive: true });
+    return () => window.removeEventListener("scroll", read);
+  }, [total]);
+
   const count = progress?.done.size ?? 0;
   const next = progress?.next ?? 0;
   const nextLesson = next >= 0 ? lessons[next] : null;
@@ -150,16 +167,23 @@ export default function CoursePath({ courseSlug, lessons }: { courseSlug: string
           )}
         </div>
 
-        <nav aria-label="Niveles del curso" className="sticky top-16 z-10 -mx-4 mt-6 flex gap-2 border-b border-line bg-background px-4 py-3 sm:mx-0 sm:px-0">
+        {/* Levels: a bar on top on phones, a column on the left from tablets up. */}
+        <div className="mt-6 md:mt-10 md:grid md:grid-cols-[200px_minmax(0,1fr)] md:gap-10">
+        <nav
+          aria-label="Niveles del curso"
+          className="sticky top-16 z-10 -mx-4 flex gap-2 border-b border-line bg-background px-4 py-3 sm:mx-0 sm:px-0 md:top-24 md:flex-col md:self-start md:border-b-0 md:py-0"
+        >
           {sections.map((s, k) => (
             <a
               key={s.name}
               href={`#tramo-${k + 1}`}
-              className={`flex-1 rounded-lg border px-2 py-1.5 text-center leading-tight transition-colors hover:border-gold ${
-                ready && s.items.some(({ i }) => i === next) ? "border-gold bg-gold/10" : "border-line"
+              aria-current={k === inView ? "true" : undefined}
+              className={`flex-1 rounded-lg border px-2 py-1.5 text-center leading-tight transition-colors hover:border-gold md:flex-none md:px-4 md:py-3 md:text-left ${
+                k === inView ? "border-gold bg-gold/10" : "border-line"
               }`}
             >
               <span className="block font-semibold">{s.name.split(" · ")[0].replace("Nivel ", "")}</span>
+              <span className="mb-1 hidden text-sm md:block">{s.name.split(" · ").slice(1).join(" · ")}</span>
               <span className="text-[13px] text-foreground/60">
                 {s.items.filter(({ lesson }) => progress?.done.has(lesson.slug)).length} de {s.items.length}
               </span>
@@ -167,6 +191,7 @@ export default function CoursePath({ courseSlug, lessons }: { courseSlug: string
           ))}
         </nav>
 
+        <div className="min-w-0">
         {sections.map((s, k) => {
           const art = path?.sections[k];
           const [level, ...rest] = s.name.split(" · ");
@@ -187,7 +212,7 @@ export default function CoursePath({ courseSlug, lessons }: { courseSlug: string
             return !!progress?.done.has(stop.lesson.slug);
           });
           return (
-            <div key={s.name} id={`tramo-${k + 1}`} className="mx-auto max-w-[440px] scroll-mt-36 pt-10">
+            <div key={s.name} id={`tramo-${k + 1}`} className="mx-auto max-w-[440px] scroll-mt-36 pt-10 md:scroll-mt-20 md:first:pt-0">
               <div className="text-center">
                 {art && (
                   <svg aria-hidden="true" viewBox="0 0 400 130" fill="none" strokeLinecap="round" strokeLinejoin="round" className="w-full">
@@ -287,6 +312,8 @@ export default function CoursePath({ courseSlug, lessons }: { courseSlug: string
             </div>
           );
         })}
+        </div>
+        </div>
       </div>
     </section>
   );
