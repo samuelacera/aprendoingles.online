@@ -1,5 +1,6 @@
 import { Metadata } from "next";
 import Link from "next/link";
+import SectorSketch from "@/components/SectorSketch";
 import { notFound } from "next/navigation";
 import { getAllCategorySlugs, getCategoryBySlug } from "@/sanity/queries";
 import { categoryAccent } from "@/lib/categoryColors";
@@ -69,6 +70,10 @@ export default async function CategoryPage({
           <div className={`absolute -top-32 left-1/4 w-[40rem] h-[40rem] rounded-full ${accent.glow} opacity-20 blur-[130px]`} />
         </div>
         <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-24">
+          <SectorSketch
+            slug={category.slug}
+            className="pointer-events-none absolute right-2 top-4 w-24 text-foreground/25 min-[1400px]:-right-44 min-[1400px]:top-1/2 min-[1400px]:w-52 min-[1400px]:-translate-y-1/2 min-[1400px]:text-foreground/40"
+          />
           <Link
             href="/cursos"
             className="inline-flex items-center gap-1 text-foreground/50 hover:text-gold text-sm mb-6 transition-colors"

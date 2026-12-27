@@ -2,6 +2,7 @@ import { Metadata } from "next";
 import Link from "next/link";
 import { getCategories } from "@/sanity/queries";
 import { categoryAccent } from "@/lib/categoryColors";
+import SectorSketch from "@/components/SectorSketch";
 import CourseStatusBadge from "@/components/CourseStatusBadge";
 import LevelCourses from "@/components/LevelCourses";
 import { levelLabel } from "@/lib/course-levels";
@@ -71,7 +72,7 @@ export default async function CursosPage() {
               return (
                 <div key={cat.slug} id={cat.slug} className="scroll-mt-24">
                   <div className="flex items-center gap-3 mb-8">
-                    <div className={`w-3 h-3 rounded-full ${accent.dot}`} />
+                    <SectorSketch slug={cat.slug} className="-my-2 w-14 shrink-0 text-gold sm:w-16" />
                     <Link
                       href={`/categorias/${cat.slug}`}
                       className={`font-display text-2xl sm:text-3xl font-semibold transition-colors ${accent.hoverText}`}

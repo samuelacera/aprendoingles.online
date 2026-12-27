@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import SketchIcon from "@/components/SketchIcon";
 
 const faqs = [
   {
@@ -42,6 +43,7 @@ export default function FAQ() {
     <section className="py-24 bg-background text-foreground">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-14">
+          <SketchIcon name="question" className="mx-auto mb-4 w-12 h-12 text-gold" />
           <h2 className="font-display text-4xl sm:text-5xl font-bold">Preguntas frecuentes</h2>
           <p className="text-foreground/60 mt-4 text-lg">
             Todo lo que necesitas saber antes de empezar.

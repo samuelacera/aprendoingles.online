@@ -157,7 +157,7 @@ const PENCIL = {
   soft: ["M68 130l68-68M44 170q50-10 110 0"],
 };
 
-/** Shared filter: wobbly line plus paper grain. Render once per page. */
+/** Shared pencil filters (big sketches and small icons). Rendered once, in the layout. */
 export function SketchFilter() {
   return (
     <svg aria-hidden="true" width="0" height="0" className="absolute">
@@ -167,6 +167,10 @@ export function SketchFilter() {
         <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="3" />
         <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3 2.4" result="grain" />
         <feComposite in="line" in2="grain" operator="in" />
+      </filter>
+      <filter id="pencil-sm" x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="5" result="wobble" />
+        <feDisplacementMap in="SourceGraphic" in2="wobble" scale="2.2" xChannelSelector="R" yChannelSelector="G" />
       </filter>
     </svg>
   );

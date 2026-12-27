@@ -12,6 +12,7 @@
  * (see registerFromTest) and end up in learning_profiles. The result is kept
  * in localStorage so a reload, a failed signup or a login doesn't lose it.
  */
+import SketchIcon, { type SketchIconName } from "@/components/SketchIcon";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useFormStatus } from "react-dom";
@@ -484,13 +485,13 @@ function Intro({ onStart }: { onStart: () => void }) {
         Empezar el test
       </button>
       <ul className="mt-10 grid sm:grid-cols-3 gap-3 text-sm text-left">
-        {[
-          ["🎯", "Adaptativo", "Sube o baja de dificultad según aciertas."],
-          ["💼", "De tu sector", "Vocabulario técnico de tu profesión."],
-          ["🎧", "Con listening", "Acentos reales. Si no puedes escuchar ahora, lo saltas."],
-        ].map(([e, t, d]) => (
+        {([
+          ["target", "Adaptativo", "Sube o baja de dificultad según aciertas."],
+          ["briefcase", "De tu sector", "Vocabulario técnico de tu profesión."],
+          ["headphones", "Con listening", "Acentos reales. Si no puedes escuchar ahora, lo saltas."],
+        ] as [SketchIconName, string, string][]).map(([e, t, d]) => (
           <li key={t} className="bg-surface-2 border border-line rounded-xl p-4">
-            <span className="text-xl">{e}</span>
+            <SketchIcon name={e} className="h-9 w-9 text-gold" />
             <p className="font-semibold mt-1">{t}</p>
             <p className="text-foreground/50">{d}</p>
           </li>
@@ -771,10 +772,10 @@ function Result({ saved, categories, loggedIn, error, onRestart }: { saved: Save
           {course ? skillName(course.h1) : "Inglés profesional"} en inglés, hacia el {plan.finish}
         </h2>
         <ul className="space-y-2 text-sm">
-          <li>🗣️ Tu inglés: <strong>{result.cefr} → {result.targetCefr}</strong></li>
-          <li>⏱️ Ritmo: <strong>{profile.dailyMinutes ?? 15} min al día · {plan.lessonsPerWeek} {plan.lessonsPerWeek === 1 ? "lección" : "lecciones"} por semana</strong></li>
-          {profile.goal && <li>🏁 Para: <strong>{GOAL_TITLE[profile.goal]}</strong></li>}
-          <li>📞 Llamadas de práctica por voz con IA, con correcciones al terminar</li>
+          <li className="flex items-center gap-3"><SketchIcon name="chat" className="h-6 w-6 text-gold" /><span>Tu inglés: <strong>{result.cefr} → {result.targetCefr}</strong></span></li>
+          <li className="flex items-center gap-3"><SketchIcon name="clock" className="h-6 w-6 text-gold" /><span>Ritmo: <strong>{profile.dailyMinutes ?? 15} min al día · {plan.lessonsPerWeek} {plan.lessonsPerWeek === 1 ? "lección" : "lecciones"} por semana</strong></span></li>
+          {profile.goal && <li className="flex items-center gap-3"><SketchIcon name="flag" className="h-6 w-6 text-gold" /><span>Para: <strong>{GOAL_TITLE[profile.goal]}</strong></span></li>}
+          <li className="flex items-center gap-3"><SketchIcon name="mic" className="h-6 w-6 text-gold" /><span>Llamadas de práctica por voz con IA, con correcciones al terminar</span></li>
         </ul>
         {tooHard && (
           <p role="note" className="mt-5 rounded-xl border border-gold bg-surface px-4 py-3 text-sm">

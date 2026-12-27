@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { SanityLesson } from "@/sanity/queries";
+import SketchIcon from "@/components/SketchIcon";
 import SpeakButton from "./SpeakButton";
 
 /** "practice" is rendered by VoicePractice, not here (every part below hides). */
@@ -79,7 +80,10 @@ export default function LessonContent({
       </div>
 
       <div className={hide("vocabulary")}>
-        <h2 className="font-display text-2xl font-semibold mb-6">Vocabulario clave</h2>
+        <h2 className="mb-6 flex items-center gap-3 font-display text-2xl font-semibold">
+          <SketchIcon name="words" className="h-9 w-9 text-gold" />
+          Vocabulario clave
+        </h2>
         <div className="grid gap-4">
           {lesson.vocabulary.map((v, i) => (
             <div key={i} className="bg-surface border border-line rounded-xl p-4 sm:p-5">
@@ -102,7 +106,10 @@ export default function LessonContent({
       </div>
 
       <div className={hide("content")}>
-        <h2 className="font-display text-2xl font-semibold mb-6">Frases y expresiones clave</h2>
+        <h2 className="mb-6 flex items-center gap-3 font-display text-2xl font-semibold">
+          <SketchIcon name="chat" className="h-9 w-9 text-gold" />
+          Frases y expresiones clave
+        </h2>
         <div className="space-y-4">
           {lesson.keyPhrases.map((p, i) => (
             <div key={i} className="border border-line rounded-xl p-4 sm:p-5">
@@ -118,7 +125,10 @@ export default function LessonContent({
       </div>
 
       <div className={hide("exercise")}>
-        <h2 className="font-display text-2xl font-semibold mb-2">Ejercicio</h2>
+        <h2 className="mb-2 flex items-center gap-3 font-display text-2xl font-semibold">
+          <SketchIcon name="exercise" className="h-9 w-9 text-gold" />
+          Ejercicio
+        </h2>
         <p className="text-foreground/50 mb-6">{lesson.exercise.instruction}</p>
         <div className="space-y-6">
           {lesson.exercise.questions.map((q, qi) => (
@@ -156,7 +166,12 @@ export default function LessonContent({
             Comprobar respuestas
           </button>
         ) : (
-          <div className="mt-6 bg-surface-2 border border-line rounded-xl p-5">
+          <div className="mt-6 flex items-center gap-4 bg-surface-2 border border-line rounded-xl p-5">
+            <SketchIcon
+              name={correctCount === lesson.exercise.questions.length ? "star" : "steps"}
+              className="h-12 w-12 text-gold"
+            />
+            <div>
             <p className="font-semibold text-foreground">
               Resultado: {correctCount}/{lesson.exercise.questions.length} correctas
             </p>
@@ -165,6 +180,7 @@ export default function LessonContent({
                 ? "¡Excelente! Has acertado todas."
                 : "Revisa las respuestas marcadas en rojo y vuelve a intentarlo."}
             </p>
+            </div>
           </div>
         )}
       </div>

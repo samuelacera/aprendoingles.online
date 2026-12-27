@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getCategories } from "@/sanity/queries";
 import { categoryAccent } from "@/lib/categoryColors";
-import SectorSketch, { SketchFilter } from "@/components/SectorSketch";
+import SectorSketch from "@/components/SectorSketch";
 
 export default async function Courses() {
   const categories = await getCategories();
@@ -28,7 +28,6 @@ export default async function Courses() {
           </p>
         </div>
 
-        <SketchFilter />
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
           {featured.map(({ cat, course }) => {
             const accent = categoryAccent(cat.color);

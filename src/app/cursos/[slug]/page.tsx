@@ -9,6 +9,8 @@ import {
   getAuthor,
   getCoursePrice,
 } from "@/sanity/queries";
+import SectorSketch from "@/components/SectorSketch";
+import SketchIcon, { type SketchIconName } from "@/components/SketchIcon";
 import LessonLock from "@/components/lms/LessonLock";
 import EnrollButton from "@/components/lms/EnrollButton";
 import ContinueButton from "@/components/lms/ContinueButton";
@@ -137,6 +139,10 @@ export default async function CoursePage({
           <div className={`absolute -top-32 -right-24 w-[34rem] h-[34rem] rounded-full ${accent.glow} opacity-20 blur-[130px]`} />
         </div>
         <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
+          <SectorSketch
+            slug={course.categorySlug}
+            className="pointer-events-none absolute right-2 top-2 w-24 text-foreground/25 xl:-right-44 xl:top-14 xl:w-52 xl:text-foreground/40"
+          />
           <Link
             href="/cursos"
             className="inline-flex items-center gap-1 text-foreground/50 hover:text-gold text-sm mb-6 transition-colors"
@@ -204,20 +210,16 @@ export default async function CoursePage({
               <div>
                 <h2 className="font-display text-2xl font-semibold mb-4">Qué vas a aprender</h2>
                 <ul className="space-y-3">
-                  {[
-                    "Vocabulario especializado de tu sector con ejemplos reales",
-                    "Expresiones y frases clave para situaciones profesionales",
-                    "Simulaciones de escenarios reales de trabajo",
-                    "Documentos y plantillas profesionales en inglés",
+                  {([
+                    ["words", "Vocabulario especializado de tu sector con ejemplos reales"],
+                    ["chat", "Expresiones y frases clave para situaciones profesionales"],
+                    ["mic", "Simulaciones de escenarios reales de trabajo"],
+                    ["doc", "Documentos y plantillas profesionales en inglés"],
                     // No certificate exists yet: never promise it on something we charge for.
-                    ...(onDemand || pro ? [] : ["Certificado de nivel al completar el curso"]),
-                  ].map((item) => (
-                    <li key={item} className="group flex items-start gap-3">
-                      <span className="mt-0.5 shrink-0 w-5 h-5 rounded-full bg-gold/15 text-gold flex items-center justify-center group-hover:bg-gold group-hover:text-ink transition-colors">
-                        <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
-                          <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                        </svg>
-                      </span>
+                    ...(onDemand || pro ? [] : [["star", "Certificado de nivel al completar el curso"]]),
+                  ] as [SketchIconName, string][]).map(([icon, item]) => (
+                    <li key={item} className="group flex items-center gap-4">
+                      <SketchIcon name={icon} className="w-8 h-8 text-gold" />
                       <span className="text-foreground/70 group-hover:text-foreground transition-colors">{item}</span>
                     </li>
                   ))}
@@ -248,12 +250,13 @@ export default async function CoursePage({
                 <h2 className="font-display text-2xl font-semibold mb-4">Metodología</h2>
                 <div className="grid sm:grid-cols-2 gap-4">
                   {[
-                    { title: "Lecciones de 15-20 min", desc: "Pensadas para profesionales con poco tiempo disponible" },
-                    { title: "Ejercicios prácticos", desc: "Basados en situaciones reales de tu sector profesional" },
-                    { title: "Evaluaciones por módulo", desc: "Mide tu progreso y obtén feedback inmediato" },
-                    { title: "Acceso 24/7", desc: "Aprende cuando quieras, desde cualquier dispositivo" },
+                    { icon: "clock" as const, title: "Lecciones de 15-20 min", desc: "Pensadas para profesionales con poco tiempo disponible" },
+                    { icon: "exercise" as const, title: "Ejercicios prácticos", desc: "Basados en situaciones reales de tu sector profesional" },
+                    { icon: "chart" as const, title: "Evaluaciones por módulo", desc: "Mide tu progreso y obtén feedback inmediato" },
+                    { icon: "devices" as const, title: "Acceso 24/7", desc: "Aprende cuando quieras, desde cualquier dispositivo" },
                   ].map((m) => (
                     <div key={m.title} className="bg-surface border border-line rounded-xl p-5 transition-all duration-300 hover:-translate-y-1 hover:border-gold/30 hover:shadow-lg hover:shadow-gold/5">
+                      <SketchIcon name={m.icon} className="mb-3 w-9 h-9 text-gold" />
                       <p className="font-semibold text-foreground mb-1">{m.title}</p>
                       <p className="text-sm text-foreground/50">{m.desc}</p>
                     </div>
@@ -360,15 +363,14 @@ export default async function CoursePage({
                             <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 sm:mt-0 sm:shrink-0">
                             {(lesson.chapterCount ?? 0) > 0 && (
                               <span className="inline-flex items-center gap-1 text-xs text-gold/80 shrink-0">
-                                <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20" aria-hidden>
-                                  <path d="M6 4.5v11a.5.5 0 00.77.42l8.5-5.5a.5.5 0 000-.84l-8.5-5.5A.5.5 0 006 4.5z" />
-                                </svg>
+                                <SketchIcon name="video" className="w-4 h-4" />
                                 {lesson.chapterCount} vídeos
                               </span>
                             )}
                             {lesson.hasPractice && (
-                              <span className="text-xs text-gold/80 shrink-0" title="Incluye práctica por voz">
-                                🎙 Práctica
+                              <span className="inline-flex items-center gap-1 text-xs text-gold/80 shrink-0" title="Incluye práctica por voz">
+                                <SketchIcon name="mic" className="w-4 h-4" />
+                                Práctica
                               </span>
                             )}
                             <span className="text-xs text-foreground/30">{lesson.duration}</span>

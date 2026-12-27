@@ -1,5 +1,6 @@
 "use client";
 
+import SketchIcon, { type SketchIconName } from "@/components/SketchIcon";
 import Link from "next/link";
 import {
   type ReactNode,
@@ -62,13 +63,13 @@ function subscribeUrl(callback: () => void) {
 
 const noopSubscribe = () => () => {};
 
-const TABS: { id: LessonTab; label: string }[] = [
-  { id: "content", label: "Contenido" },
-  { id: "vocabulary", label: "Vocabulario" },
-  { id: "exercise", label: "Ejercicio" },
+const TABS: { id: LessonTab; label: string; icon: SketchIconName }[] = [
+  { id: "content", label: "Contenido", icon: "book" },
+  { id: "vocabulary", label: "Vocabulario", icon: "words" },
+  { id: "exercise", label: "Ejercicio", icon: "exercise" },
 ];
 
-const PRACTICE_TAB: { id: LessonTab; label: string } = { id: "practice", label: "🎙 Práctica" };
+const PRACTICE_TAB: (typeof TABS)[number] = { id: "practice", label: "Práctica", icon: "mic" };
 
 /**
  * The lesson page's interactive shell, mirrored in the app:
@@ -293,19 +294,14 @@ export default function LessonNavigator({
                     role="tab"
                     aria-selected={tab === t.id}
                     onClick={() => setTab(t.id)}
-                    className={`flex-1 whitespace-nowrap rounded-lg px-2.5 py-2 text-[13px] font-medium transition-colors sm:px-3 sm:text-sm ${
+                    className={`flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-2.5 py-2 text-[13px] font-medium transition-colors sm:px-3 sm:text-sm ${
                       tab === t.id
                         ? "bg-gold text-ink"
                         : "text-foreground/60 hover:text-foreground"
                     }`}
                   >
-                    {t.id === "practice" ? (
-                      <>
-                        <span className="hidden sm:inline" aria-hidden>🎙 </span>Práctica
-                      </>
-                    ) : (
-                      t.label
-                    )}
+                    <SketchIcon name={t.icon} className="hidden h-5 w-5 sm:block" />
+                    {t.label}
                   </button>
                 ))}
               </div>

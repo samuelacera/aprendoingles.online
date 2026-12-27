@@ -1,5 +1,6 @@
 import { Metadata } from "next";
 import Link from "next/link";
+import SketchIcon from "@/components/SketchIcon";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { logout } from "@/app/auth/actions";
@@ -110,6 +111,7 @@ export default async function MiCuentaPage({
 
           {courses.length === 0 ? (
             <div className="bg-surface border border-line rounded-xl p-8 text-center">
+              <SketchIcon name="book" className="mx-auto mb-4 h-14 w-14 text-gold" />
               <p className="text-foreground/50 mb-4">Aún no has empezado ningún curso.</p>
               <Link
                 href="/cursos"

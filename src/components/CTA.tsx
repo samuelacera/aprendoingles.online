@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SketchUnderline } from "@/components/SketchIcon";
 
 export default function CTA() {
   return (
@@ -8,7 +9,12 @@ export default function CTA() {
       </div>
       <div className="relative max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-24 text-center">
         <h2 className="font-display text-4xl sm:text-5xl font-bold mb-5 leading-tight">
-          ¿Listo para hablar inglés en tu trabajo?
+          ¿Listo para hablar inglés en{" "}
+          <span className="relative inline-block">
+            tu trabajo
+            <SketchUnderline className="h-3 text-gold" />
+          </span>
+          ?
         </h2>
         <p className="text-foreground/70 text-lg mb-10 max-w-xl mx-auto">
           Haz el test de nivel gratuito en 3 minutos y descubre qué curso especializado

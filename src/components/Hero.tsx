@@ -1,4 +1,6 @@
 import Link from "next/link";
+import SectorSketch from "@/components/SectorSketch";
+import { SketchUnderline } from "@/components/SketchIcon";
 
 export default function Hero() {
   return (
@@ -25,6 +27,14 @@ export default function Hero() {
         />
       </div>
 
+      {/* Pencil sketches in the margins, only where there is room */}
+      <div className="pointer-events-none absolute inset-0 -z-10 hidden text-foreground/20 xl:block">
+        <SectorSketch slug="habilidades" className="absolute left-[4%] top-[20%] w-40 -rotate-6" />
+        <SectorSketch slug="negocios" className="absolute bottom-[16%] left-[7%] w-32 rotate-6" />
+        <SectorSketch slug="educacion" className="absolute right-[5%] top-[18%] w-36 rotate-6" />
+        <SectorSketch slug="turismo" className="absolute bottom-[15%] right-[6%] w-36 -rotate-3" />
+      </div>
+
       <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-24 text-center">
         <span className="inline-block text-xs font-semibold uppercase tracking-[0.25em] text-gold mb-8">
           Inglés profesional especializado por sector
@@ -32,7 +42,10 @@ export default function Hero() {
         <h1 className="font-display text-5xl sm:text-7xl lg:text-[5.5rem] font-bold leading-[1.02] tracking-tight mb-8">
           Aprende el inglés que
           <br className="hidden sm:block" /> tu{" "}
-          <span className="italic text-gold">carrera</span> necesita
+          <span className="relative inline-block italic text-gold">
+            carrera
+            <SketchUnderline className="-mt-1 h-3 sm:h-4" />
+          </span> necesita
         </h1>
         <p className="text-lg sm:text-xl text-foreground/70 mb-10 max-w-2xl mx-auto leading-relaxed">
           No aprendes inglés genérico. Aprendes el vocabulario, las expresiones y
