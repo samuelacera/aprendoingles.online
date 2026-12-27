@@ -1,58 +1,61 @@
 /**
  * Awards and programmes of ISYFU, the company behind the site. They belong to
- * the company, not to this product: keep the attribution and the exact award
- * category. Source for every line: https://isyfu.com/prensa/
+ * the company, not to this product: keep the attribution line.
+ * Source for every one: https://isyfu.com/prensa/
+ *
+ * The files in /images/premios are used as masks, so each mark takes the text
+ * colour and works in both themes. `ratio` is the width / height of the file.
  */
-const AWARDS = [
-  {
-    year: "2026",
-    title: "2 Premios Excelencia Educativa",
-    detail:
-      "Mejor Innovación Educativa en Seguridad mediante IA y Mejor Centro de Formación Online en Seguridad, Emergencias y Defensa.",
-  },
-  {
-    year: "2026",
-    title: "Top 101 Spain Up Nation",
-    detail: "Entre las 101 startups con más impacto de España, elegidas por Enisa y Foro ADR entre 367 candidaturas.",
-  },
-  {
-    year: "2025",
-    title: "Acelerada en Lanzadera",
-    detail: "Seleccionada por la aceleradora de Valencia en su promoción de 125 startups.",
-  },
-  {
-    year: "2026",
-    title: "Startup certificada por ENISA",
-    detail: "Reconocida como empresa emergente según la Ley de Startups.",
-  },
+const SEALS = [
+  { src: "entidad-premiada.webp", name: "Premios Excelencia Educativa: entidad premiada 2026" },
+  { src: "entidad-recomendada.webp", name: "Premios Excelencia Educativa: entidad recomendada, edición 2026" },
 ];
+
+const LOGOS = [
+  { src: "top101.svg", name: "Top 101 Spain Up Nation", caption: "Top 101 startups · 2026", ratio: 5.96, height: 40 },
+  { src: "lanzadera.svg", name: "Lanzadera", caption: "Acelerada en Lanzadera · 2025", ratio: 7.79, height: 26 },
+  { src: "enisa.svg", name: "ENISA", caption: "Startup certificada · 2026", ratio: 4.69, height: 40 },
+  { src: "telefonica.webp", name: "Telefónica", caption: "Extremadura Open Future · 2022", ratio: 4.16, height: 40 },
+];
+
+function Mark({ src, name, className, style }: { src: string; name: string; className?: string; style?: React.CSSProperties }) {
+  const mask = `url(/images/premios/${src}) center / contain no-repeat`;
+  return (
+    <span role="img" aria-label={name} className={`block bg-current ${className ?? ""}`} style={{ mask, WebkitMask: mask, ...style }} />
+  );
+}
 
 export default function Awards() {
   return (
-    <section className="bg-background text-foreground py-16 border-t border-line">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="mb-10 text-center">
-          <p className="text-xs font-semibold text-gold uppercase tracking-[0.2em] mb-3">Quién está detrás</p>
-          <h2 className="font-display text-3xl sm:text-4xl font-bold">Una empresa premiada por innovar en educación</h2>
-          <p className="mx-auto mt-3 max-w-2xl text-foreground/60">
-            aprendoinglés es un proyecto de ISYFU, una startup de formación de Badajoz. Estos reconocimientos son suyos.
-          </p>
-        </div>
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {AWARDS.map((a) => (
-            <li key={a.title} className="rounded-2xl border border-line bg-surface p-6">
-              <p className="text-sm font-semibold text-gold">{a.year}</p>
-              <h3 className="mt-2 font-display text-xl font-semibold leading-snug">{a.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-foreground/60">{a.detail}</p>
+    <section id="premios" className="scroll-mt-16 bg-background text-foreground py-16 border-t border-line">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <h2 className="font-display text-3xl sm:text-4xl font-bold">Detrás hay una empresa premiada</h2>
+        <p className="mx-auto mt-3 max-w-xl text-foreground/60">
+          aprendoinglés es un proyecto de ISYFU, startup de formación reconocida por su innovación educativa.
+        </p>
+
+        <ul className="mt-10 flex flex-wrap items-center justify-center gap-8 sm:gap-16 text-gold">
+          {SEALS.map((s) => (
+            <li key={s.src}>
+              <Mark src={s.src} name={s.name} className="size-36 sm:size-52" />
             </li>
           ))}
         </ul>
-        <p className="mt-6 text-center text-sm text-foreground/60">
-          También finalista de los Premios Extremadura Empresarial 2026 e impulsada por Extremadura Open Future.{" "}
-          <a href="https://isyfu.com/prensa/" target="_blank" rel="noopener" className="text-gold underline">
-            Ver las fuentes
-          </a>
-        </p>
+
+        <ul className="mt-12 grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4">
+          {LOGOS.map((l) => (
+            <li key={l.src} className="flex flex-col items-center gap-4">
+              <span className="flex h-10 w-full items-center justify-center text-foreground/85">
+                <Mark src={l.src} name={l.name} className="max-w-full" style={{ height: l.height, width: l.height * l.ratio }} />
+              </span>
+              <span className="text-xs text-foreground/60">{l.caption}</span>
+            </li>
+          ))}
+        </ul>
+
+        <a href="https://isyfu.com/prensa/" target="_blank" rel="noopener" className="mt-10 inline-block text-sm text-gold underline">
+          Ver premios y prensa
+        </a>
       </div>
     </section>
   );
