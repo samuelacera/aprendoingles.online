@@ -18,7 +18,8 @@ import { categoryAccent } from "@/lib/categoryColors";
 import CourseStatusBadge from "@/components/CourseStatusBadge";
 import CourseRequestForm from "@/components/lms/CourseRequestForm";
 import { courseLevel, levelLabel } from "@/lib/course-levels";
-import { REQUEST_PRICE_EUR, requestsOpen, suggestedLevel } from "@/lib/course-requests";
+import { requestMode } from "@/lib/course-leads";
+import { REQUEST_PRICE_EUR, suggestedLevel } from "@/lib/course-requests";
 import { proOpen } from "@/lib/billing";
 import { PRICES, PRO_MINUTES, price as formatPrice } from "@/lib/plans";
 import CourseCelebrities from "@/components/CourseCelebrities";
@@ -73,7 +74,7 @@ export default async function CoursePage({
 
   const available = lessons.length > 0;
   const level = available ? courseLevel(slug) : undefined;
-  const onDemand = !available && !course.isPrivate && requestsOpen();
+  const onDemand = !available && !course.isPrivate ? requestMode() : null;
   const hasFree = lessons.some((l) => l.free);
   const pro = proOpen();
   const isFreeCourse = !pro && (price ?? 0) <= 0;
@@ -215,8 +216,6 @@ export default async function CoursePage({
                     ["chat", "Expresiones y frases clave para situaciones profesionales"],
                     ["mic", "Simulaciones de escenarios reales de trabajo"],
                     ["doc", "Documentos y plantillas profesionales en inglés"],
-                    // No certificate exists yet: never promise it on something we charge for.
-                    ...(onDemand || pro ? [] : [["star", "Certificado de nivel al completar el curso"]]),
                   ] as [SketchIconName, string][]).map(([icon, item]) => (
                     <li key={item} className="group flex items-center gap-4">
                       <SketchIcon name={icon} className="w-8 h-8 text-gold" />
@@ -288,7 +287,7 @@ export default async function CoursePage({
                     <div className="mt-6 space-y-3 text-sm text-foreground/50">
                       {(pro
                         ? ["Primera lección gratis", `${PRO_MINUTES} minutos de llamadas al mes`, "Cancelas cuando quieras"]
-                        : ["Sin compromiso", "Acceso desde cualquier dispositivo", "Certificado al completar"]
+                        : ["Sin compromiso", "Acceso desde cualquier dispositivo"]
                       ).map((t) => (
                         <div key={t} className="flex items-center gap-2">
                           <svg className="w-4 h-4 text-gold shrink-0" fill="currentColor" viewBox="0 0 20 20">
@@ -302,7 +301,7 @@ export default async function CoursePage({
                 </div>
               ) : onDemand ? (
                 <div id="pedir" className="scroll-mt-24 bg-surface-2 border border-gold/30 rounded-2xl p-6">
-                  <CourseRequestForm courseSlug={slug} price={REQUEST_PRICE_EUR} suggestedLevel={suggestedLevel(slug)} proMonth={pro} />
+                  <CourseRequestForm mode={onDemand} courseSlug={slug} price={REQUEST_PRICE_EUR} suggestedLevel={suggestedLevel(slug)} proMonth={pro} />
                 </div>
               ) : (
                 <div className="sticky top-24 bg-surface-2 border border-line rounded-2xl p-6 text-center">
@@ -431,10 +430,10 @@ export default async function CoursePage({
           <div className="flex items-center gap-3">
             <div className="flex-1 min-w-0">
               <p className="font-display font-semibold text-foreground text-sm leading-tight">A tu medida en 48 h</p>
-              <p className="text-xs text-foreground/60">{REQUEST_PRICE_EUR} € · pagas al recibirlo</p>
+              <p className="text-xs text-foreground/60">{REQUEST_PRICE_EUR} € · {onDemand === "email" ? "hoy no pagas nada" : "pagas al recibirlo"}</p>
             </div>
             <a href="#pedir" className="w-40 shrink-0 text-center bg-gold text-ink text-sm font-bold py-2.5 rounded-lg">
-              Pedir mi curso
+              {onDemand === "email" ? "Solicitar" : "Pedir mi curso"}
             </a>
           </div>
         ) : (

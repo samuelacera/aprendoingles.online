@@ -14,13 +14,18 @@ const LEVELS = [
 const FIELD =
   "mt-1 w-full rounded-lg border border-line bg-background px-3 py-2.5 text-sm text-foreground placeholder:text-foreground/40 outline-none focus:border-transparent focus:ring-2 focus:ring-gold/60";
 
-/** Order a course that isn't built yet. Paid by card hold, charged on delivery. */
+/**
+ * Order a course that isn't built yet. "pay": card hold, charged on delivery.
+ * "email": request without payment or account, answered by email.
+ */
 export default function CourseRequestForm({
+  mode,
   courseSlug,
   price,
   suggestedLevel,
   proMonth,
 }: {
+  mode: "pay" | "email";
   courseSlug: string;
   price: number;
   suggestedLevel: string;
@@ -32,6 +37,8 @@ export default function CourseRequestForm({
   const [level, setLevel] = useState(suggestedLevel);
   const [role, setRole] = useState("");
   const [needs, setNeeds] = useState("");
+  const [email, setEmail] = useState("");
+  const [website, setWebsite] = useState("");
   const [accepted, setAccepted] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -48,6 +55,7 @@ export default function CourseRequestForm({
           setLevel(d.level);
           setRole(d.role);
           setNeeds(d.needs);
+          setEmail(d.email ?? "");
         }
       } catch {}
       // Coming from the level picker of a category (?nivel=a2).
@@ -62,26 +70,46 @@ export default function CourseRequestForm({
     setError(null);
     setSending(true);
     try {
-      sessionStorage.setItem(draftKey, JSON.stringify({ level, role, needs }));
+      sessionStorage.setItem(draftKey, JSON.stringify({ level, role, needs, email }));
     } catch {}
     try {
-      const { data } = await createClient().auth.getUser();
-      if (!data.user) {
-        router.push(`/registro?next=/cursos/${courseSlug}`);
-        return;
+      if (mode === "pay") {
+        const { data } = await createClient().auth.getUser();
+        if (!data.user) {
+          router.push(`/registro?next=/cursos/${courseSlug}`);
+          return;
+        }
       }
       const res = await fetch("/api/v1/course-requests", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ courseSlug, level, role, needs, accepted }),
+        body: JSON.stringify({ courseSlug, level, role, needs, accepted, email, website }),
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error?.message);
+      if (mode === "email") {
+        try {
+          sessionStorage.removeItem(draftKey);
+        } catch {}
+        setResult("enviado");
+        return;
+      }
       window.location.assign(json.url);
     } catch (err) {
       setError((err instanceof Error && err.message) || "No se ha podido enviar. Inténtalo de nuevo.");
       setSending(false);
     }
+  }
+
+  if (mode === "email" && result === "enviado") {
+    return (
+      <div role="status">
+        <h3 className="font-display text-xl font-semibold">¡Solicitud recibida!</h3>
+        <p className="mt-2 text-sm text-foreground/70">
+          Te escribimos a {email} para confirmar los detalles. Hasta entonces no pagas nada.
+        </p>
+      </div>
+    );
   }
 
   if (result === "ok") {
@@ -105,7 +133,9 @@ export default function CourseRequestForm({
         <span className="font-display text-2xl font-bold text-gold">{price}&nbsp;€</span>
       </div>
       <p className="mt-1 text-sm text-foreground/60">
-        Lo creamos para ti en 48 horas laborables. Pagas cuando lo recibes.
+        {mode === "email"
+          ? "Cuéntanos qué necesitas y te escribimos. Cuando lo confirmemos contigo, lo creamos en 48 horas laborables."
+          : "Lo creamos para ti en 48 horas laborables. Pagas cuando lo recibes."}
         {proMonth && " Incluye un mes de Pro para practicarlo hablando."}
       </p>
 
@@ -159,6 +189,36 @@ export default function CourseRequestForm({
         </span>
       </label>
 
+      {mode === "email" ? (
+        <>
+          <label className="mt-4 block text-sm font-medium">
+            Tu email
+            <input
+              type="email"
+              required
+              maxLength={200}
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="tu@email.com"
+              className={FIELD}
+            />
+            <span className="mt-1 block text-xs font-normal text-foreground/60">
+              Lo usamos solo para responder a esta solicitud.
+            </span>
+          </label>
+          <input
+            type="text"
+            name="website"
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            value={website}
+            onChange={(e) => setWebsite(e.target.value)}
+            className="hidden"
+          />
+        </>
+      ) : (
       <label className="mt-4 flex items-start gap-2 text-xs text-foreground/70">
         <input
           type="checkbox"
@@ -172,6 +232,7 @@ export default function CourseRequestForm({
           a tiempo, no pago.
         </span>
       </label>
+      )}
 
       {error && (
         <p role="alert" className="mt-4 rounded-lg border border-red-500/40 px-3 py-2 text-sm">
@@ -184,7 +245,7 @@ export default function CourseRequestForm({
         disabled={sending}
         className="mt-5 w-full rounded-lg bg-gold px-5 py-3.5 font-bold text-ink transition hover:bg-gold-light disabled:opacity-60"
       >
-        {sending ? "Un momento…" : "Pedir mi curso"}
+        {sending ? "Un momento…" : mode === "email" ? "Solicitar mi curso" : "Pedir mi curso"}
       </button>
     </form>
   );

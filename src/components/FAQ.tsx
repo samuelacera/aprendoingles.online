@@ -7,7 +7,7 @@ const faqs = [
   {
     question: "¿Qué nivel de inglés necesito para empezar?",
     answer:
-      "Los cursos que tenemos ahora parten de un nivel B1 y algunos llegan a B2. En la ficha de cada curso verás el nivel que necesitas. Si no sabes el tuyo, haz el test gratuito: te lo dice y te avisa si el curso que te interesa aún te queda grande.",
+      "Tenemos cursos de nivel A2, B1 y B2. En la ficha de cada curso verás el nivel que necesitas. Si no sabes el tuyo, haz el test gratuito: te lo dice y te avisa si el curso que te interesa aún te queda grande.",
   },
   {
     question: "¿En qué se diferencia de un curso de inglés normal?",
@@ -18,11 +18,6 @@ const faqs = [
     question: "¿Cuánto tiempo necesito dedicar?",
     answer:
       "Las lecciones duran 15-20 minutos y están diseñadas para profesionales con poco tiempo. Recomendamos 3-4 sesiones por semana para ver resultados en 8-12 semanas.",
-  },
-  {
-    question: "¿Recibo algún certificado?",
-    answer:
-      "Sí. Al completar cada nivel recibes un certificado digital que puedes añadir a tu LinkedIn. El certificado especifica tu nivel y tu especialidad profesional.",
   },
   {
     question: "¿Puedo cambiar de especialidad?",

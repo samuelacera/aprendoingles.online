@@ -17,7 +17,7 @@ const reasons: { icon: SketchIconName; title: string; description: string }[] = 
     icon: "chart",
     title: "Progreso medible",
     description:
-      "Evaluaciones por módulo, seguimiento de tu avance y certificado al completar cada nivel. Sabes exactamente dónde estás.",
+      "Evaluaciones por módulo y seguimiento de tu avance. Sabes exactamente dónde estás.",
   },
 ];
 

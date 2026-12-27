@@ -66,7 +66,7 @@ export default function Hero() {
           </Link>
         </div>
         <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3 mt-12 text-sm text-foreground/50">
-          {["+15 especialidades", "Niveles B1 y B2", "100% online", "Certificado al completar"].map((t) => (
+          {["+15 especialidades", "Niveles A2, B1 y B2", "100% online"].map((t) => (
             <span key={t} className="flex items-center gap-2">
               <span className="w-1.5 h-1.5 rounded-full bg-gold" />
               {t}

@@ -2,6 +2,12 @@
 
 **Estado (25-12-2026): apagado y sin publicar.** Cualquier curso sin lecciones se puede pedir por 49 €; ninguno se anuncia como «Próximamente». La tarjeta se retiene al pedirlo y se cobra al entregarlo, en 48 horas que no cuentan sábados ni domingos (los festivos no se descuentan). Stripe mantiene la retención 7 días.
 
+## Solicitud sin pago (27-12-2026)
+Mientras los pagos no sean reales, el formulario no cobra ni pide cuenta: la solicitud llega por email al equipo (Resend) y se responde directamente al alumno. No se guarda en la base de datos; el email es la única copia, y si no sale, el alumno ve un error.
+- Se enciende con `RESEND_API_KEY` y `COURSE_REQUESTS_EMAIL` en Vercel, y un despliegue nuevo (las fichas son estáticas). Sin ellas, el formulario no aparece.
+- El remitente de prueba de Resend solo escribe al dueño de la cuenta: la cuenta tiene que ser la del email de destino. Para otro remitente, verificar el dominio y poner `RESEND_FROM`.
+- Código en `src/lib/course-leads.ts`. Con Stripe en modo real y `COURSE_REQUESTS_OPEN=1` pasa solo al pedido con tarjeta; con claves de prueba, el público sigue viendo la solicitud por email.
+
 ## Piezas
 - `src/lib/course-requests.ts`: precio, cupo (3 a la vez), nivel sugerido, Stripe y aviso al equipo.
 - `POST /api/v1/course-requests` guarda el pedido y abre Stripe Checkout; `POST /api/v1/webhooks/stripe` lo confirma.
