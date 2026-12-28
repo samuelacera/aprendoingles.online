@@ -484,6 +484,13 @@ export default defineType({
           of: [{ type: "string" }],
           description: "Qué hace bien una llamada de este tipo. 4-6 criterios.",
         }),
+        defineField({
+          name: "steps",
+          title: "Pasos que ve el alumno (ES)",
+          type: "array",
+          of: [{ type: "string" }],
+          description: "La lista que tiene delante durante la llamada: un paso corto por criterio y en el mismo orden. Ej: Pregunta si es urgente.",
+        }),
       ],
     }),
 

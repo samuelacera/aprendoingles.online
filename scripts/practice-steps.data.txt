@@ -1,0 +1,407 @@
+# lesson-ciberseguridad-abrir-un-aviso
+Repite el problema de Robert para comprobarlo
+Pregunta si es urgente
+Da el número de aviso, cifra a cifra
+Di cuándo le vuelves a llamar
+# lesson-ciberseguridad-actualizar-el-ordenador
+Di que hay que actualizar el ordenador hoy
+Di cuánto tarda
+Busca una hora que le venga bien
+Pídele que guarde antes su trabajo
+# lesson-ciberseguridad-brecha-de-datos
+Di qué datos se han expuesto y cuáles no
+Da el número de personas y cuánto duró
+Di cuándo os disteis cuenta
+Sé sincero: no puedes descartar una descarga
+Propón avisar a tiempo, sin esperar a saberlo todo
+Acordad los siguientes pasos
+# lesson-ciberseguridad-cambiar-una-contrasena
+Dile a Olivia dónde hacer clic
+Pídele que escriba una contraseña nueva
+Di que tiene que ser larga
+No dejes que te diga la contraseña
+# lesson-ciberseguridad-contestar-en-soporte
+Contesta con un saludo educado
+Pregunta su nombre
+Pregunta su departamento
+Pregunta cuál es el problema
+Di que puedes ayudar
+# lesson-ciberseguridad-defender-el-presupuesto
+Explica el riesgo en dinero, con cifras
+Compara lo que cuesta el proyecto con lo que cuesta parar
+Ofrece más de una opción
+Responde a las objeciones con calma, sin exagerar
+Reconoce lo que el proyecto no garantiza
+Consigue una decisión o un siguiente paso
+# lesson-ciberseguridad-el-codigo-del-movil
+Saluda a David y dale la bienvenida
+Pídele que abra la aplicación en el móvil
+Pídele que escriba los números
+Avísale: el código no se comparte con nadie
+# lesson-ciberseguridad-entrevista-de-analista
+Describe tu experiencia
+Explica en orden qué harías con la alerta
+Di que compruebas si es real y que avisas a alguien
+Sé sincero sobre la herramienta que no conoces
+Haz una buena pregunta sobre el puesto
+# lesson-ciberseguridad-escribir-el-informe
+Cuenta lo que pasó en orden y con horas
+Da el impacto con un número
+Di cuál fue la causa
+Sé prudente: no hay pruebas de pérdida de datos
+Da una recomendación clara
+# lesson-ciberseguridad-evaluar-a-un-proveedor
+Empieza con preguntas abiertas y luego concreta
+Averigua quién puede acceder a los datos
+Comprueba qué cubre el certificado
+Consigue en cuántas horas avisan de un incidente
+Insiste con educación si la respuesta es vaga
+Pide los compromisos por escrito
+# lesson-ciberseguridad-explicar-una-alerta
+Explica qué ha pasado, sin tecnicismos
+Haz una pregunta para comprobar la alerta
+Di qué sabes y qué no sabes todavía
+Da un siguiente paso claro
+Tranquiliza a Karen
+# lesson-ciberseguridad-formar-a-los-empleados
+Da dos o tres consejos sencillos
+Pon un ejemplo claro
+Responde a la duda de Nancy sin discutir
+Explica qué es un gestor de contraseñas
+Anímala a pedir ayuda
+# lesson-ciberseguridad-informar-a-direccion
+Empieza por cómo afecta al negocio
+Separa lo que sabéis de lo que no sabéis
+No inventes un plazo: ofrece algo realista
+Aconseja no pagar y di por qué
+Pide una decisión concreta
+# lesson-ciberseguridad-investigar-un-phishing
+Da las gracias a Daniel, sin culparle
+Averigua cuándo hizo clic
+Averigua si escribió su contraseña
+Pregunta si descargó o abrió algo
+Pídele que cambie la contraseña y guarde el correo
+# lesson-ciberseguridad-lecciones-aprendidas
+Deja claro que no buscáis culpables
+Reconoce algo que Oliver hizo bien
+Pregunta por las causas: alertas, personal, reglas
+Escucha su enfado y responde a lo que cuenta
+Acordad una acción, con responsable y fecha
+# lesson-ciberseguridad-movil-perdido
+Tranquiliza a Mark
+Pregunta dónde lo ha perdido
+Pregunta cuándo lo ha perdido
+Pregunta si tiene PIN, sin pedirle el número
+Di que vais a bloquear el móvil
+# lesson-ciberseguridad-pedir-y-negar-accesos
+Pregunta qué necesita hacer Jack
+Niégale el acceso de administrador con educación
+Ofrece un acceso limitado que le sirva
+Ponle una fecha de fin
+Explica la norma o pide el visto bueno de su jefe
+# lesson-ciberseguridad-preguntar-por-el-equipo
+Pregunta si es portátil o de sobremesa
+Pregunta qué ve en la pantalla
+Averigua qué dice el mensaje, palabra por palabra
+Pregunta cuándo empezó el problema
+# lesson-ciberseguridad-presentar-un-pentest
+Empieza con algo positivo y concreto
+Elige los dos fallos más importantes
+Explica cada riesgo por lo que puede provocar
+Habla del sistema, no de los errores de nadie
+Mantén la prioridad si Ben se resiste
+Acordad fecha para arreglarlo y volver a probar
+# lesson-ciberseguridad-primera-hora-de-un-ransomware
+Averigua qué está afectado y desde cuándo
+Manda desconectar los equipos sin apagarlos, y di por qué
+Sacad la comunicación del correo y del chat
+Encarga a Chris revisar las copias de seguridad
+Si preguntan por pagar, no improvises
+Pon hora para la próxima actualización
+# lesson-ciberseguridad-relevo-de-turno
+Resume la noche en pocas palabras
+Di qué alertas están cerradas y cuál sigue abierta
+Explica qué está hecho y qué falta
+Corrige a Priya si entiende algo mal
+Di qué hay que vigilar y a quién llamar
+# lesson-ciberseguridad-responder-a-una-auditoria
+Responde justo a lo que te preguntan
+Ofrece pruebas de lo que dices
+Si no sabes un dato, ofrece comprobarlo
+Reconoce la revisión que falta
+Di la causa sin culpar a nadie
+Explica cómo lo corregís y para cuándo
+# lesson-ciberseguridad-un-correo-sospechoso
+Dile a Helen que no haga clic en el enlace
+Pregunta de quién es el correo
+Di que es falso o que no es seguro
+Pídele que te lo reenvíe
+Dale las gracias por llamar
+# lesson-ciberseguridad-vulnerabilidades-y-parches
+Di cuál es la vulnerabilidad y dónde está
+Explica qué podría pasar
+Pregunta a Lars qué le preocupa
+Propón un momento que moleste poco
+Cierra un día y una hora exactos
+# lesson-consultoria-kickoff-y-scoping
+Abre con la agenda y el objetivo de la reunión
+Repasa el alcance y los entregables acordados
+Recorre el calendario y sus hitos
+Di con tacto qué peticiones quedan fuera
+Ofrece alternativas en vez de un no a secas
+Resume los acuerdos y los siguientes pasos
+# lesson-consultoria-manejar-preguntas-dificiles-cliente
+Reconoce cada duda antes de responder
+Explica de dónde sale cada cifra
+Usa escenarios: qué pasa si cambian los supuestos
+Si el cliente se equivoca, díselo con tacto
+Cede donde tenga razón, sin soltar tu recomendación
+Responde corto: primero la respuesta, luego el porqué
+# lesson-enfermeria-explicar-medicacion-teach-back
+Explica para qué es la pastilla, sin tecnicismos
+Di cómo tomarla: cuántas y cuándo
+Explica qué hacer si se olvida una
+Di por qué seguir aunque se encuentre bien
+Avisa del pomelo, de un efecto y a quién preguntar
+Pídele que te lo repita con sus palabras
+# lesson-enfermeria-ingreso-del-paciente
+Preséntate con tu nombre y tu puesto
+Pide su nombre completo y su fecha de nacimiento
+Pregunta por alergias y qué reacción tuvo
+Pregunta qué medicinas toma, también sin receta
+Averigua cuándo comió o bebió por última vez, y qué
+Di que se lo pasas al equipo, sin prometer nada
+# lesson-enfermeria-relevo-isbar3
+Di quién es la paciente y su cama
+Sigue el orden ISBAR3
+Cuenta qué ha cambiado, con números
+Da los antecedentes: ingreso, tratamiento y alergia
+Di qué te preocupa y qué recomiendas
+Pide que te lo repita, corrige y avisa de los riesgos
+# lesson-enfermeria-valorar-dolor-y-sintomas
+No te quedes con «I'm grand»: pregunta con cariño
+Averigua dónde le duele exactamente
+Pregunta cuándo empezó, cómo es y qué lo empeora
+Pide una nota del dolor, de 0 a 10
+Pregunta por otros síntomas
+Explica el siguiente paso, sin diagnosticar
+# lesson-entrevistas-contar-un-logro-metodo-star
+Pon en situación, en una o dos frases
+Explica qué tenías que hacer
+Cuenta qué hiciste tú, en orden
+Di cómo acabó
+Di qué aprendiste o qué cambiarías
+# lesson-entrevistas-hablame-de-ti
+Di qué haces ahora
+Cuenta la experiencia que interesa para el puesto
+Di qué buscas, en positivo
+Sé breve y ordenado
+Responde con detalles concretos
+# lesson-entrevistas-hablar-de-tu-experiencia
+Habla de tus trabajos: pasados y actual
+Di fechas o cuánto tiempo estuviste
+Describe tareas concretas, no solo el cargo
+Cuenta algo que aprendiste o lograste
+Sé sincero sobre el programa y di que puedes aprender
+# lesson-entrevistas-hablar-del-salario
+Da una horquilla clara, sin disculparte
+Aclara si es bruto o neto
+Responde con educación si la oferta es baja
+Pregunta por otra condición: horario, teletrabajo o vacaciones
+Pide tiempo para pensarlo o cierra el siguiente paso
+# lesson-entrevistas-por-que-esta-empresa
+Di un dato concreto de la empresa
+Explica por qué te importa
+Di qué puedes aportar tú
+Une tu experiencia con el puesto
+Explica por qué una empresa pequeña
+# lesson-entrevistas-preguntas-dificiles
+Explica el parón en pocas palabras
+Di qué hiciste o aprendiste en ese tiempo
+No critiques a tu antiguo jefe
+Mantén la calma: puedes pedir un momento
+Acaba en positivo: tienes ganas de empezar
+# lesson-entrevistas-puntos-fuertes-y-debiles
+Di un punto fuerte útil en el trabajo
+Demuéstralo con un ejemplo
+Di un punto débil de verdad
+Explica qué haces para mejorarlo
+Suena sincero y positivo, sin machacarte
+# lesson-entrevistas-tus-preguntas-y-cierre
+Haz dos preguntas sobre el puesto o el equipo
+Comenta lo que te respondan
+Di por qué deberían elegirte
+Pregunta por los siguientes pasos
+Da las gracias y muestra interés
+# lesson-estructurar-cold-call
+Di tu nombre y tu empresa, y pregunta si es buen momento
+Di por qué llamas, en una frase
+Nombra un problema de empresas como la suya y compruébalo
+Responde a las pegas con calma y con una pregunta
+Haz una pregunta abierta y escucha
+Cierra una reunión de 15 minutos con día y hora
+# lesson-hosteleria-alergias-en-el-restaurante
+Pregunta si tiene alergias
+Avisa de lo que lleva la tarta de chocolate
+Ofrece la fruta
+Si no sabes algo, di que preguntas en cocina
+# lesson-hosteleria-cobrar-la-cuenta
+Lleva la cuenta y di el total
+Pregunta cómo quiere pagar
+Si falla la tarjeta, pide otra con educación
+Da las gracias y despídete
+# lesson-hosteleria-explicar-un-plato
+Explica qué es el gazpacho
+Averigua qué no come
+Recomienda un plato que pueda comer
+Responde a su pregunta sobre el plato
+# lesson-hosteleria-pedir-las-bebidas
+Pregunta qué quieren beber
+Pregunta si el agua es con gas o sin gas
+Di que no hay zumo de naranja y ofrece otra cosa
+Repite el pedido completo
+# lesson-hosteleria-recibir-a-los-clientes
+Saluda con educación
+Pregunta si tienen reserva
+Pregunta cuántos son
+Di que la terraza está llena y ofrece mesa dentro
+Acompáñalos a la mesa
+# lesson-hosteleria-reserva-por-telefono
+Pregunta a qué hora y cuántas personas
+Di que a las ocho está lleno y ofrece las nueve
+Pregunta el nombre y cómo se escribe
+Repite la reserva: personas, hora y nombre
+# lesson-hosteleria-resolver-un-problema
+Pide perdón primero, sin excusas
+Di que le cambias la sopa
+Di cuánto tarda
+Vuelve y pregunta si está todo bien
+# lesson-hosteleria-tomar-la-comanda
+Pregunta si ya saben qué quieren
+Pregunta cómo quiere el filete
+Di que no hay pescado y ofrece pollo
+Repite el pedido completo
+# lesson-liderazgo-comunicar-un-cambio
+Explica qué cambia y cuándo
+Di por qué cambia
+Di qué sigue igual para ella
+Pregunta qué le preocupa y ofrece ayuda
+Si no sabes algo, dilo y promete averiguarlo
+# lesson-liderazgo-dar-feedback
+Di algo positivo y concreto
+Describe el retraso con hechos, sin «siempre» ni «nunca»
+Explica cómo afectó al cliente
+Pregunta a Chris cómo lo ve
+Acordad un cambio para la próxima vez
+# lesson-liderazgo-decir-que-no-y-priorizar
+Reconoce que lo que pide es importante
+Di que no con claridad, sin «quizá»
+Explica el motivo
+Ofrece una alternativa concreta
+Confirma lo acordado: qué y cuándo
+# lesson-liderazgo-delegar-una-tarea
+Di qué necesitas exactamente
+Explica por qué importa
+Da una fecha límite clara
+Busca una solución si va cargado de trabajo
+Comprueba que lo ha entendido bien
+# lesson-liderazgo-escucha-activa-y-motivacion
+Empieza por algo que has notado, sin culpar
+No te quedes con «I'm fine»: pregunta más
+Muestra empatía antes de dar soluciones
+Resume el problema con tus palabras
+Pregunta qué ayudaría y acordad un cambio pequeño
+# lesson-liderazgo-mediar-en-un-conflicto
+Déjala hablar y muéstrale empatía
+Pregunta por los hechos, no por opiniones
+Sé neutral: no critiques a Tom
+Pregunta qué necesita para trabajar bien con él
+Acordad un siguiente paso concreto
+# lesson-liderazgo-preguntas-de-coaching
+Pregunta por el objetivo
+Pregunta qué ha probado ya
+Pregunta otra vez hasta tener varias opciones
+No le des tú la solución
+Que Daniel elija la primera acción y cuándo
+# lesson-liderazgo-presentarte-a-tu-equipo
+Preséntate: tu puesto y algo de tu trayectoria
+Haz dos preguntas a Emma sobre ella y su trabajo
+Pregunta qué necesita de ti
+Responde con calma a lo que le preocupa
+Acaba con un siguiente paso concreto
+# lesson-objeciones-de-precio
+Reconoce la objeción con calma, sin bajar el precio
+Pregunta qué hay detrás: total, plazos o competencia
+Habla de valor: qué le costaría un incidente
+Si das un descuento, pide algo a cambio
+No pases del 10 % y confirma las condiciones
+Mantén un tono seguro y de colaboración
+# lesson-preguntas-discovery-spin-bant
+Di para qué es la llamada y pide permiso para preguntar
+Haz preguntas abiertas sobre cómo trabajan ahora
+Encuentra el problema y profundiza en lo que cuesta
+Averigua quién decide y con qué presupuesto o plazo
+Resume lo que te ha dicho
+Cierra un siguiente paso a su medida
+# lesson-reuniones-abrir-una-reunion
+Saluda a Alice y charla un momento
+Pasa con educación a la reunión
+Di el objetivo de la reunión
+Di los puntos y a qué hora acabáis
+Pregunta si quiere añadir algo
+# lesson-reuniones-cerrar-con-tareas
+Resume la decisión: abrís el uno de junio
+Reparte las dos tareas, con nombre
+Pon fecha a cada tarea
+Pregunta si hay algo más y resuélvelo
+Da las gracias y di el siguiente paso
+# lesson-reuniones-contar-como-va-tu-trabajo
+Di qué está terminado y en qué trabajas ahora
+Explica el retraso: la causa y cuántos días
+Habla de hechos, sin culpar a Mark
+Pide una ayuda concreta
+Di qué viene después o la nueva fecha
+# lesson-reuniones-dar-tu-opinion
+Da tu opinión con claridad
+Apóyala con dos razones
+Reconoce algo bueno de la idea de Jessica
+Discrepa con educación, sin un «no» seco
+Propón algo que sirva a las dos partes y pregúntale
+# lesson-reuniones-interrumpir-con-educacion
+Interrumpe con educación
+Ve al grano enseguida
+Corrige el presupuesto sin culparle
+Pregunta cuándo empieza la campaña
+Devuélvele la palabra
+# lesson-reuniones-moderar-una-reunion
+Devuelve a Nancy al tema con educación
+Hazlo otra vez si se vuelve a ir
+Recuerda el tiempo que queda
+Haz preguntas concretas para saber su opinión
+Acaba con un curso y una fecha
+# lesson-reuniones-pedir-que-repitan
+Pide que repita, con educación
+Pregunta cuántas y en qué fecha
+Pregunta qué quiere decir «flexible»
+Confirma las dos entregas con tus palabras
+Pide que te lo confirme por escrito
+# lesson-reuniones-tomar-una-decision
+Presenta las dos opciones con sus datos
+Compara ventajas y desventajas
+Pregunta a Daniel qué le preocupa
+Busca una solución para quien no tiene coche
+Di la decisión final en voz alta
+# lesson-seo-presentar-una-auditoria
+Empieza por la causa principal y el plan
+Explica lo técnico con palabras de negocio
+Prioriza por impacto y esfuerzo
+Sé prudente con Google: no garantices nada
+Adapta el plan al tiempo y al equipo que tienen
+Pide una decisión y di los siguientes pasos
+# lesson-superar-gatekeepers
+Pregunta por la persona que decide, por su nombre
+Di por qué llamas, en una frase y sin vender
+Trátala como aliada: usa su nombre y dale las gracias
+No te rindas al primer no, sin discutir
+Cierra una hora concreta para volver a llamar
+Deja tu nombre, tu empresa y confirma la llamada

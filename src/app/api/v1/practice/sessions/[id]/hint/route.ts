@@ -12,11 +12,12 @@ const UUID = /^[0-9a-f-]{36}$/i;
 
 /**
  * POST /api/v1/practice/sessions/:id/hint   { lines: [{ who: "me"|"them", text }] }
- *  → { suggestions: [{ en, es }] }
+ *  → { done: [0, 2], suggestions: [{ en, es }] }
  *
- * "Modo guiado": 3 options for what to say next. Only for the learner's
- * own guided session while the call is open. The lines come from the
- * client (it has the live transcript); they only steer the suggestions.
+ * Live help for the learner's own session while the call is open: which
+ * steps they have done (positions in practice.steps) and, in "modo guiado",
+ * 3 options for what to say next. The lines come from the client (it has the
+ * live transcript); they steer the screen, never the grade.
  */
 export async function POST(
   request: Request,
@@ -41,7 +42,6 @@ export async function POST(
     if (!["started", "connected"].includes(row.status)) {
       return apiError("conflict", "La llamada ya ha terminado.");
     }
-    if (row.guided === false) return apiError("forbidden", "Esta llamada no es guiada.");
     if ((row.hints_used ?? 0) >= MAX_HINTS_PER_CALL) {
       return apiError("forbidden", "Ya no quedan sugerencias en esta llamada.");
     }
@@ -55,7 +55,7 @@ export async function POST(
           ((l as { who?: unknown }).who === "me" || (l as { who?: unknown }).who === "them") &&
           typeof (l as { text?: unknown }).text === "string",
       )
-      .slice(-10)
+      .slice(-80)
       .map((l: { who: "me" | "them"; text: string }) => ({ who: l.who, text: l.text.slice(0, 500) }));
 
     const scenario = await getPracticeScenario(row.course_slug, row.lesson_slug, user.email ?? null);
@@ -71,6 +71,7 @@ export async function POST(
       englishLevel: row.english_level ?? "B1",
       learnerName,
       lines,
+      guided: row.guided !== false,
     });
 
     if (typeof row.hints_used === "number") {
@@ -80,6 +81,9 @@ export async function POST(
         .eq("id", id);
     }
 
-    return apiOk(result);
+    return apiOk({
+      done: [...new Set(result.done)].map((n) => n - 1).filter((i) => i >= 0 && i < scenario.skillCriteria.length),
+      suggestions: result.suggestions ?? [],
+    });
   });
 }

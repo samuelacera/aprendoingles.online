@@ -70,6 +70,8 @@ export interface SanityPracticeBrief {
   image?: string | null;
   imageAlt?: string | null;
   mission: string;
+  /** What to do in the call, in order: one per skill criterion. */
+  steps: string[];
   mustUse: string[];
   characterName: string;
   characterRole: string;
@@ -247,6 +249,7 @@ const LESSON_FULL_PROJECTION = `{${LESSON_BASE_FIELDS}
     "image": image.asset->url,
     "imageAlt": image.alt,
     mission,
+    "steps": coalesce(steps, []),
     "mustUse": coalesce(mustUse, []),
     characterName,
     characterRole,

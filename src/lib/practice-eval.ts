@@ -108,7 +108,7 @@ export async function evaluateCall(input: {
       : []),
     guided
       ? "Guided mode: ON. The learner saw on-screen suggestions of what to say during the call. Grade what they said as usual, but weigh fluency and vocabulary knowing some lines may be read from screen, and in the summary note briefly (in Spanish) that it was a guided call and suggest trying it without help when ready."
-      : "Guided mode: OFF (no on-screen help).",
+      : "Guided mode: OFF (they only saw the list of steps, no suggestions of what to say).",
     "",
     `Character: ${scenario.characterName} — ${scenario.persona}`,
     `Scenario: ${scenario.scenario}`,
@@ -142,5 +142,10 @@ export async function evaluateCall(input: {
   if (!response.parsed_output) {
     throw new Error(`Evaluación sin salida válida (stop_reason: ${response.stop_reason})`);
   }
-  return response.parsed_output;
+  const result = response.parsed_output;
+  // The report names the steps exactly as the learner saw them in the call.
+  if (scenario.steps.length === result.steps.length) {
+    result.steps = result.steps.map((s, i) => ({ ...s, step: scenario.steps[i] }));
+  }
+  return result;
 }

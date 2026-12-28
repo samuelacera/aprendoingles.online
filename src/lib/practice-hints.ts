@@ -4,19 +4,23 @@ import { z } from "zod";
 import type { PracticeScenario } from "@/lib/practice";
 
 /**
- * "Modo guiado": while the character talks, suggest 3 short things the
- * learner could say next. Speed matters more than depth (the learner is
- * on the phone), so it runs on Haiku with a tiny output.
+ * Live help, once per turn while the character talks: which steps of the
+ * lesson the learner has already done (both modes) and, in "modo guiado",
+ * 3 short things they could say next. Speed matters more than depth (the
+ * learner is on the phone), so it runs on Haiku with a tiny output.
  *
  * Server-only.
  */
 
 export const HINT_MODEL = "claude-haiku-5-5";
 
-/** Suggestion rounds per call (cost guard: a 5-minute call has ~15 turns). */
+/** Rounds per call (cost guard: a 5-minute call has ~15 turns). */
 export const MAX_HINTS_PER_CALL = 40;
 
-const Hints = z.object({
+const Progress = z.object({
+  done: z.array(z.number().int()).describe("Numbers of the steps the learner has already completed; [] if none"),
+});
+const Hints = Progress.extend({
   suggestions: z
     .array(
       z.object({
@@ -27,22 +31,33 @@ const Hints = z.object({
     .min(1)
     .max(3),
 });
-export type HintResult = z.infer<typeof Hints>;
+export type HintResult = z.infer<typeof Progress> & Partial<z.infer<typeof Hints>>;
+
+const DONE = `"done": the numbers of the steps the LEARNER has already completed in this call. Judge only the learner's own words, never what the other person says. Imperfect English counts if a listener would understand it. A step with two parts counts only when both are done. A step about tone or about not doing something (stay calm, don't blame) counts only once the situation it is about has come up and the learner has handled it well. When in doubt, leave it out.`;
+
+const PROGRESS_SYSTEM = `You follow a Spanish-speaking professional live during a short English role-play and tick off the steps of the lesson they have completed so far. The transcript is speech-to-text: ignore small transcription errors.
+
+${DONE}`;
 
 const SYSTEM = `You coach a Spanish-speaking professional live, during a short English phone role-play. They can see your suggestions on screen while the other person talks.
 
-Give exactly 3 different options for what the learner could say NEXT, as the learner (first person), in natural spoken English a native professional would use. Each one moves the call towards the mission using the method of the lesson. Make them distinct: e.g. one safe, one that asks a question, one that pushes to the next step. Keep each under ~18 words, easy to read aloud at a glance, at about the learner's level. Prefer the lesson's expressions when they fit and haven't been used yet. Reply to what the other person actually just said.
+Give exactly 3 different options for what the learner could say NEXT, as the learner (first person), in natural spoken English a native professional would use. Each one moves the call towards the mission using the method of the lesson. Make them distinct: e.g. one safe, one that asks a question, one that pushes to the next step. Keep each under ~18 words, easy to read aloud at a glance, at about the learner's level. Prefer the lesson's expressions when they fit and haven't been used yet. Reply to what the other person actually just said, and aim at the first steps that are not done yet.
 
-"es" is a very short hint in Spanish (Spain) about what the option does, e.g. "Pide permiso", "Responde a la objeción", "Propón día y hora".`;
+"es" is a very short hint in Spanish (Spain) about what the option does, e.g. "Pide permiso", "Responde a la objeción", "Propón día y hora".
+
+${DONE}`;
 
 export async function suggestNext(input: {
   scenario: PracticeScenario;
   englishLevel: string;
   learnerName: string;
   lines: { who: "me" | "them"; text: string }[];
+  /** false = "modo libre": only which steps are done. */
+  guided: boolean;
 }): Promise<HintResult> {
-  const { scenario, englishLevel, learnerName, lines } = input;
-  const client = new Anthropic();
+  const { scenario, englishLevel, learnerName, lines, guided } = input;
+  // Usually 1-2 s. When one gets stuck, a second try beats waiting for it.
+  const client = new Anthropic({ timeout: 5000, maxRetries: 1 });
 
   const context = [
     `Learner's first name (use it if they introduce themselves): ${learnerName}`,
@@ -53,8 +68,8 @@ export async function suggestNext(input: {
     ...(scenario.inPerson
       ? ["Setting: FACE-TO-FACE conversation, not a phone call. Never suggest phone expressions."]
       : []),
-    "Method of the lesson:",
-    ...scenario.skillCriteria.map((c) => `- ${c}`),
+    "Steps of the lesson:",
+    ...scenario.skillCriteria.map((c, i) => `${i + 1}. ${c}`),
     "Lesson expressions:",
     ...scenario.mustUse.map((p) => `- ${p}`),
   ].join("\n");
@@ -69,8 +84,8 @@ export async function suggestNext(input: {
     model: HINT_MODEL,
     max_tokens: 1500,
     thinking: { type: "disabled" },
-    output_config: { format: betaZodOutputFormat(Hints) },
-    system: SYSTEM,
+    output_config: { format: betaZodOutputFormat<z.ZodType<HintResult>>(guided ? Hints : Progress) },
+    system: guided ? SYSTEM : PROGRESS_SYSTEM,
     messages: [
       {
         role: "user",

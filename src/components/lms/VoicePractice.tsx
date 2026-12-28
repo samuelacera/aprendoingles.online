@@ -8,6 +8,7 @@ import { ANALYSIS_EUR, HINT_EUR, euros, voiceCost } from "@/lib/practice-cost";
 import type { PracticeUsage } from "@/lib/practice-usage";
 import { PRICES, TOPUP_MINUTES, price } from "@/lib/plans";
 import BillingButton from "@/components/billing/BillingButton";
+import CallSteps from "./CallSteps";
 import SpeakButton from "./SpeakButton";
 
 /**
@@ -160,6 +161,8 @@ function VoicePracticeInner({ courseSlug, lessonSlug, practice, trial }: Props) 
   const [lines, setLines] = useState<Line[]>([]);
   const [guided, setGuided] = useState<boolean | null>(null);
   const [hints, setHints] = useState<Suggestion[]>([]);
+  /** Steps done so far in this call. Only grows: a tick is never taken back. */
+  const [done, setDone] = useState<ReadonlySet<number>>(new Set());
   const [hintsLoading, setHintsLoading] = useState(false);
   const [hintsUsed, setHintsUsed] = useState(0);
   const [liveGuided, setLiveGuided] = useState(false);
@@ -181,6 +184,7 @@ function VoicePracticeInner({ courseSlug, lessonSlug, practice, trial }: Props) 
   const allLines = useRef<Line[]>([]);
   const guidedCall = useRef(false);
   const hintSeq = useRef(0);
+  const section = useRef<HTMLElement>(null);
   const alive = useRef(true);
 
   const loadHistory = useCallback(async () => {
@@ -197,10 +201,11 @@ function VoicePracticeInner({ courseSlug, lessonSlug, practice, trial }: Props) 
     setGuided((g) => g ?? (j.sessions ?? []).length === 0);
   }, [courseSlug, lessonSlug]);
 
-  /** Modo guiado: ask for 3 options of what to say next. Latest wins. */
+  /** Which steps are done and, in modo guiado, 3 options of what to say next. */
   const askHints = useCallback(async () => {
     const id = sessionId.current;
-    if (!id || !guidedCall.current) return;
+    // In modo libre there is nothing to tick until the learner has spoken.
+    if (!id || (!guidedCall.current && !allLines.current.some((l) => l.who === "me"))) return;
     const seq = ++hintSeq.current;
     setHintsLoading(true);
     try {
@@ -210,7 +215,10 @@ function VoicePracticeInner({ courseSlug, lessonSlug, practice, trial }: Props) 
         body: JSON.stringify({ lines: allLines.current.map(({ who, text }) => ({ who, text })) }),
       });
       const j = await r.json();
-      if (!r.ok || seq !== hintSeq.current || !alive.current) return;
+      if (!r.ok || !alive.current || id !== sessionId.current) return;
+      setDone((d) => new Set([...d, ...(j.done ?? [])]));
+      // Suggestions: the latest wins.
+      if (!guidedCall.current || seq !== hintSeq.current) return;
       setHints(j.suggestions ?? []);
       setHintsUsed((n) => n + 1);
     } catch {
@@ -315,6 +323,8 @@ function VoicePracticeInner({ courseSlug, lessonSlug, practice, trial }: Props) 
   useEffect(() => {
     if (stage !== "live") return;
     document.documentElement.classList.add("in-call");
+    // The steps have to be in sight from the first second.
+    section.current?.scrollIntoView({ block: "start" });
     return () => document.documentElement.classList.remove("in-call");
   }, [stage]);
 
@@ -337,6 +347,7 @@ function VoicePracticeInner({ courseSlug, lessonSlug, practice, trial }: Props) 
     setMySpeech("");
     hintSeq.current++;
     setHints([]);
+    setDone(new Set());
     setHintsLoading(false);
     setHintsUsed(0);
     setSeconds(0);
@@ -392,9 +403,15 @@ function VoicePracticeInner({ courseSlug, lessonSlug, practice, trial }: Props) 
   const previous = history.find((h) => h.id !== report?.id);
 
   return (
-    <section aria-labelledby="practice-title" className="rounded-2xl border border-line bg-surface p-4 sm:p-7">
-      <p className="text-xs font-semibold uppercase tracking-wider text-gold">Práctica por voz · 5 min</p>
-      <h2 id="practice-title" className="mt-1 font-display text-xl font-bold sm:text-2xl">
+    <section ref={section} aria-labelledby="practice-title" className="scroll-mt-18 rounded-2xl border border-line bg-surface p-4 sm:p-7">
+      {/* On a phone, during the call the room is for the steps and the ideas. */}
+      <p className={`text-xs font-semibold uppercase tracking-wider text-gold ${stage === "live" ? "max-sm:hidden" : ""}`}>
+        Práctica por voz · 5 min
+      </p>
+      <h2
+        id="practice-title"
+        className={`mt-1 font-display text-xl font-bold sm:text-2xl ${stage === "live" ? "max-sm:sr-only" : ""}`}
+      >
         {practice.title}
       </h2>
 
@@ -414,7 +431,7 @@ function VoicePracticeInner({ courseSlug, lessonSlug, practice, trial }: Props) 
           )}
           <p className="text-foreground/80">{practice.brief}</p>
 
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className={`grid gap-3 ${practice.steps.length ? "" : "sm:grid-cols-2"}`}>
             <div className="rounded-xl border border-line bg-surface-2 p-4">
               <p className="text-xs font-semibold uppercase tracking-wider text-foreground/50">Hablas con</p>
               <p className="mt-1 font-semibold">{practice.characterName}</p>
@@ -423,6 +440,14 @@ function VoicePracticeInner({ courseSlug, lessonSlug, practice, trial }: Props) 
             <div className="rounded-xl border border-gold/30 bg-gold/10 p-4">
               <p className="text-xs font-semibold uppercase tracking-wider text-gold">Tu misión</p>
               <p className="mt-1 font-semibold">{practice.mission}</p>
+              {practice.steps.length > 0 && (
+                <div className="mt-4 border-t border-gold/30 pt-4">
+                  <p className="mb-3 text-sm text-foreground/70">
+                    Son {practice.steps.length} pasos. Los tendrás delante mientras hablas y se marcan según los haces.
+                  </p>
+                  <CallSteps steps={practice.steps} />
+                </div>
+              )}
             </div>
           </div>
 
@@ -448,8 +473,8 @@ function VoicePracticeInner({ courseSlug, lessonSlug, practice, trial }: Props) 
             <legend className="text-sm font-semibold">{w.how}</legend>
             <div className="mt-2 grid gap-2 sm:grid-cols-2">
               {[
-                { value: true, title: "Guiada", text: "Mientras hablas te salen ideas de qué decir. Ideal para empezar." },
-                { value: false, title: "Libre", text: "Sin ayudas, como en la vida real. Para ver tu nivel de verdad." },
+                { value: true, title: "Guiada", text: "Ves tus pasos y te salen ideas de qué decir. Ideal para empezar." },
+                { value: false, title: "Libre", text: "Solo ves tus pasos: las palabras las pones tú. Para ver tu nivel de verdad." },
               ].map((o) => {
                 const active = (guided ?? true) === o.value;
                 return (
@@ -540,7 +565,7 @@ function VoicePracticeInner({ courseSlug, lessonSlug, practice, trial }: Props) 
 
       {/* ── Live call ── */}
       {stage === "live" && (
-        <div className="mt-5 space-y-4">
+        <div className="space-y-3 sm:mt-5 sm:space-y-4">
           <div className="flex items-center gap-3 sm:gap-4">
             <span
               className={`relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gold/15 text-gold sm:h-14 sm:w-14 ${
@@ -571,16 +596,25 @@ function VoicePracticeInner({ courseSlug, lessonSlug, practice, trial }: Props) 
             </div>
           </div>
 
-          <div
-            className="max-h-48 min-h-24 space-y-2 overflow-y-auto rounded-xl border border-line bg-surface-2 p-4 sm:max-h-none"
-            aria-live="polite"
-          >
-            {lines.length === 0 && <p className="text-sm text-foreground/40">La conversación aparecerá aquí…</p>}
-            {lines.map((l) => (
-              <p key={l.id} className={`text-sm ${l.who === "me" ? "text-foreground" : "text-foreground/60"}`}>
-                <span className="font-semibold">{l.who === "me" ? "Tú" : practice.characterName}:</span> {l.text}
-              </p>
-            ))}
+          <div className="rounded-xl border border-gold/40 bg-gold/5 p-3 sm:p-4">
+            <p className="flex items-baseline justify-between gap-3">
+              <span className="text-xs font-semibold uppercase tracking-wider text-gold">Tu misión</span>
+              {practice.steps.length > 0 && (
+                <span className="text-sm font-semibold tabular-nums" role="status">
+                  {done.size} de {practice.steps.length} pasos
+                </span>
+              )}
+            </p>
+            {practice.steps.length > 0 ? (
+              <div className="mt-2">
+                <CallSteps steps={practice.steps} done={done} />
+                {done.size >= practice.steps.length && (
+                  <p className="mt-2 text-sm font-semibold text-gold">Ya lo tienes todo. Despídete cuando quieras.</p>
+                )}
+              </div>
+            ) : (
+              <p className="mt-1 text-base font-semibold">{practice.mission}</p>
+            )}
           </div>
 
           {liveGuided && (
@@ -621,9 +655,17 @@ function VoicePracticeInner({ courseSlug, lessonSlug, practice, trial }: Props) 
             </div>
           )}
 
-          <p className="text-sm">
-            <span className="text-foreground/50">Misión:</span> {practice.mission}
-          </p>
+          {/* column-reverse keeps the scroll at the latest line. */}
+          <div className="flex max-h-40 min-h-20 flex-col-reverse overflow-y-auto rounded-xl border border-line bg-surface-2 p-4 sm:max-h-none">
+            <div className="space-y-2" aria-live="polite">
+              {lines.length === 0 && <p className="text-sm text-foreground/40">La conversación aparecerá aquí…</p>}
+              {lines.map((l) => (
+                <p key={l.id} className={`text-sm ${l.who === "me" ? "text-foreground" : "text-foreground/60"}`}>
+                  <span className="font-semibold">{l.who === "me" ? "Tú" : practice.characterName}:</span> {l.text}
+                </p>
+              ))}
+            </div>
+          </div>
 
           <div className="sticky bottom-0 z-30 -mx-4 border-t border-line bg-surface/95 px-4 py-3 backdrop-blur sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0">
             <button

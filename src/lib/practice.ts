@@ -42,6 +42,8 @@ export interface PracticeScenario {
   learnerGoal: string;
   behaviour: string;
   skillCriteria: string[];
+  /** The criteria as the learner sees them (Spanish), same order; may be empty. */
+  steps: string[];
   /** Face-to-face scene, not a phone call. */
   inPerson: boolean;
   lessonTitle: string;
@@ -65,6 +67,7 @@ const SCENARIO_PROJECTION = `{
   "learnerGoal": practice.learnerGoal,
   "behaviour": practice.behaviour,
   "skillCriteria": coalesce(practice.skillCriteria, []),
+  "steps": coalesce(practice.steps, []),
   "inPerson": coalesce(practice.inPerson, false),
   "lessonTitle": h1,
   "lessonFree": coalesce(free, false),
