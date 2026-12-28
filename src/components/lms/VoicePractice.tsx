@@ -9,6 +9,8 @@ import type { PracticeUsage } from "@/lib/practice-usage";
 import { PRICES, TOPUP_MINUTES, price } from "@/lib/plans";
 import BillingButton from "@/components/billing/BillingButton";
 import CallSteps from "./CallSteps";
+import { DoneMark } from "./LessonDone";
+import { refreshCourseProgress, useCourseProgress } from "./useCourseProgress";
 import SpeakButton from "./SpeakButton";
 
 /**
@@ -156,6 +158,7 @@ export default function VoicePractice(props: Props) {
 function VoicePracticeInner({ courseSlug, lessonSlug, practice, trial }: Props) {
   const w = wordsFor(practice.inPerson);
   const [stage, setStage] = useState<Stage>("brief");
+  const lessonDone = useCourseProgress(courseSlug)?.done.has(lessonSlug);
   const [error, setError] = useState<string | null>(null);
   const [needsLogin, setNeedsLogin] = useState(false);
   const [lines, setLines] = useState<Line[]>([]);
@@ -250,6 +253,7 @@ function VoicePracticeInner({ courseSlug, lessonSlug, practice, trial }: Props) 
         if (j.ready) {
           if (!alive.current) return;
           setReport(j.session);
+          refreshCourseProgress(); // a real call marks the lesson as done
           setStage("result");
           loadHistory();
           return;
@@ -700,7 +704,19 @@ function VoicePracticeInner({ courseSlug, lessonSlug, practice, trial }: Props) 
           hintsUsed={hintsUsed}
           showCost={showCost}
           onRetry={() => setStage("brief")}
-        />
+        >
+          {!trial && lessonDone !== undefined && (
+            lessonDone ? (
+              <p className="mt-3 flex items-center gap-2 font-semibold text-gold">
+                <DoneMark className="h-6 w-6" /> Lección hecha
+              </p>
+            ) : (
+              <p className="mt-3 text-sm text-foreground/70">
+                Para que la lección cuente como hecha, habla al menos un minuto.
+              </p>
+            )
+          )}
+        </ResultView>
       )}
 
       {history.length > 1 && stage !== "live" && (
@@ -742,6 +758,7 @@ function ResultView({
   hintsUsed,
   showCost,
   onRetry,
+  children,
 }: {
   report: Report;
   practice: SanityPracticeBrief;
@@ -750,6 +767,8 @@ function ResultView({
   hintsUsed: number;
   showCost: boolean;
   onRetry: () => void;
+  /** Under the headline: whether the lesson counts as done. */
+  children?: ReactNode;
 }) {
   const w = wordsFor(practice.inPerson);
   const f = report.feedback;
@@ -782,6 +801,7 @@ function ResultView({
             </div>
           </>
         )}
+        {children}
       </div>
 
       {f?.summary && <p className="text-foreground/80">{f.summary}</p>}

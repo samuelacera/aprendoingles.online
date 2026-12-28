@@ -1,6 +1,7 @@
 import { getApiUser } from "@/lib/api/auth";
 import { apiError, apiOk, apiOptions, guard } from "@/lib/api/response";
 import { canViewLesson, getCourseAccessForUser } from "@/lib/access";
+import { markLessonDone } from "@/lib/lesson-progress";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getLesson } from "@/sanity/queries";
 
@@ -99,21 +100,7 @@ export async function POST(request: Request) {
     }
 
     if (action === "complete") {
-      await admin
-        .from("lesson_progress")
-        .update({ completed_at: new Date().toISOString() })
-        .eq("user_id", user.id)
-        .eq("course_slug", courseSlug)
-        .eq("lesson_slug", lessonSlug)
-        .is("completed_at", null); // keep the original completion timestamp
-
-      await admin.from("activity_log").insert({
-        user_id: user.id,
-        activity: "lesson_complete",
-        course_slug: courseSlug,
-        lesson_slug: lessonSlug,
-      });
-
+      await markLessonDone(admin, user.id, courseSlug, lessonSlug);
       return apiOk({ ok: true });
     }
 

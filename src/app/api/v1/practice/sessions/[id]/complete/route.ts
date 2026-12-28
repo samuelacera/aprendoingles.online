@@ -1,10 +1,13 @@
 import { getApiUser } from "@/lib/api/auth";
 import { apiError, apiOk, apiOptions, guard } from "@/lib/api/response";
+import { canViewLesson, getCourseAccessForUser } from "@/lib/access";
 import { proOpen } from "@/lib/billing";
+import { MIN_CALL_SECONDS, markLessonDone } from "@/lib/lesson-progress";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { extraSecondsFor } from "@/lib/practice-usage";
 import { AGENT_ID, getConversation, getPracticeScenario } from "@/lib/practice";
 import { EVALUATOR_MODEL, countLearnerWords, evaluateCall, stripAudioTags } from "@/lib/practice-eval";
+import { getLesson } from "@/sanity/queries";
 
 export const dynamic = "force-dynamic";
 // The evaluation is one Claude call; give it room on Vercel.
@@ -167,6 +170,23 @@ export async function POST(
         overall_score: update.overall_score,
       },
     });
+
+    // A real call is doing the lesson, whatever the score. The trial call of a
+    // locked lesson isn't: progress is only for lessons they can open.
+    if (words >= MIN_WORDS && durationSeconds >= MIN_CALL_SECONDS) {
+      try {
+        const [lesson, access] = await Promise.all([
+          getLesson(row.course_slug, row.lesson_slug, user.email ?? null),
+          getCourseAccessForUser(user.id, row.course_slug),
+        ]);
+        if (lesson && canViewLesson(access, lesson.free)) {
+          await markLessonDone(admin, user.id, row.course_slug, row.lesson_slug);
+        }
+      } catch (e) {
+        // The report is already saved: never lose it over a tick.
+        console.error("[practice] lesson not marked as done", e);
+      }
+    }
 
     return apiOk({ ready: true, session: publicView(saved) });
   });

@@ -11,6 +11,7 @@ import {
 } from "@/sanity/queries";
 import SectorSketch from "@/components/SectorSketch";
 import SketchIcon, { type SketchIconName } from "@/components/SketchIcon";
+import { LessonNumber, SectionCount } from "@/components/lms/LessonDone";
 import LessonLock from "@/components/lms/LessonLock";
 import EnrollButton from "@/components/lms/EnrollButton";
 import ContinueButton from "@/components/lms/ContinueButton";
@@ -358,7 +359,7 @@ export default async function CoursePage({
                         {sectionEntries.findIndex(([s]) => s === sectionName) + 1}
                       </div>
                       <h3 className="font-semibold text-foreground">{sectionName}</h3>
-                      <span className="text-sm text-foreground/30 ml-auto">{sectionLessons.length} lecciones</span>
+                      <SectionCount courseSlug={slug} slugs={sectionLessons.map((l) => l.slug)} />
                     </div>
                     <div className="border-t border-line px-5 pb-4">
                       {sectionLessons.map((lesson) => {
@@ -369,7 +370,7 @@ export default async function CoursePage({
                             href={`/cursos/${slug}/${lesson.slug}`}
                             className="flex items-start gap-3 py-3 text-sm transition-colors group sm:items-center"
                           >
-                            <span className="text-foreground/20 w-6 text-right shrink-0">{lessonCounter}</span>
+                            <LessonNumber courseSlug={slug} slug={lesson.slug} n={lessonCounter} />
                             <span className="min-w-0 flex-1 sm:flex sm:items-center sm:gap-3">
                             <span className="block text-foreground/70 group-hover:text-gold transition-colors sm:flex-1">{lesson.h1}</span>
                             <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 sm:mt-0 sm:shrink-0">

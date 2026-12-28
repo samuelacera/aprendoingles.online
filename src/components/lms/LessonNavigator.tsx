@@ -11,7 +11,6 @@ import {
   useSyncExternalStore,
 } from "react";
 import type { SanityChapter, SanityLesson } from "@/sanity/queries";
-import { createClient } from "@/lib/supabase/client";
 import {
   formatDuration,
   markOpened,
@@ -20,11 +19,13 @@ import {
   readRaw,
   subscribe as subscribeProgress,
 } from "@/lib/chapterProgress";
+import { DoneMark } from "./LessonDone";
 import LessonContent, { type LessonTab } from "./LessonContent";
 import ProgressTracker from "./ProgressTracker";
 import VideoPlayer from "./VideoPlayer";
 import VoicePractice from "./VoicePractice";
 import { useCourseAccess } from "./useCourseAccess";
+import { useCourseProgress } from "./useCourseProgress";
 
 export interface NavLesson {
   slug: string;
@@ -112,7 +113,9 @@ export default function LessonNavigator({
   const [tab, setTab] = useState<LessonTab>("content");
   const [indexOpen, setIndexOpen] = useState(false);
   const [videosDone, setVideosDone] = useState(false);
-  const [completed, setCompleted] = useState<Set<string>>(new Set());
+  // Logged-out visitors simply see no ticks.
+  const courseProgress = useCourseProgress(courseSlug);
+  const completed = new Set(lessons.map((l) => l.slug).filter((s) => courseProgress?.done.has(s)));
 
   // Current chapter: the URL wins; otherwise where they left off.
   const requested = new URLSearchParams(search).get("cap") ?? progress.last;
@@ -147,27 +150,6 @@ export default function LessonNavigator({
   useEffect(() => {
     if (hydrated && chapter) markOpened(courseSlug, lessonSlug, chapter.key);
   }, [hydrated, courseSlug, lessonSlug, chapter]);
-
-  // Completed lessons come from the server (RLS: own rows only). Logged-out
-  // visitors simply see no ticks.
-  useEffect(() => {
-    let cancelled = false;
-    const supabase = createClient();
-    supabase.auth.getUser().then(async ({ data }) => {
-      if (!data.user || cancelled) return;
-      const { data: rows } = await supabase
-        .from("lesson_progress")
-        .select("lesson_slug, completed_at")
-        .eq("course_slug", courseSlug);
-      if (cancelled) return;
-      setCompleted(
-        new Set((rows ?? []).filter((r) => r.completed_at).map((r) => r.lesson_slug)),
-      );
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [courseSlug]);
 
   // Close the sheet with Escape.
   useEffect(() => {
@@ -283,6 +265,18 @@ export default function LessonNavigator({
           {lesson ? (
             <>
               <ProgressTracker courseSlug={courseSlug} lessonSlug={lessonSlug} />
+              {courseProgress?.loggedIn &&
+                (completed.has(lessonSlug) ? (
+                  <p role="status" className="mb-4 flex items-center gap-2 font-semibold text-gold">
+                    <DoneMark className="h-6 w-6" />
+                    Lección hecha
+                  </p>
+                ) : (
+                  <p className="mb-4 text-sm text-foreground/60">
+                    Se marca como hecha al comprobar el ejercicio
+                    {lesson.practice && ` o al hablar un minuto en la ${lesson.practice.inPerson ? "conversación" : "llamada"}`}.
+                  </p>
+                ))}
               <div
                 role="tablist"
                 className="mb-8 flex gap-1 overflow-x-auto rounded-xl border border-line bg-surface p-1"
@@ -434,8 +428,8 @@ function CourseIndex({
       >
         {courseName}
       </Link>
-      <p className="mt-1 text-xs text-foreground/40">
-        {completed.size} de {lessons.length} lecciones completadas
+      <p className="mt-1 text-xs text-foreground/60">
+        {completed.size} de {lessons.length} lecciones hechas
       </p>
 
       <div className="mt-5 space-y-5">
@@ -459,11 +453,9 @@ function CourseIndex({
                           : "text-foreground/60 hover:bg-overlay hover:text-foreground"
                       }`}
                     >
-                      <span className="w-5 shrink-0 text-right text-xs text-foreground/30">{n}</span>
+                      <span className="flex w-5 shrink-0 justify-end text-xs text-foreground/40">{done ? <DoneMark className="h-[18px] w-[18px]" /> : n}</span>
                       <span className="min-w-0 flex-1 truncate">{lesson.h1}</span>
-                      {done ? (
-                        <span className="text-gold"><CheckIcon /></span>
-                      ) : isLocked(lesson.free) ? (
+                      {done ? null : isLocked(lesson.free) ? (
                         <span className="text-foreground/25"><LockIcon /></span>
                       ) : lesson.chapterCount > 0 ? (
                         <span className="text-foreground/30"><PlayIcon /></span>

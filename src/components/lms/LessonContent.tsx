@@ -5,7 +5,9 @@ import Link from "next/link";
 import { hasPath } from "@/lib/course-path";
 import type { SanityLesson } from "@/sanity/queries";
 import SketchIcon from "@/components/SketchIcon";
+import { DoneMark } from "./LessonDone";
 import SpeakButton from "./SpeakButton";
+import { refreshCourseProgress } from "./useCourseProgress";
 
 /** "practice" is rendered by VoicePractice, not here (every part below hides). */
 export type LessonTab = "content" | "vocabulary" | "exercise" | "practice";
@@ -30,6 +32,7 @@ export default function LessonContent({
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [submitted, setSubmitted] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [notSaved, setNotSaved] = useState<"login" | "error" | null>(null);
 
   function handleSelect(questionIdx: number, optionIdx: number) {
     if (submitted) return;
@@ -43,36 +46,26 @@ export default function LessonContent({
   async function handleSubmit() {
     setSubmitted(true);
 
-    // Best-effort save. The endpoint requires auth and ignores anonymous
-    // callers (401), so this is a no-op for logged-out previewers.
+    // The endpoint requires auth: logged-out previewers get a 401 and are
+    // told that nothing is being kept.
     const total = lesson.exercise.questions.length;
     const score = lesson.exercise.questions.filter(
       (q, i) => answers[i] === q.correct
     ).length;
 
+    const report = (body: object) =>
+      fetch("/api/progress", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ courseSlug, lessonSlug: lesson.slug, ...body }),
+      });
     try {
-      await fetch("/api/progress", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          courseSlug,
-          lessonSlug: lesson.slug,
-          action: "quiz",
-          quizScore: score,
-          quizTotal: total,
-        }),
-      });
-      await fetch("/api/progress", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          courseSlug,
-          lessonSlug: lesson.slug,
-          action: "complete",
-        }),
-      });
+      await report({ action: "quiz", quizScore: score, quizTotal: total });
+      const r = await report({ action: "complete" });
+      if (r.ok) refreshCourseProgress();
+      else setNotSaved(r.status === 401 ? "login" : "error");
     } catch {
-      // best-effort
+      setNotSaved("error");
     }
     setSaved(true);
   }
@@ -184,6 +177,24 @@ export default function LessonContent({
                 ? "¡Excelente! Has acertado todas."
                 : "Revisa las respuestas marcadas en rojo y vuelve a intentarlo."}
             </p>
+            {saved && !notSaved && (
+              <p className="mt-3 flex items-center gap-2 font-semibold text-gold">
+                <DoneMark /> Lección hecha
+              </p>
+            )}
+            {notSaved === "login" && (
+              <p className="mt-3 text-sm">
+                <Link href={`/login?next=${encodeURIComponent(`/cursos/${courseSlug}/${lesson.slug}`)}`} className="text-gold underline">
+                  Entra en tu cuenta
+                </Link>{" "}
+                para que se marque como hecha.
+              </p>
+            )}
+            {notSaved === "error" && (
+              <p role="alert" className="mt-3 text-sm">
+                No se ha podido marcar como hecha. Recarga la página y comprueba el ejercicio otra vez.
+              </p>
+            )}
             {/* Only once the lesson is saved, so the path is up to date. */}
             {saved && hasPath(courseSlug) && (
               <Link

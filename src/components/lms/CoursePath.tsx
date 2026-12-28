@@ -3,10 +3,11 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import SketchIcon from "@/components/SketchIcon";
-import { createClient } from "@/lib/supabase/client";
 import { coursePath } from "@/lib/course-path";
+import { DoneMark } from "./LessonDone";
 import LessonLock from "./LessonLock";
 import { useCourseAccess } from "./useCourseAccess";
+import { useCourseProgress } from "./useCourseProgress";
 
 /**
  * The syllabus as a path: one stop per lesson, a gold line behind the ones
@@ -23,53 +24,17 @@ export interface PathLesson {
   free: boolean;
 }
 
-interface Progress {
-  loggedIn: boolean;
-  done: Set<string>;
-  /** Index of the stop to do now; -1 when the course is finished. */
-  next: number;
-}
-
-function useProgress(courseSlug: string, lessons: PathLesson[]): Progress | null {
-  const [rows, setRows] = useState<{ lesson_slug: string; completed_at: string | null }[] | null>(null);
-  const [loggedIn, setLoggedIn] = useState(false);
-
-  useEffect(() => {
-    let alive = true;
-    const supabase = createClient();
-    // RLS: own rows only.
-    supabase.auth
-      .getUser()
-      .then(async ({ data }) => {
-        if (!data.user) return alive && setRows([]);
-        const { data: found } = await supabase
-          .from("lesson_progress")
-          .select("lesson_slug, completed_at")
-          .eq("course_slug", courseSlug);
-        if (!alive) return;
-        setLoggedIn(true);
-        setRows(found ?? []);
-      })
-      .catch(() => alive && setRows([]));
-    return () => {
-      alive = false;
-    };
-  }, [courseSlug]);
-
-  if (!rows) return null;
-  const known = new Set(lessons.map((l) => l.slug));
-  const finished = rows.filter((r) => r.completed_at && known.has(r.lesson_slug));
-  const done = new Set(finished.map((r) => r.lesson_slug));
+/** `next`: index of the stop to do now; -1 when the course is finished. */
+function useProgress(courseSlug: string, lessons: PathLesson[]) {
+  const progress = useCourseProgress(courseSlug);
+  if (!progress) return null;
+  const done = new Set(lessons.map((l) => l.slug).filter((s) => progress.done.has(s)));
   // Next: the first one pending after the last completed, wherever they
   // started. If that stretch is finished, whatever is left behind.
-  const last = finished.reduce<(typeof finished)[number] | null>(
-    (a, b) => (!a || b.completed_at! > a.completed_at! ? b : a),
-    null,
-  );
-  const from = last ? lessons.findIndex((l) => l.slug === last.lesson_slug) : -1;
+  const from = lessons.findIndex((l) => l.slug === progress.last);
   const ahead = lessons.findIndex((l, i) => i > from && !done.has(l.slug));
   const next = ahead >= 0 ? ahead : lessons.findIndex((l) => !done.has(l.slug));
-  return { loggedIn, done, next };
+  return { loggedIn: progress.loggedIn, done, next };
 }
 
 const labelOf = (courseSlug: string, l: PathLesson) =>
@@ -281,6 +246,7 @@ export default function CoursePath({ courseSlug, lessons }: { courseSlug: string
                               style={{ left: `${x}%` }}
                             >
                               <SketchIcon name={path?.stops[lesson.slug]?.icon ?? "book"} className={now ? "h-10 w-10" : "h-8 w-8"} />
+                              {done && <DoneMark className="absolute -bottom-1.5 -right-1.5 h-8 w-8 border-[3px] border-background" />}
                             </span>
                             <span
                               className={`absolute flex -translate-y-1/2 flex-col leading-tight ${left ? "items-end text-right" : "items-start"}`}
@@ -293,7 +259,7 @@ export default function CoursePath({ courseSlug, lessons }: { courseSlug: string
                               <span className={`transition-colors group-hover:text-gold ${now ? "text-[17px] font-semibold" : "text-[15px] font-medium"}`}>
                                 {labelOf(courseSlug, lesson)}
                               </span>
-                              <span className={`mt-1 flex items-center gap-2 text-[13px] ${now ? "font-semibold text-gold" : "text-foreground/60"}`}>
+                              <span className={`mt-1 flex items-center gap-2 text-[13px] ${now || done ? "font-semibold text-gold" : "text-foreground/60"}`}>
                                 {done ? "Hecha" : now ? (count ? "Sigue por aquí" : "Empieza aquí") : lesson.duration}
                                 {!done && <LessonLock courseSlug={courseSlug} free={lesson.free} />}
                               </span>

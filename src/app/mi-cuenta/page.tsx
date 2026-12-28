@@ -154,7 +154,7 @@ export default async function MiCuentaPage({
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-foreground/40">
                       {courseProgress && (
                         <>
-                          <span>{courseProgress.completed} lecciones completadas</span>
+                          <span>{courseProgress.completed} {courseProgress.completed === 1 ? "lección hecha" : "lecciones hechas"}</span>
                           {totalTime > 0 && (
                             <span>
                               {hours > 0 ? `${hours}h ` : ""}{minutes}min dedicados
