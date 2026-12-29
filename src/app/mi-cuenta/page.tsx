@@ -6,6 +6,8 @@ import { createClient } from "@/lib/supabase/server";
 import { logout } from "@/app/auth/actions";
 import PlanCard from "@/components/billing/PlanCard";
 import { proOpen } from "@/lib/billing";
+import SpeakingCard from "@/components/speaking/SpeakingCard";
+import { getSpeakingSummary } from "@/lib/speaking-profile";
 import { getCourseBySlug } from "@/sanity/queries";
 
 export const metadata: Metadata = {
@@ -28,6 +30,12 @@ export default async function MiCuentaPage({
     .select("*")
     .eq("id", user.id)
     .single();
+
+  // An extra: the account page must open even if this fails.
+  const speaking = await getSpeakingSummary(user.id).catch((e) => {
+    console.error("[mi-cuenta] speaking summary", e);
+    return null;
+  });
 
   const { data: enrollments } = await supabase
     .from("enrollments")
@@ -105,6 +113,12 @@ export default async function MiCuentaPage({
             <div className="mb-12">
               <h2 className="font-display text-xl font-semibold mb-6">Tu plan</h2>
               <PlanCard user={user} paid={pago} />
+            </div>
+          )}
+          {speaking && (
+            <div className="mb-12">
+              <h2 className="font-display text-xl font-semibold mb-6">Tu inglés</h2>
+              <SpeakingCard count={speaking.count} level={speaking.level} />
             </div>
           )}
           <h2 className="font-display text-xl font-semibold mb-6">Mis cursos</h2>

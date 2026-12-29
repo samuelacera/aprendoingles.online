@@ -1,0 +1,295 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
+import SketchIcon from "@/components/SketchIcon";
+import {
+  ENGLISH,
+  MIN_PRACTICES,
+  MIN_PRACTICE_WORDS,
+  REFRESH_EVERY,
+  change,
+  speakingLevel,
+  wordsPerTurn,
+  type Practice,
+} from "@/lib/speaking-report";
+import type { SpeakingProfile as Profile } from "@/lib/speaking-profile";
+import ScoreTrend from "./ScoreTrend";
+import SpeakingUpdater from "./SpeakingUpdater";
+
+const DAY = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "long", timeZone: "Europe/Madrid" });
+const SHORT = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "short", timeZone: "Europe/Madrid" });
+const one = (n: number) => n.toLocaleString("es-ES", { maximumFractionDigits: 1 });
+
+/** «Tu inglés»: how the learner speaks across all their practices. */
+export default function SpeakingProfile({ profile }: { profile: Profile }) {
+  const { practices, analysis: a, analysedAt, newPractices, stale } = profile;
+  const level = speakingLevel(practices);
+  if (practices.length < MIN_PRACTICES || !level) return <NotYet count={practices.length} />;
+
+  const dates = new Map(practices.map((p) => [p.id, p.date]));
+  const missing = REFRESH_EVERY - newPractices;
+
+  return (
+    <article>
+      <header className="grid gap-6 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center sm:gap-10">
+        <div>
+          <p className="text-sm text-foreground/60">Tu nivel hablando</p>
+          <p className="font-display text-7xl font-bold leading-none text-gold sm:text-8xl">{level.level}</p>
+        </div>
+        <div>
+          <h1 className="font-display text-2xl font-bold leading-snug sm:text-4xl">{a?.headline ?? "Así hablas inglés hoy"}</h1>
+          <p className="mt-3 text-foreground/60">
+            {level.matching} de tus últimas {level.of} prácticas dan {level.level}. Contamos {practices.length} en total.
+          </p>
+        </div>
+      </header>
+
+      {stale && (
+        <div className="mt-8">
+          <SpeakingUpdater first={!a} />
+        </div>
+      )}
+
+      {a && (
+        <>
+          <Section title="Qué hacer ahora" note="Por orden: la primera es la que más se va a notar.">
+            <ol className="grid gap-4 lg:grid-cols-3">
+              {a.ideas.map((idea, i) => (
+                <li key={idea.title} className="flex flex-col rounded-2xl border border-line bg-surface p-5">
+                  <p className="font-display text-2xl font-bold text-gold" aria-hidden>{i + 1}</p>
+                  <h3 className="mt-1 text-lg font-semibold">{idea.title}</h3>
+                  <p className="mt-2 flex-1 text-foreground/75">{idea.how}</p>
+                  {idea.lesson && (
+                    <div className="mt-4 border-t border-line pt-4">
+                      <p className="text-sm text-foreground/60">{idea.lesson.course}</p>
+                      <p className="text-sm font-semibold">{idea.lesson.title}</p>
+                      <Link
+                        href={idea.lesson.href}
+                        aria-label={`Practicarlo: ${idea.lesson.title}`}
+                        className={`mt-3 inline-block rounded-full px-5 py-2.5 text-sm font-semibold transition ${
+                          i === 0 ? "bg-gold text-ink hover:bg-gold-light" : "border border-line hover:border-gold"
+                        }`}
+                      >
+                        Practicarlo
+                      </Link>
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </Section>
+
+          <div className="grid gap-x-6 lg:grid-cols-2 lg:items-start">
+            <Section title="Cómo te expresas">
+              <Card>
+                <p className="leading-relaxed text-foreground/85">{a.portrait}</p>
+                <p className="mt-3 text-sm text-foreground/60">
+                  Cada vez que hablas dices unas {wordsPerTurn(practices)} palabras de media.
+                </p>
+                {a.strengths.length > 0 && (
+                  <>
+                    <h3 className="mt-6 text-sm font-semibold text-gold">Lo que ya te sale</h3>
+                    <ul className="mt-3 space-y-4">
+                      {a.strengths.map((s) => (
+                        <li key={s.said}>
+                          <p>{s.point}</p>
+                          <Said id={s.practiceId} text={s.said} date={dates.get(s.practiceId)} />
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+                {a.habits.length > 0 && (
+                  <>
+                    <h3 className="mt-6 text-sm font-semibold text-gold">Costumbres al hablar</h3>
+                    <ul className="mt-3 space-y-4">
+                      {a.habits.map((h) => (
+                        <li key={h.said}>
+                          <p>{h.point}</p>
+                          <Said id={h.practiceId} text={h.said} date={dates.get(h.practiceId)} />
+                          <p className="mt-1">
+                            <span className="text-sm text-foreground/60">Prueba con:</span>{" "}
+                            <span lang="en" className="font-semibold">{h.instead}</span>
+                          </p>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+              </Card>
+            </Section>
+
+            <div>
+              <Section title={level.next ? `Del ${level.level} al ${level.next}` : `Tu ${level.level}`}>
+                <Card>
+                  <p className="text-foreground/85">{a.level_why}</p>
+                  <h3 className="mt-5 text-sm font-semibold text-gold">{level.next ? "Lo que te falta" : "Lo que lo puliría"}</h3>
+                  <ul className="mt-2 space-y-2">
+                    {a.next_level.map((n) => (
+                      <li key={n} className="flex gap-3">
+                        <span aria-hidden className="text-gold">○</span>
+                        <span className="min-w-0">{n}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </Card>
+              </Section>
+
+              <Section title="Errores que repites">
+                {a.patterns.length ? (
+                  <div className="space-y-3">
+                    {a.patterns.map((p, i) => (
+                      <details key={p.title} open={i === 0} className="rounded-2xl border border-line bg-surface px-5">
+                        <summary className="cursor-pointer py-4 font-semibold">{p.title}</summary>
+                        <div className="pb-5">
+                          <p className="text-foreground/75">{p.why}</p>
+                          <ul className="mt-4 space-y-4">
+                            {p.examples.map((e) => (
+                              <li key={e.said}>
+                                <Said id={e.practiceId} text={e.said} date={dates.get(e.practiceId)} />
+                                <p lang="en" className="mt-1 font-semibold">{e.better}</p>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      </details>
+                    ))}
+                  </div>
+                ) : (
+                  <Card>
+                    <p className="text-foreground/75">Ningún error aparece en varias prácticas. Los sueltos los tienes en el resumen de cada una.</p>
+                  </Card>
+                )}
+              </Section>
+            </div>
+          </div>
+        </>
+      )}
+
+      <Section title="Tu evolución" note="Cada punto es una práctica, sobre 10. La línea es la media de las tres últimas. Una práctica más difícil baja la nota aunque hables igual de bien.">
+        <div className="grid gap-4 sm:grid-cols-2">
+          {ENGLISH.map((s) => (
+            <Trend key={s.key} skill={s} practices={practices} />
+          ))}
+        </div>
+        <details className="mt-4 rounded-2xl border border-line bg-surface px-5">
+          <summary className="cursor-pointer py-4 font-semibold">Ver todas tus prácticas</summary>
+          <div className="overflow-x-auto pb-5">
+            <table className="w-full min-w-[36rem] text-left text-sm">
+              <thead className="text-foreground/60">
+                <tr>
+                  <th scope="col" className="py-2 pr-4 font-normal">Práctica</th>
+                  <th scope="col" className="py-2 pr-4 font-normal">Nivel</th>
+                  {ENGLISH.map((s) => (
+                    <th key={s.key} scope="col" className="py-2 pr-4 text-right font-normal">{s.label}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-line">
+                {[...practices].reverse().map((p) => (
+                  <tr key={p.id}>
+                    <td className="py-2 pr-4">
+                      <Link href={`/practica/${p.id}`} className="font-semibold hover:text-gold">{p.title}</Link>
+                      <span className="block text-foreground/60">{SHORT.format(new Date(p.date))}{p.guided && " · guiada"}</span>
+                    </td>
+                    <td className="py-2 pr-4">{p.cefr}</td>
+                    {ENGLISH.map((s) => (
+                      <td key={s.key} className="py-2 pr-4 text-right tabular-nums">{p.scores[s.key]}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </Section>
+
+      <footer className="mt-10 max-w-3xl space-y-2 text-sm text-foreground/60">
+        <p>
+          Este análisis lo escribe una inteligencia artificial a partir del texto de tus conversaciones. No tiene en cuenta la
+          pronunciación, porque solo lee lo que dices, no lo escucha, y el nivel es una orientación, no un título oficial. Las prácticas guiadas
+          cuentan la mitad para el nivel.
+        </p>
+        {a && analysedAt && !stale && (
+          <p>
+            Escrito el {DAY.format(new Date(analysedAt))}. Lo renovamos cada {REFRESH_EVERY} prácticas:{" "}
+            {missing === 1 ? "te falta 1" : `te faltan ${missing}`}.
+          </p>
+        )}
+      </footer>
+    </article>
+  );
+}
+
+function Trend({ skill, practices }: { skill: (typeof ENGLISH)[number]; practices: Practice[] }) {
+  const c = change(practices, skill.key);
+  const diff = c ? c.now - c.before : 0;
+  return (
+    <div className="rounded-2xl border border-line bg-surface p-5">
+      <h3 className="font-semibold">{skill.label}</h3>
+      <p className="text-sm text-foreground/60">{skill.hint}</p>
+      {c && (
+        <p className="mb-3 mt-2 text-sm">
+          {Math.abs(diff) < 0.5 ? (
+            <>Se mantiene en torno a <strong>{one(c.now)}</strong></>
+          ) : (
+            <>
+              {diff > 0 ? "Sube" : "Baja"}: de {one(c.before)} en las tres primeras a <strong>{one(c.now)}</strong> en las tres últimas
+            </>
+          )}
+        </p>
+      )}
+      <ScoreTrend label={skill.label} skill={skill.key} practices={practices} />
+    </div>
+  );
+}
+
+function NotYet({ count }: { count: number }) {
+  const left = MIN_PRACTICES - count;
+  return (
+    <div className="mx-auto max-w-xl py-10 text-center">
+      <SketchIcon name="mic" className="mx-auto h-16 w-16 text-gold" />
+      <h1 className="mt-6 font-display text-3xl font-bold sm:text-4xl">
+        {left === 1 ? "Te falta una práctica" : `Te faltan ${left} prácticas`} para conocer tu inglés
+      </h1>
+      <p className="mt-4 text-foreground/70">
+        Con {MIN_PRACTICES} conversaciones ya se ve cómo te expresas, qué nivel tienes hablando, qué errores repites y qué te
+        conviene trabajar.
+      </p>
+      <div className="mx-auto mt-6 flex max-w-xs gap-1.5" role="img" aria-label={`${count} de ${MIN_PRACTICES} prácticas`}>
+        {Array.from({ length: MIN_PRACTICES }, (_, i) => (
+          <span key={i} className={`h-2.5 flex-1 rounded-full ${i < count ? "bg-gold" : "bg-overlay"}`} />
+        ))}
+      </div>
+      <p className="mt-3 text-sm text-foreground/60">Cuentan aquellas en las que dices al menos {MIN_PRACTICE_WORDS} palabras.</p>
+      <Link href="/cursos" className="mt-8 inline-block rounded-full bg-gold px-6 py-3 font-semibold text-ink transition hover:bg-gold-light">
+        Elegir una práctica
+      </Link>
+    </div>
+  );
+}
+
+function Section({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
+  return (
+    <section className="mt-10">
+      <h2 className="font-display text-2xl font-semibold">{title}</h2>
+      {note && <p className="mt-1 max-w-3xl text-sm text-foreground/60">{note}</p>}
+      <div className="mt-4">{children}</div>
+    </section>
+  );
+}
+
+function Card({ children }: { children: ReactNode }) {
+  return <div className="rounded-2xl border border-line bg-surface p-5 sm:p-6">{children}</div>;
+}
+
+/** Their own words, linked to the practice where they said them. */
+function Said({ id, text, date }: { id: string; text: string; date?: string }) {
+  return (
+    <p className="mt-1 text-sm text-foreground/60">
+      Dijiste: «<span lang="en">{text}</span>»{" "}
+      <Link href={`/practica/${id}`} className="whitespace-nowrap underline decoration-line underline-offset-2 hover:text-gold">
+        {date ? SHORT.format(new Date(date)) : "ver"}
+      </Link>
+    </p>
+  );
+}

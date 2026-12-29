@@ -339,6 +339,25 @@ export async function getLesson(
   );
 }
 
+/** Every public lesson with a voice practice, in the order of its course. */
+export async function getPracticeLessons(): Promise<
+  { courseSlug: string; course: string; slug: string; title: string; practiceTitle: string | null; free: boolean }[]
+> {
+  const lessons = await client.fetch<Awaited<ReturnType<typeof getPracticeLessons>>>(
+    `*[_type == "lesson" && published == true && practice.enabled == true && course->published == true]
+      | order(course->title asc, order asc) {
+        "courseSlug": course->slug.current,
+        "course": course->title,
+        "slug": slug.current,
+        "title": h1,
+        "practiceTitle": practice.title,
+        "free": free == true
+      }`,
+  );
+  // Course titles are written for Google: "Curso de … | aprendoingles.online".
+  return lessons.map((l) => ({ ...l, course: l.course.split(" | ")[0] }));
+}
+
 export async function getRelatedCourses(
   categorySlug: string,
   excludeSlug: string,

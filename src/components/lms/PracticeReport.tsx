@@ -168,8 +168,13 @@ export default function PracticeReport({
           {(f?.level_note || report.cefr || first) && (
             <Card title={report.cefr ? `Tu inglés: nivel ${report.cefr} en esta ${w.noun}` : "Tu inglés"}>
               {f?.level_note && <p className="text-foreground/80">{f.level_note}</p>}
+              <p className="mt-3 text-sm">
+                <Link href="/mi-cuenta/ingles" className="font-semibold text-gold hover:underline">
+                  Cómo hablas en todas tus prácticas ›
+                </Link>
+              </p>
               {first && (
-                <div className={f?.level_note ? "mt-5" : ""}>
+                <div className="mt-5">
                   <h3 className="text-sm font-semibold text-gold">La mejora que más se va a notar</h3>
                   <ul className="mt-2">
                     <Correction c={first} />

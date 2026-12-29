@@ -92,3 +92,12 @@ El alumno no trabaja en la empresa del escenario: si un paso dice «repasa el al
 - Al colgar, `VoicePractice` lleva a `/practica/<id de la sesión>`: primero espera la corrección (`PracticeGrading.tsx`, sondea `complete`) y después enseña el resumen (`PracticeReport.tsx`), que incluye la conversación entera.
 - Solo la abre su dueño (`lib/practice-session.ts`); sin sesión pide entrar. No se indexa.
 - El histórico de la lección enlaza a cada resumen. «Repetir» vuelve a la lección con `?practica=1`, que abre la pestaña «Práctica».
+
+## «Tu inglés»: cómo habla el alumno en todas sus prácticas (30-12-2026)
+`/mi-cuenta/ingles` (tarjeta en Mi cuenta y enlace en cada resumen). Aparece con 3 prácticas de 40 palabras o más.
+
+- **Los números** (nivel, evolución) se calculan en cada visita desde `practice_sessions` (`lib/speaking-report.ts`). Nivel: media de las 6 últimas; las guiadas cuentan la mitad.
+- **Las palabras** (retrato, errores que se repiten, ideas) las escribe Claude leyendo las 12 últimas (`lib/speaking-analysis.ts`) y se guardan en `speaking_profiles` (migración 008). Se renuevan cada 3 prácticas o si cambia el nivel, al visitar la página: `POST /api/v1/practice/profile`, unos 45 s, unos 21.000 tokens de entrada y 4.600 de salida.
+- Toda cita se comprueba contra la transcripción: la que no es literal no se enseña. Un error solo cuenta como repetido si aparece en dos prácticas distintas.
+- Las prácticas recomendadas salen de las que el alumno puede abrir y no superan su nivel (`course-levels.ts`).
+- No se habla de pronunciación: solo se lee el texto.
