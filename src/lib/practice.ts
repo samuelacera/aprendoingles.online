@@ -44,6 +44,9 @@ export interface PracticeScenario {
   skillCriteria: string[];
   /** The criteria as the learner sees them (Spanish), same order; may be empty. */
   steps: string[];
+  /** What the learner has on screen in each step (same order) and their position. */
+  notes: { facts: { label: string; en: string }[] }[];
+  stance: { label: string; text: string }[];
   /** Face-to-face scene, not a phone call. */
   inPerson: boolean;
   lessonTitle: string;
@@ -68,6 +71,8 @@ const SCENARIO_PROJECTION = `{
   "behaviour": practice.behaviour,
   "skillCriteria": coalesce(practice.skillCriteria, []),
   "steps": coalesce(practice.steps, []),
+  "notes": coalesce(practice.notes[] { "facts": coalesce(facts[] { label, en }, []) }, []),
+  "stance": coalesce(practice.stance[] { label, text }, []),
   "inPerson": coalesce(practice.inPerson, false),
   "lessonTitle": h1,
   "lessonFree": coalesce(free, false),
@@ -99,6 +104,13 @@ export async function getPracticeScenario(
        && slug.current == $lessonSlug && published == true && practice.enabled == true][0] ${SCENARIO_PROJECTION}`,
     { lessonSlug },
   );
+}
+
+/** The learner's crib sheet as plain text for Claude; [] if there is none. */
+export function learnerSheet(scenario: PracticeScenario): string[] {
+  const facts = scenario.notes.flatMap((n, i) => n.facts.map((f) => `- Step ${i + 1} · ${f.label}: ${f.en}`));
+  const stance = scenario.stance.map((s) => `- ${s.label}: ${s.text}`);
+  return [...facts, ...stance];
 }
 
 function elevenKey(): string {

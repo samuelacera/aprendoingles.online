@@ -62,6 +62,19 @@ export interface SanityLesson {
   practice?: SanityPracticeBrief | null;
 }
 
+/** One line of a step's crib sheet: label (ES), what to say (EN), meaning (ES). */
+export interface SanityPracticeFact {
+  label: string;
+  en: string;
+  es?: string | null;
+}
+
+/** Part of the learner's position: "Defiendes", "Puedes ofrecer"… (ES). */
+export interface SanityPracticeStance {
+  label: string;
+  text: string;
+}
+
 export interface SanityPracticeBrief {
   key: string;
   title: string;
@@ -72,6 +85,10 @@ export interface SanityPracticeBrief {
   mission: string;
   /** What to do in the call, in order: one per skill criterion. */
   steps: string[];
+  /** Crib sheet of each step, same order as `steps`; [] = not written yet. */
+  notes: { facts: SanityPracticeFact[] }[];
+  /** What the learner defends, can give and can't; may be empty. */
+  stance: SanityPracticeStance[];
   mustUse: string[];
   characterName: string;
   characterRole: string;
@@ -250,6 +267,8 @@ const LESSON_FULL_PROJECTION = `{${LESSON_BASE_FIELDS}
     "imageAlt": image.alt,
     mission,
     "steps": coalesce(steps, []),
+    "notes": coalesce(notes[] { "facts": coalesce(facts[] { label, en, es }, []) }, []),
+    "stance": coalesce(stance[] { label, text }, []),
     "mustUse": coalesce(mustUse, []),
     characterName,
     characterRole,

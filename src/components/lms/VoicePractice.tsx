@@ -8,6 +8,8 @@ import { ANALYSIS_EUR, HINT_EUR, euros, voiceCost } from "@/lib/practice-cost";
 import type { PracticeUsage } from "@/lib/practice-usage";
 import { PRICES, TOPUP_MINUTES, price } from "@/lib/plans";
 import BillingButton from "@/components/billing/BillingButton";
+import CallScreen, { MicIcon, PhoneIcon, type Line, type Suggestion } from "./CallScreen";
+import CallStance from "./CallStance";
 import CallSteps from "./CallSteps";
 import { DoneMark } from "./LessonDone";
 import { refreshCourseProgress, useCourseProgress } from "./useCourseProgress";
@@ -74,13 +76,6 @@ function stepsSummary(steps: Step[]) {
   ].filter(Boolean) as string[];
   return parts.length > 1 ? `${parts.slice(0, -1).join(", ")} y ${parts.at(-1)}` : parts[0];
 }
-
-interface Suggestion {
-  en: string;
-  es: string;
-}
-
-type Line = { id: number; who: "me" | "them"; text: string };
 
 /** Loose match: did the learner say (most of) this expression? */
 function saidIt(expression: string, said: string) {
@@ -408,13 +403,13 @@ function VoicePracticeInner({ courseSlug, lessonSlug, practice, trial }: Props) 
 
   return (
     <section ref={section} aria-labelledby="practice-title" className="scroll-mt-18 rounded-2xl border border-line bg-surface p-4 sm:p-7">
-      {/* On a phone, during the call the room is for the steps and the ideas. */}
-      <p className={`text-xs font-semibold uppercase tracking-wider text-gold ${stage === "live" ? "max-sm:hidden" : ""}`}>
+      {/* During the call the room is for the steps, their data and the ideas. */}
+      <p className={`text-xs font-semibold uppercase tracking-wider text-gold ${stage === "live" ? "hidden" : ""}`}>
         Práctica por voz · 5 min
       </p>
       <h2
         id="practice-title"
-        className={`mt-1 font-display text-xl font-bold sm:text-2xl ${stage === "live" ? "max-sm:sr-only" : ""}`}
+        className={`mt-1 font-display text-xl font-bold sm:text-2xl ${stage === "live" ? "sr-only" : ""}`}
       >
         {practice.title}
       </h2>
@@ -447,13 +442,16 @@ function VoicePracticeInner({ courseSlug, lessonSlug, practice, trial }: Props) 
               {practice.steps.length > 0 && (
                 <div className="mt-4 border-t border-gold/30 pt-4">
                   <p className="mb-3 text-sm text-foreground/70">
-                    Son {practice.steps.length} pasos. Los tendrás delante mientras hablas y se marcan según los haces.
+                    Son {practice.steps.length} pasos{practice.notes.length > 0 && ", con los datos que necesitas en cada uno"}. Los
+                    tendrás delante mientras hablas y se marcan según los haces.
                   </p>
-                  <CallSteps steps={practice.steps} />
+                  <CallSteps steps={practice.steps} notes={practice.notes} />
                 </div>
               )}
             </div>
           </div>
+
+          <CallStance stance={practice.stance} />
 
           {practice.mustUse.length > 0 && (
             <div>
@@ -569,118 +567,21 @@ function VoicePracticeInner({ courseSlug, lessonSlug, practice, trial }: Props) 
 
       {/* ── Live call ── */}
       {stage === "live" && (
-        <div className="space-y-3 sm:mt-5 sm:space-y-4">
-          <div className="flex items-center gap-3 sm:gap-4">
-            <span
-              className={`relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gold/15 text-gold sm:h-14 sm:w-14 ${
-                conv.isSpeaking ? "ring-4 ring-gold/40 animate-pulse" : ""
-              }`}
-              aria-hidden
-            >
-              {practice.inPerson ? <MicIcon /> : <PhoneIcon />}
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="truncate font-semibold">{practice.characterName}</p>
-              <p className="text-sm text-foreground/60">
-                {conv.isSpeaking ? "Está hablando…" : "Te escucha"}
-              </p>
-            </div>
-            <div className="shrink-0 text-right">
-              <p className={`font-mono text-lg tabular-nums ${remaining < 30 ? "text-red-500" : "text-foreground/70"}`}>
-                {formatClock(remaining)}
-              </p>
-              {showCost && (
-              <p
-                className="mt-1 rounded-full border border-gold/40 px-2.5 py-0.5 font-mono text-xs font-bold tabular-nums text-gold"
-                aria-label={`Coste de IA de esta ${w.noun}`}
-              >
-                IA: {euros(voiceCost(seconds) + hintsUsed * HINT_EUR)}
-              </p>
-              )}
-            </div>
-          </div>
-
-          <div className="rounded-xl border border-gold/40 bg-gold/5 p-3 sm:p-4">
-            <p className="flex items-baseline justify-between gap-3">
-              <span className="text-xs font-semibold uppercase tracking-wider text-gold">Tu misión</span>
-              {practice.steps.length > 0 && (
-                <span className="text-sm font-semibold tabular-nums" role="status">
-                  {done.size} de {practice.steps.length} pasos
-                </span>
-              )}
-            </p>
-            {practice.steps.length > 0 ? (
-              <div className="mt-2">
-                <CallSteps steps={practice.steps} done={done} />
-                {done.size >= practice.steps.length && (
-                  <p className="mt-2 text-sm font-semibold text-gold">Ya lo tienes todo. Despídete cuando quieras.</p>
-                )}
-              </div>
-            ) : (
-              <p className="mt-1 text-base font-semibold">{practice.mission}</p>
-            )}
-          </div>
-
-          {liveGuided && (
-            <div className="rounded-xl border border-gold/30 bg-gold/5 p-3 sm:p-4">
-              <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-gold">
-                Ideas para responder
-                {hintsLoading && (
-                  <span
-                    className="h-3 w-3 animate-spin rounded-full border-2 border-gold/30 border-t-gold"
-                    aria-label="Pensando ideas"
-                  />
-                )}
-              </p>
-              {hints.length === 0 ? (
-                <p className="mt-2 text-sm text-foreground/50">Preparando ideas…</p>
-              ) : (
-                <ol className={`mt-2 space-y-2 transition-opacity ${hintsLoading ? "opacity-50" : ""}`}>
-                  {hints.map((h) => (
-                    <li key={h.en} className="rounded-lg bg-surface px-3 py-2">
-                      <p className="font-semibold leading-snug">{h.en}</p>
-                      <p className="text-xs text-foreground/50">{h.es}</p>
-                    </li>
-                  ))}
-                </ol>
-              )}
-              {pending.length > 0 && (
-                <div className="mt-3">
-                  <p className="text-xs text-foreground/50">Expresiones que aún no has usado:</p>
-                  <ul className="mt-1 flex flex-wrap gap-1.5">
-                    {pending.map((p) => (
-                      <li key={p} className="rounded-full border border-line px-2.5 py-0.5 text-xs">
-                        {p}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* column-reverse keeps the scroll at the latest line. */}
-          <div className="flex max-h-40 min-h-20 flex-col-reverse overflow-y-auto rounded-xl border border-line bg-surface-2 p-4 sm:max-h-none">
-            <div className="space-y-2" aria-live="polite">
-              {lines.length === 0 && <p className="text-sm text-foreground/40">La conversación aparecerá aquí…</p>}
-              {lines.map((l) => (
-                <p key={l.id} className={`text-sm ${l.who === "me" ? "text-foreground" : "text-foreground/60"}`}>
-                  <span className="font-semibold">{l.who === "me" ? "Tú" : practice.characterName}:</span> {l.text}
-                </p>
-              ))}
-            </div>
-          </div>
-
-          <div className="sticky bottom-0 z-30 -mx-4 border-t border-line bg-surface/95 px-4 py-3 backdrop-blur sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0">
-            <button
-              type="button"
-              onClick={() => conv.endSession()}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-red-600 px-6 py-3 font-semibold text-white transition hover:bg-red-700 sm:w-auto"
-            >
-              {w.end}
-            </button>
-          </div>
-        </div>
+        <CallScreen
+          practice={practice}
+          speaking={conv.isSpeaking}
+          remaining={remaining}
+          cost={showCost ? euros(voiceCost(seconds) + hintsUsed * HINT_EUR) : null}
+          noun={w.noun}
+          endLabel={w.end}
+          done={done}
+          guided={liveGuided}
+          hints={hints}
+          hintsLoading={hintsLoading}
+          pending={pending}
+          lines={lines}
+          onEnd={() => conv.endSession()}
+        />
       )}
 
       {/* ── Grading ── */}
@@ -1019,26 +920,5 @@ function CostNote({ children }: { children: ReactNode }) {
       <span className="mb-0.5 block text-xs font-semibold uppercase tracking-wider text-gold">Coste de IA</span>
       {children}
     </p>
-  );
-}
-
-function formatClock(s: number) {
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
-}
-
-function PhoneIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-      <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z" />
-    </svg>
-  );
-}
-
-function MicIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
-      <rect x="9" y="2" width="6" height="12" rx="3" />
-      <path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8" />
-    </svg>
   );
 }

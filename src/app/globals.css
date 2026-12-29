@@ -60,8 +60,13 @@ body {
 
 /* Voice practice: while a call is live, the lesson's bottom bar gives way
    to the hang-up bar (see VoicePractice). */
-.in-call [data-lesson-bar] {
+.in-call [data-lesson-bar],
+.in-call [data-course-index] {
   display: none;
+}
+/* …and so does the course index: the call uses the whole width. */
+.in-call [data-lesson-grid] {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 /* Level test (/test-nivel): each screen fades in. */

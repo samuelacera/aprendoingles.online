@@ -73,3 +73,17 @@ Una alumna contó que una conversación que había ido más o menos bien termina
 - `feedback.level_note` mide el inglés contra el nivel del alumno, no contra un nativo. `feedback.must_fix` señala lo que sería peligroso en el trabajo real: no se suaviza.
 - `CLOSING_NUDGE` (en `sessions/route.ts`) hace que el personaje dé una oportunidad de seguir antes de despedirse si falta algo, sin decir qué.
 - Las sesiones anteriores no tienen `steps`: la pantalla funciona sin ellos.
+
+## Chuleta de cada paso y posición (29-12-2026)
+El alumno no trabaja en la empresa del escenario: si un paso dice «repasa el alcance», tiene que ver el alcance. Antes esos datos solo los tenía el personaje (`scenario`).
+
+- `practice.notes`: una ficha por paso, en el mismo orden que `steps`, con datos (`label` en español, `en` lo que hay que decir, `es` el significado). El paso activo se abre solo; los demás, al tocarlos. Se ve también en modo libre y antes de llamar.
+- `practice.stance`: la posición del alumno (qué defiende, qué puede ofrecer, qué no acepta), de 2 a 3.
+- Los usan las ideas del modo guiado y el corrector (`learnerSheet` en `lib/practice.ts`). Al personaje no se le pasan.
+- Pantalla de la llamada: `CallScreen.tsx` (dos columnas en ordenador, sin el índice del curso), `CallSteps.tsx` y `CallStance.tsx`. Si una práctica no tiene chuleta, enseña la situación (`brief`) encima de los pasos.
+
+**Cómo se escribe**: en `scripts/practice-sheets.data.mjs`, y se sube con `node --env-file=.env.local scripts/practice-sheets.mjs [lessonId] [--publicar]`. Reglas:
+1. Todo dato tiene que casar con `scenario` y `brief`: no se inventan cifras que el personaje pueda contradecir.
+2. **Nunca se destripa lo que hay que averiguar hablando** (hasta cuánto sube la oferta, qué le duele al cliente): en esos pasos, la ficha dice qué preguntar.
+3. Máximo 4 datos por paso y 12 palabras por dato, al nivel del curso.
+4. Si se vuelve a sembrar un curso o un escenario, se sobrescribe `practice`: ejecutar después `practice-steps.mjs` y `practice-sheets.mjs`.

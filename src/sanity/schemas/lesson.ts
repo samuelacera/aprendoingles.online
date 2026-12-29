@@ -491,6 +491,55 @@ export default defineType({
           of: [{ type: "string" }],
           description: "La lista que tiene delante durante la llamada: un paso corto por criterio y en el mismo orden. Ej: Pregunta si es urgente.",
         }),
+        defineField({
+          name: "notes",
+          title: "Chuleta de cada paso",
+          type: "array",
+          description: "Los datos que el alumno necesita para decir cada paso: una ficha por paso y en el mismo orden. No pongas aquí lo que tiene que averiguar hablando.",
+          of: [
+            defineArrayMember({
+              type: "object",
+              name: "stepNote",
+              fields: [
+                defineField({
+                  name: "facts",
+                  title: "Datos",
+                  type: "array",
+                  of: [
+                    defineArrayMember({
+                      type: "object",
+                      name: "fact",
+                      fields: [
+                        defineField({ name: "label", title: "Etiqueta (ES)", type: "string", description: "Ej: Semana 3" }),
+                        defineField({ name: "en", title: "Qué decir (EN)", type: "string" }),
+                        defineField({ name: "es", title: "Significado (ES, opcional)", type: "string" }),
+                      ],
+                      preview: { select: { title: "en", subtitle: "label" } },
+                    }),
+                  ],
+                }),
+              ],
+              preview: { select: { title: "facts.0.label", subtitle: "facts.0.en" } },
+            }),
+          ],
+        }),
+        defineField({
+          name: "stance",
+          title: "Posición del alumno (ES)",
+          type: "array",
+          description: "Siempre a la vista en la llamada. De 2 a 3. Ej: «Defiendes» · «El alcance firmado».",
+          of: [
+            defineArrayMember({
+              type: "object",
+              name: "stanceItem",
+              fields: [
+                defineField({ name: "label", title: "Etiqueta", type: "string" }),
+                defineField({ name: "text", title: "Texto", type: "string" }),
+              ],
+              preview: { select: { title: "text", subtitle: "label" } },
+            }),
+          ],
+        }),
       ],
     }),
 

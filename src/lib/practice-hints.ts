@@ -1,7 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
-import type { PracticeScenario } from "@/lib/practice";
+import { learnerSheet, type PracticeScenario } from "@/lib/practice";
 
 /**
  * Live help, once per turn while the character talks: which steps of the
@@ -41,7 +41,7 @@ ${DONE}`;
 
 const SYSTEM = `You coach a Spanish-speaking professional live, during a short English phone role-play. They can see your suggestions on screen while the other person talks.
 
-Give exactly 3 different options for what the learner could say NEXT, as the learner (first person), in natural spoken English a native professional would use. Each one moves the call towards the mission using the method of the lesson. Make them distinct: e.g. one safe, one that asks a question, one that pushes to the next step. Keep each under ~18 words, easy to read aloud at a glance, at about the learner's level. Prefer the lesson's expressions when they fit and haven't been used yet. Reply to what the other person actually just said, and aim at the first steps that are not done yet.
+Give exactly 3 different options for what the learner could say NEXT, as the learner (first person), in natural spoken English a native professional would use. Each one moves the call towards the mission using the method of the lesson. Make them distinct: e.g. one safe, one that asks a question, one that pushes to the next step. Keep each under ~18 words, easy to read aloud at a glance, at about the learner's level. Prefer the lesson's expressions when they fit and haven't been used yet. Reply to what the other person actually just said, and aim at the first steps that are not done yet. When there is a list of facts the learner has on screen, build the options with those exact figures, dates and names, and stay within their position; never invent a fact, and if one is missing leave it out.
 
 "es" is a very short hint in Spanish (Spain) about what the option does, e.g. "Pide permiso", "Responde a la objeción", "Propón día y hora".
 
@@ -59,6 +59,7 @@ export async function suggestNext(input: {
   // Usually 1-2 s. When one gets stuck, a second try beats waiting for it.
   const client = new Anthropic({ timeout: 5000, maxRetries: 1 });
 
+  const sheet = learnerSheet(scenario);
   const context = [
     `Learner's first name (use it if they introduce themselves): ${learnerName}`,
     `Learner's English level: ${englishLevel}`,
@@ -70,6 +71,7 @@ export async function suggestNext(input: {
       : []),
     "Steps of the lesson:",
     ...scenario.skillCriteria.map((c, i) => `${i + 1}. ${c}`),
+    ...(sheet.length ? ["Facts the learner has on screen, and their position:", ...sheet] : []),
     "Lesson expressions:",
     ...scenario.mustUse.map((p) => `- ${p}`),
   ].join("\n");

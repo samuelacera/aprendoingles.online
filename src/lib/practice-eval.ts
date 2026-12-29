@@ -1,7 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
-import type { PracticeScenario } from "@/lib/practice";
+import { learnerSheet, type PracticeScenario } from "@/lib/practice";
 
 /**
  * Grades one role-play call with Claude. Two things at once, as the course
@@ -98,6 +98,7 @@ export async function evaluateCall(input: {
   const { scenario, englishLevel, guided, transcript, durationSeconds } = input;
   const client = new Anthropic();
 
+  const sheet = learnerSheet(scenario);
   const brief = [
     `Course: ${scenario.courseTitle}`,
     `Lesson: ${scenario.lessonTitle}`,
@@ -116,6 +117,7 @@ export async function evaluateCall(input: {
     "",
     "Skill criteria:",
     ...scenario.skillCriteria.map((c) => `- ${c}`),
+    ...(sheet.length ? ["", "Facts and position the learner had on screen (in both modes):", ...sheet] : []),
     "",
     "Expressions they were asked to use:",
     ...scenario.mustUse.map((p) => `- ${p}`),

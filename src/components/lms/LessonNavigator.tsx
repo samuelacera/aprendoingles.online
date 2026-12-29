@@ -191,8 +191,8 @@ export default function LessonNavigator({
 
   return (
     <>
-      <div className="lg:grid lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-10">
-        <aside className="hidden lg:block">
+      <div data-lesson-grid className="lg:grid lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-10">
+        <aside data-course-index className="hidden lg:block">
           <div className="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2">
             {index}
           </div>
