@@ -110,7 +110,13 @@ export default function LessonNavigator({
   // Locks only once we know the learner has no access (none while loading).
   const isLocked = (free: boolean) => !free && access !== null && !access.hasFullAccess;
   const [autoplay, setAutoplay] = useState(false);
-  const [tab, setTab] = useState<LessonTab>("content");
+  const [chosenTab, setTab] = useState<LessonTab | null>(null);
+  // ?practica=1 (from a practice report) opens the practice straight away.
+  const toPractice = !!lesson?.practice && new URLSearchParams(search).has("practica");
+  const tab = chosenTab ?? (toPractice ? "practice" : "content");
+  useEffect(() => {
+    if (toPractice) document.getElementById("practica")?.scrollIntoView({ block: "start" });
+  }, [toPractice]);
   const [indexOpen, setIndexOpen] = useState(false);
   const [videosDone, setVideosDone] = useState(false);
   // Logged-out visitors simply see no ticks.
@@ -302,7 +308,7 @@ export default function LessonNavigator({
               <LessonContent lesson={lesson} courseSlug={courseSlug} tab={tab} />
               {lesson.practice && (
                 // Always mounted (just hidden) so switching tabs never cuts a call.
-                <div className={tab === "practice" ? "" : "hidden"}>
+                <div id="practica" className={`scroll-mt-20 ${tab === "practice" ? "" : "hidden"}`}>
                   <VoicePractice
                     courseSlug={courseSlug}
                     lessonSlug={lessonSlug}

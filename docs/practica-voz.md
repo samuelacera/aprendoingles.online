@@ -87,3 +87,8 @@ El alumno no trabaja en la empresa del escenario: si un paso dice «repasa el al
 2. **Nunca se destripa lo que hay que averiguar hablando** (hasta cuánto sube la oferta, qué le duele al cliente): en esos pasos, la ficha dice qué preguntar.
 3. Máximo 4 datos por paso y 12 palabras por dato, al nivel del curso.
 4. Si se vuelve a sembrar un curso o un escenario, se sobrescribe `practice`: ejecutar después `practice-steps.mjs` y `practice-sheets.mjs`.
+
+## Resumen en su propia página (29-12-2026)
+- Al colgar, `VoicePractice` lleva a `/practica/<id de la sesión>`: primero espera la corrección (`PracticeGrading.tsx`, sondea `complete`) y después enseña el resumen (`PracticeReport.tsx`), que incluye la conversación entera.
+- Solo la abre su dueño (`lib/practice-session.ts`); sin sesión pide entrar. No se indexa.
+- El histórico de la lección enlaza a cada resumen. «Repetir» vuelve a la lección con `?practica=1`, que abre la pestaña «Práctica».

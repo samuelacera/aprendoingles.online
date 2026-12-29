@@ -15,6 +15,7 @@ import { LessonNumber, SectionCount } from "@/components/lms/LessonDone";
 import LessonLock from "@/components/lms/LessonLock";
 import EnrollButton from "@/components/lms/EnrollButton";
 import ContinueButton from "@/components/lms/ContinueButton";
+import CourseCta from "@/components/lms/CourseCta";
 import { categoryAccent } from "@/lib/categoryColors";
 import CourseStatusBadge from "@/components/CourseStatusBadge";
 import CourseRequestForm from "@/components/lms/CourseRequestForm";
@@ -133,6 +134,7 @@ export default async function CoursePage({
   const sectionEntries = Object.entries(sections);
   // On trial: the syllabus as a path of stops, right under the header.
   const asPath = available && hasPath(slug);
+  const titles = lessons.map((l) => ({ slug: l.slug, h1: l.h1 }));
   const stops = lessons.map((l) => ({
     slug: l.slug,
     h1: l.h1,
@@ -216,7 +218,7 @@ export default async function CoursePage({
         </div>
       </section>
 
-      {asPath && <CoursePath courseSlug={slug} lessons={stops} />}
+      {asPath && <div id="temario"><CoursePath courseSlug={slug} lessons={stops} /></div>}
 
       <section className="py-16">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -284,6 +286,7 @@ export default async function CoursePage({
                   {/* warm glow inside the CTA card */}
                   <div className="pointer-events-none absolute -top-16 -right-16 w-44 h-44 rounded-full bg-gold/20 blur-3xl" />
                   <div className="relative">
+                    <CourseCta courseSlug={slug} lessons={titles}>
                     <div className="flex items-baseline justify-between mb-1">
                       <h3 className="font-display text-lg font-semibold">{ctaTitle}</h3>
                       <span className={`font-display text-2xl font-bold ${isFreeCourse ? "text-gold" : "text-foreground"}`}>
@@ -293,10 +296,7 @@ export default async function CoursePage({
                     <p className="text-sm text-foreground/50 mb-6">
                       {lessons.length} lecciones · {pro ? `desde ${formatPrice(PRICES.monthly.eur)} al mes` : hasFree ? "Primera lección gratuita" : "Acceso completo al temario"}
                     </p>
-                    <ContinueButton
-                      courseSlug={slug}
-                      lessons={lessons.map((l) => ({ slug: l.slug, h1: l.h1 }))}
-                    />
+                    <ContinueButton courseSlug={slug} lessons={titles} />
                     <EnrollButton courseSlug={slug} courseName={course.h1} free={hasFree} pro={pro} />
                     <div className="mt-6 space-y-3 text-sm text-foreground/50">
                       {(pro
@@ -311,6 +311,7 @@ export default async function CoursePage({
                         </div>
                       ))}
                     </div>
+                    </CourseCta>
                   </div>
                 </div>
               ) : onDemand ? (
@@ -343,7 +344,7 @@ export default async function CoursePage({
       </section>
 
       {available && !asPath && (
-        <section className="py-16 bg-surface border-t border-line">
+        <section id="temario" className="scroll-mt-16 py-16 bg-surface border-t border-line">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
             <h2 className="font-display text-2xl font-semibold mb-2">Temario del curso</h2>
             <p className="text-foreground/50 mb-8">
@@ -430,6 +431,7 @@ export default async function CoursePage({
       <div data-bottom-bar className="lg:hidden fixed bottom-0 inset-x-0 z-40 border-t border-line bg-background/95 backdrop-blur px-4 py-3">
         {available ? (
           <PathBar courseSlug={slug} lessons={asPath ? stops : []}>
+          <CourseCta courseSlug={slug} lessons={titles} compact>
           <div className="flex items-center gap-3">
             <div className="flex-1 min-w-0">
               <p className="font-display font-semibold text-foreground text-sm leading-tight">{ctaTitle}</p>
@@ -441,6 +443,7 @@ export default async function CoursePage({
               <EnrollButton courseSlug={slug} courseName={course.h1} free={hasFree} pro={pro} />
             </div>
           </div>
+          </CourseCta>
           </PathBar>
         ) : onDemand ? (
           <div className="flex items-center gap-3">

@@ -12,6 +12,7 @@ export interface ClientCourseAccess {
 // One request per course per page view, shared by every lock on the page.
 const cache = new Map<string, Promise<ClientCourseAccess | null>>();
 let cachedSession = "";
+const CHANGE_EVENT = "aprendoingles:course-access";
 
 function load(courseSlug: string) {
   // Logging in or out doesn't reload the page: drop the previous answers.
@@ -30,9 +31,10 @@ function load(courseSlug: string) {
   return p;
 }
 
-/** Forget the cached answer (e.g. right after enrolling). */
+/** Ask again, everywhere on the page (e.g. right after enrolling). */
 export function refreshCourseAccess(courseSlug: string) {
   cache.delete(courseSlug);
+  window.dispatchEvent(new Event(CHANGE_EVENT));
 }
 
 /**
@@ -43,11 +45,15 @@ export function useCourseAccess(courseSlug: string): ClientCourseAccess | null {
   const [access, setAccess] = useState<ClientCourseAccess | null>(null);
   useEffect(() => {
     let alive = true;
-    load(courseSlug).then((a) => {
-      if (alive) setAccess(a ?? { loggedIn: false, hasFullAccess: false, isEnrolled: false, hasSubscription: false });
-    });
+    const update = () =>
+      load(courseSlug).then((a) => {
+        if (alive) setAccess(a ?? { loggedIn: false, hasFullAccess: false, isEnrolled: false, hasSubscription: false });
+      });
+    update();
+    window.addEventListener(CHANGE_EVENT, update);
     return () => {
       alive = false;
+      window.removeEventListener(CHANGE_EVENT, update);
     };
   }, [courseSlug]);
   return access;

@@ -25,7 +25,7 @@ export interface PathLesson {
 }
 
 /** `next`: index of the stop to do now; -1 when the course is finished. */
-function useProgress(courseSlug: string, lessons: PathLesson[]) {
+export function useNextLesson(courseSlug: string, lessons: { slug: string }[]) {
   const progress = useCourseProgress(courseSlug);
   if (!progress) return null;
   const done = new Set(lessons.map((l) => l.slug).filter((s) => progress.done.has(s)));
@@ -48,7 +48,7 @@ const BOTTOM = 90;
 
 export default function CoursePath({ courseSlug, lessons }: { courseSlug: string; lessons: PathLesson[] }) {
   const path = coursePath(courseSlug);
-  const progress = useProgress(courseSlug, lessons);
+  const progress = useNextLesson(courseSlug, lessons);
   const here = useRef<HTMLDivElement>(null);
   const ready = progress !== null;
 
@@ -310,7 +310,7 @@ export function PathBar({
 
 function NextStopBar({ courseSlug, lessons, children }: { courseSlug: string; lessons: PathLesson[]; children: ReactNode }) {
   const access = useCourseAccess(courseSlug);
-  const progress = useProgress(courseSlug, lessons);
+  const progress = useNextLesson(courseSlug, lessons);
   const lesson = progress && progress.next >= 0 ? lessons[progress.next] : null;
   if (!access?.hasFullAccess || !lesson) return children;
   return (
