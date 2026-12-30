@@ -1,9 +1,9 @@
 # aprendoinglés Pro
 
-Suscripción con minutos de llamadas. Cerrada mientras no estén `PRO_OPEN=1`, `STRIPE_SECRET_KEY` y `STRIPE_WEBHOOK_SECRET`: sin ellas la web se comporta como antes.
+Suscripción con minutos de llamadas. Cerrada mientras no estén `PRO_OPEN=1`, `STRIPE_SECRET_KEY` y `STRIPE_WEBHOOK_SECRET`: sin ellas no se vende nada y los cursos gratuitos siguen abiertos. **Las llamadas, no: sin plan no hay ninguna, esté Pro abierto o cerrado** (30-12-2026).
 
 ## Reglas
-- **Gratis**: la primera lección de cada curso y una llamada, una sola vez, en cualquier lección (también las bloqueadas). Pide email confirmado y test de nivel. Una llamada de menos de 30 s no la gasta.
+- **Gratis**: la primera lección de cada curso. **Cero llamadas** (decisión de Samuel, 30-12-2026: antes había una de prueba, y con Pro cerrado eran 10 al día). La lección se completa sin la llamada: esa parada no cuenta.
 - **Pro** (14,99 €/mes o 119 €/año): todos los cursos y 40 min al mes, contados desde el día del alta. No se acumulan. Con 1 minuto o más se puede llamar, y la llamada se deja terminar.
 - **Recarga** (9,99 €): 30 min que no caducan. Solo se gastan cuando se acaban los del mes, y solo con Pro activo.
 - **Pack «Entrevista en 7 días»** (19 €, pago único, sin Pro): el curso de inglés para entrevistas y 45 min de llamadas, sin caducidad. Los minutos se guardan con `source = course`, que funcionan sin plan; las recargas (`topup`) siguen necesitando Pro. Con un plan activo no se vende.
@@ -11,7 +11,8 @@ Suscripción con minutos de llamadas. Cerrada mientras no estén `PRO_OPEN=1`, `
 - **Equipo** (`entitlement = team`): sin tope mensual. Los cursos privados tampoco gastan minutos.
 - **Curso a medida**: al entregarlo, `scripts/pedidos.mjs` da un mes de Pro (o 40 min extra a quien ya lo tiene).
 - El límite de 10 llamadas al día sigue para todos.
-- Quien ya estaba inscrito gratis conserva el curso, pero sus llamadas siguen la regla de Gratis.
+- Quien ya estaba inscrito gratis conserva el curso, sin llamadas.
+- El candado está en el servidor (`POST /api/v1/practice/sessions` → `getPracticeUsage`). La pantalla lee `canPractice` de `/api/v1/access/:curso`.
 
 ## Piezas
 | Archivo | Qué hace |

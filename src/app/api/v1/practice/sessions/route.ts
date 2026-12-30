@@ -1,9 +1,8 @@
 import { getApiUser } from "@/lib/api/auth";
 import { apiError, apiOk, apiOptions, guard } from "@/lib/api/response";
 import { canViewLesson, getCourseAccessForUser } from "@/lib/access";
-import { proOpen } from "@/lib/billing";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { getPracticeUsage, settleAbandonedCalls } from "@/lib/practice-usage";
+import { getPracticeUsage, isInvited, settleAbandonedCalls } from "@/lib/practice-usage";
 import {
   DAILY_CALLS_PER_USER,
   MAX_CALL_SECONDS,
@@ -24,9 +23,7 @@ const CLOSING_NUDGE =
   "FIRST GOODBYE RULE (it overrides any other instruction about how the conversation ends): the first time the conversation is about to end, whether YOU are about to say goodbye or THE LEARNER says goodbye, thanks you or says that is everything, check whether they have achieved everything they are trying to achieve. If something is missing, do not say goodbye and do not end the conversation: answer with one short, natural question that fits your character and gives them another chance, for example \"Oh, is that everything? Nothing else you need to ask me?\" or \"Before you go, was there anything else?\". Never say what is missing. That turn is a question, not a goodbye: NEVER use end_call in it, stay and wait for their answer. Then carry on normally with whatever they ask. Do it only once: the second time, say goodbye. Skip it only if they were rude or pushy, or if they have really covered everything.";
 
 const NEEDS_MESSAGE = {
-  confirm_email: "Confirma tu email (te enviamos un enlace al registrarte) para hacer tu llamada gratis.",
-  level_test: "Haz antes el test de nivel: así el personaje te habla a tu altura.",
-  pro: "Ya has usado tu llamada gratis. Con Pro tienes minutos cada mes.",
+  pro: "Las conversaciones con el personaje no entran en la cuenta gratuita.",
   topup: "Has gastado tus minutos de este mes.",
 };
 
@@ -55,9 +52,7 @@ export async function POST(request: Request) {
     if (!scenario) return apiError("not_found", "Esta lección no tiene práctica por voz.");
 
     const access = await getCourseAccessForUser(user.id, courseSlug);
-    // With Pro open, whoever has no plan gets one free call in ANY lesson
-    // (the free lessons have no practice), and getPracticeUsage decides.
-    if (!canViewLesson(access, scenario.lessonFree) && !proOpen()) {
+    if (!canViewLesson(access, scenario.lessonFree)) {
       return apiError("payment_required", "Esta práctica es parte del curso completo.");
     }
 
@@ -86,9 +81,9 @@ export async function POST(request: Request) {
       );
     }
 
-    // A private course is by invitation: its calls don't use up any plan.
-    const invited = access.hasFullAccess && !access.hasSubscription && !access.isEnrolled;
-    if (proOpen() && !invited) {
+    // Every call costs us money: without a plan there is none. This does NOT
+    // depend on proOpen(): it once did, and free accounts had 10 calls a day.
+    if (!isInvited(access)) {
       await settleAbandonedCalls(user);
       const { needs } = await getPracticeUsage(user);
       if (needs) return apiError("payment_required", NEEDS_MESSAGE[needs]);
@@ -153,8 +148,8 @@ export async function POST(request: Request) {
 
 /**
  * GET /api/v1/practice/sessions?courseSlug=&lessonSlug=
- * The learner's last evaluated calls for a lesson (newest first) and, with
- * Pro open, how much practice they have left.
+ * The learner's last evaluated calls for a lesson (newest first) and
+ * how much practice they have left.
  */
 export async function GET(request: Request) {
   return guard(async () => {
@@ -167,7 +162,8 @@ export async function GET(request: Request) {
     if (!courseSlug || !lessonSlug) return apiError("bad_request", "Petición incompleta.");
 
     const admin = createAdminClient();
-    const usage = proOpen() ? await getPracticeUsage(user) : null;
+    // Invited to a private course: no minutes to show.
+    const usage = isInvited(await getCourseAccessForUser(user.id, courseSlug)) ? null : await getPracticeUsage(user);
     const { data, error } = await admin
       .from("practice_sessions")
       .select("id, started_at, duration_seconds, overall_score, goal_achieved, cefr_estimate, scores, guided:feedback->guided, steps:feedback->steps")

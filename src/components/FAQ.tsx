@@ -27,7 +27,7 @@ const faqs = [
   {
     question: "¿Hay clases en directo con profesores?",
     answer:
-      "No hay clases en directo: aprendes a tu ritmo. Cada lección tiene explicaciones en español, vocabulario, frases con audio y un ejercicio. En muchas, además, practicas hablando con un personaje de inteligencia artificial y al terminar recibes correcciones.",
+      "No hay clases en directo: aprendes a tu ritmo. Cada lección tiene explicaciones en español, vocabulario, frases con audio y un ejercicio. En muchas, además, con un plan de pago practicas hablando con un personaje de inteligencia artificial y al terminar recibes correcciones.",
   },
 ];
 

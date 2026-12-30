@@ -5,7 +5,8 @@
  */
 export const PRO_MINUTES = 40;
 export const TOPUP_MINUTES = 30;
-export const FREE_CALL_MINUTES = 5;
+/** Longest a call can be. */
+export const CALL_MINUTES = 5;
 
 /** One course plus call minutes, paid once, for whoever has an interview soon. */
 export const INTERVIEW_PACK = {

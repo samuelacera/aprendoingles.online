@@ -1,7 +1,6 @@
 import { getApiUser } from "@/lib/api/auth";
 import { apiError, apiOk, apiOptions, guard } from "@/lib/api/response";
 import { canViewLesson, getCourseAccessForUser } from "@/lib/access";
-import { proOpen } from "@/lib/billing";
 import { MIN_CALL_SECONDS, markLessonDone } from "@/lib/lesson-progress";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { extraSecondsFor } from "@/lib/practice-usage";
@@ -138,7 +137,7 @@ export async function POST(
             throw err;
           });
 
-    const topupSeconds = proOpen() ? await extraSecondsFor(user, id, durationSeconds) : 0;
+    const topupSeconds = await extraSecondsFor(user, id, durationSeconds);
     const { data: saved, error: saveError } = await admin
       .from("practice_sessions")
       .update({
@@ -171,8 +170,8 @@ export async function POST(
       },
     });
 
-    // A real call is doing the lesson, whatever the score. The trial call of a
-    // locked lesson isn't: progress is only for lessons they can open.
+    // A real call is doing the lesson, whatever the score. Progress is only
+    // for lessons they can open.
     if (words >= MIN_WORDS && durationSeconds >= MIN_CALL_SECONDS) {
       try {
         const [lesson, access] = await Promise.all([

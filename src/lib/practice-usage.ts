@@ -1,6 +1,6 @@
 import type { User } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { grantsAccess } from "@/lib/access";
+import { grantsAccess, type CourseAccess } from "@/lib/access";
 import { getSubscription } from "@/lib/billing";
 import { MAX_CALL_SECONDS, findConversation, getConversation } from "@/lib/practice";
 import { PRO_MINUTES } from "@/lib/plans";
@@ -12,7 +12,7 @@ import { PRO_MINUTES } from "@/lib/plans";
  *   team  no monthly limit (accounts of the team), only the daily one
  *   pro   PRO_MINUTES a month, then the extra minutes they own
  *   pack  no plan, but minutes that came with a course (interview pack)
- *   free  one call, once, after confirming the email and taking the level test
+ *   free  no calls at all
  */
 export interface PracticeUsage {
   plan: "free" | "pack" | "pro" | "team";
@@ -22,13 +22,11 @@ export interface PracticeUsage {
   monthly?: { included: number; used: number; resetsAt: string };
   extra?: number;
   /** What the learner has to do before calling; null = ready. */
-  needs: "confirm_email" | "level_test" | "pro" | "topup" | null;
+  needs: "pro" | "topup" | null;
 }
 
 /** Pro can start a call with this left, and always gets to finish it. */
 const MIN_SECONDS_TO_CALL = 60;
-/** A free call shorter than this (a bad microphone…) doesn't use up the try. */
-const FREE_CALL_COUNTS_FROM = 30;
 /** After this a call can't still be open: it was abandoned. */
 const ABANDONED_AFTER_MS = (MAX_CALL_SECONDS + 60) * 1000;
 
@@ -97,32 +95,20 @@ export async function getPracticeUsage(user: User, exceptSession?: string): Prom
   const pack = await packSeconds(user.id, exceptSession);
   if (pack >= MIN_SECONDS_TO_CALL) return { plan: "pack", remaining: pack, extra: pack, needs: null };
 
-  const [calls, profile] = await Promise.all([
-    admin
-      .from("practice_sessions")
-      .select("id")
-      .eq("user_id", user.id)
-      .neq("status", "failed")
-      .or(`duration_seconds.is.null,duration_seconds.gte.${FREE_CALL_COUNTS_FROM}`)
-      .limit(1),
-    admin.from("learning_profiles").select("english_level").eq("user_id", user.id).maybeSingle(),
-  ]);
-  const error = calls.error ?? profile.error;
-  if (error) throw error;
-
-  const spent = calls.data!.length > 0;
-  return {
-    plan: "free",
-    remaining: spent ? 0 : MAX_CALL_SECONDS,
-    needs: spent
-      ? "pro"
-      : !user.email_confirmed_at
-        ? "confirm_email"
-        : !profile.data?.english_level
-          ? "level_test"
-          : null,
-  };
+  // No plan, no call: not even one, whether Pro is on sale or not.
+  return { plan: "free", remaining: 0, needs: "pro" };
 }
+
+/**
+ * Whether calls are part of what this learner has. Says nothing about the
+ * minutes left. A private course is by invitation and brings its own calls.
+ */
+export async function canPractice(user: User, access: CourseAccess) {
+  return isInvited(access) || (await getPracticeUsage(user)).plan !== "free";
+}
+
+/** In a private course by its list of emails: its calls don't use up any plan. */
+export const isInvited = (a: CourseAccess) => a.hasFullAccess && !a.hasSubscription && !a.isEnrolled;
 
 /**
  * Minutes that came with a course and work without a plan. Top-ups don't:

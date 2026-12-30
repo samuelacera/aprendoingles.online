@@ -11,7 +11,6 @@ import {
 } from "@/sanity/queries";
 import { getCourseAccess, canViewLesson } from "@/lib/access";
 import LessonPaywall from "@/components/lms/LessonPaywall";
-import VoicePractice from "@/components/lms/VoicePractice";
 import { proOpen } from "@/lib/billing";
 import LessonPath from "@/components/lms/LessonPath";
 import type { PathLesson } from "@/components/lms/CoursePath";
@@ -160,10 +159,6 @@ export default async function LessonPage({
                 pro={proOpen()}
                 next={`/cursos/${slug}/${lessonSlug}`}
               />
-              {/* The free call works here: no free lesson has a practice. */}
-              {!canView && proOpen() && lesson.practice && (
-                <VoicePractice courseSlug={slug} lessonSlug={lessonSlug} practice={lesson.practice} />
-              )}
             </div>
           }
         />

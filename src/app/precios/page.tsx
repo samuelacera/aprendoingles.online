@@ -5,7 +5,7 @@ import BillingButton from "@/components/billing/BillingButton";
 import PlanPicker from "@/components/billing/PlanPicker";
 import { proOpen } from "@/lib/billing";
 import { testPayments } from "@/lib/stripe";
-import { FREE_CALL_MINUTES, INTERVIEW_PACK, PRICES, PRO_MINUTES, TOPUP_MINUTES, price } from "@/lib/plans";
+import { CALL_MINUTES, INTERVIEW_PACK, PRICES, PRO_MINUTES, TOPUP_MINUTES, price } from "@/lib/plans";
 
 export const metadata: Metadata = {
   title: "Precios de aprendoinglés Pro",
@@ -15,18 +15,17 @@ export const metadata: Metadata = {
 
 const FREE = [
   "La primera lección de cada curso",
-  `Una llamada de práctica de hasta ${FREE_CALL_MINUTES} minutos, con corrección`,
   "El test de nivel",
 ];
 const PRO = [
   "Todos los cursos, con todas sus lecciones",
-  `${PRO_MINUTES} minutos de llamadas al mes, unas ${PRO_MINUTES / FREE_CALL_MINUTES} llamadas completas`,
+  `${PRO_MINUTES} minutos de llamadas al mes, unas ${PRO_MINUTES / CALL_MINUTES} llamadas completas`,
   "Tras cada llamada, qué has conseguido y qué decir mejor",
   `Recargas de ${TOPUP_MINUTES} minutos por ${price(PRICES.topup.eur)}, que no caducan`,
 ];
 const PACK = [
   "El curso de inglés para entrevistas completo: 8 lecciones",
-  `${INTERVIEW_PACK.minutes} minutos de llamadas con entrevistadores, unas ${INTERVIEW_PACK.minutes / FREE_CALL_MINUTES} completas`,
+  `${INTERVIEW_PACK.minutes} minutos de llamadas con entrevistadores, unas ${INTERVIEW_PACK.minutes / CALL_MINUTES} completas`,
   "Tras cada llamada, qué has conseguido y qué decir mejor",
   "Un solo pago: ni el curso ni los minutos caducan",
 ];

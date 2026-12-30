@@ -117,9 +117,7 @@ export default async function PlanCard({ user, paid }: { user: User; paid?: stri
       {usage.plan === "free" && paid !== "pro" && paid !== "pack" && (
         <>
           <p className="mt-2 text-sm text-foreground/60">
-            {usage.needs === "pro"
-              ? "Ya has usado tu llamada gratis."
-              : "Tienes una llamada de práctica gratis, en el curso que quieras."}
+            La primera lección de cada curso y el test de nivel. Las llamadas con los personajes van con Pro.
           </p>
           {sub?.status === "past_due" && (
             <p className="mt-2 text-sm">Tu último pago no ha salido. Revisa la tarjeta para recuperar Pro.</p>

@@ -7,6 +7,10 @@ export interface ClientCourseAccess {
   hasFullAccess: boolean;
   isEnrolled: boolean;
   hasSubscription: boolean;
+  /** The calls with the characters are part of what they have. */
+  canPractice: boolean;
+  /** Plans are on sale: /precios exists. */
+  plansOpen: boolean;
 }
 
 // One request per course per page view, shared by every lock on the page.
@@ -47,7 +51,7 @@ export function useCourseAccess(courseSlug: string): ClientCourseAccess | null {
     let alive = true;
     const update = () =>
       load(courseSlug).then((a) => {
-        if (alive) setAccess(a ?? { loggedIn: false, hasFullAccess: false, isEnrolled: false, hasSubscription: false });
+        if (alive) setAccess(a ?? { loggedIn: false, hasFullAccess: false, isEnrolled: false, hasSubscription: false, canPractice: false, plansOpen: false });
       });
     update();
     window.addEventListener(CHANGE_EVENT, update);

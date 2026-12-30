@@ -778,7 +778,7 @@ function Result({ saved, categories, loggedIn, error, onRestart }: { saved: Save
           <li className="flex items-center gap-3"><SketchIcon name="chat" className="h-6 w-6 text-gold" /><span>Tu inglés: <strong>{result.cefr} → {result.targetCefr}</strong></span></li>
           <li className="flex items-center gap-3"><SketchIcon name="clock" className="h-6 w-6 text-gold" /><span>Ritmo: <strong>{profile.dailyMinutes ?? 15} min al día · {plan.lessonsPerWeek} {plan.lessonsPerWeek === 1 ? "lección" : "lecciones"} por semana</strong></span></li>
           {profile.goal && <li className="flex items-center gap-3"><SketchIcon name="flag" className="h-6 w-6 text-gold" /><span>Para: <strong>{GOAL_TITLE[profile.goal]}</strong></span></li>}
-          <li className="flex items-center gap-3"><SketchIcon name="mic" className="h-6 w-6 text-gold" /><span>Llamadas de práctica por voz con IA, con correcciones al terminar</span></li>
+          <li className="flex items-center gap-3"><SketchIcon name="mic" className="h-6 w-6 text-gold" /><span>Con plan de pago, llamadas de práctica con IA y correcciones al terminar</span></li>
         </ul>
         {tooHard && (
           <p role="note" className="mt-5 rounded-xl border border-gold bg-surface px-4 py-3 text-sm">

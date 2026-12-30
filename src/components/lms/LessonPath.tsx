@@ -6,7 +6,7 @@ import SketchIcon from "@/components/SketchIcon";
 import type { SanityLesson } from "@/sanity/queries";
 import { markOpened, markWatched, parseProgress, readRaw, subscribe as subscribeProgress } from "@/lib/chapterProgress";
 import { coursePath } from "@/lib/course-path";
-import { buildLessonPath, QUIZ_STOP } from "@/lib/lesson-path";
+import { buildLessonPath, QUIZ_STOP, type LessonStop } from "@/lib/lesson-path";
 import { lessonScript } from "@/lib/lesson-scripts";
 import { courseSections, CourseStretches, labelOf, type PathLesson } from "./CoursePath";
 import { DoneMark } from "./LessonDone";
@@ -64,6 +64,7 @@ export default function LessonPath({ courseSlug, lessonSlug, duration, header, l
   const progress = useMemo(() => parseProgress(raw), [raw]);
   const access = useCourseAccess(courseSlug);
   const course = useCourseProgress(courseSlug);
+  const canCall = !!access?.canPractice;
 
   const script = lessonScript(courseSlug, lessonSlug);
   const stops = useMemo(() => (lesson ? buildLessonPath(courseSlug, lesson) : []), [courseSlug, lesson]);
@@ -71,13 +72,18 @@ export default function LessonPath({ courseSlug, lessonSlug, duration, header, l
   const done = useMemo(() => {
     const here = stops.map((s) => s.key).filter((k) => progress.watched.includes(k));
     // Done on another device: this browser knows nothing about its stops.
-    return new Set(lessonDone && !here.length ? stops.map((s) => s.key) : here);
-  }, [stops, progress, lessonDone]);
+    return new Set(lessonDone && !here.length ? stops.filter((s) => s.kind !== "call" || canCall).map((s) => s.key) : here);
+  }, [stops, progress, lessonDone, canCall]);
+  // Without a plan the call can't be made: it is in sight, but it doesn't
+  // count, so the lesson can still be finished.
+  const locked = (s: LessonStop) => s.kind === "call" && !canCall && !done.has(s.key);
+  const pending = (s: LessonStop) => !done.has(s.key) && !locked(s);
+  const total = stops.filter((s) => !locked(s)).length;
 
   // Next: the first one pending after the last they opened; else, any left behind.
   const from = stops.findIndex((s) => s.key === progress.last && done.has(s.key));
-  const ahead = stops.findIndex((s, i) => i > from && !done.has(s.key));
-  const nextIndex = ahead >= 0 ? ahead : stops.findIndex((s) => !done.has(s.key));
+  const ahead = stops.findIndex((s, i) => i > from && pending(s));
+  const nextIndex = ahead >= 0 ? ahead : stops.findIndex(pending);
   const next = nextIndex >= 0 ? stops[nextIndex] : null;
 
   const index = lessons.findIndex((l) => l.slug === lessonSlug);
@@ -144,14 +150,14 @@ export default function LessonPath({ courseSlug, lessonSlug, duration, header, l
                   role="progressbar"
                   aria-label="Paradas hechas"
                   aria-valuemin={0}
-                  aria-valuemax={stops.length}
+                  aria-valuemax={total}
                   aria-valuenow={done.size}
                   className="mt-6 h-2 overflow-hidden rounded-full bg-foreground/15"
                 >
-                  <div className="h-full rounded-full bg-gold transition-[width] duration-700" style={{ width: `${(done.size / Math.max(1, stops.length)) * 100}%` }} />
+                  <div className="h-full rounded-full bg-gold transition-[width] duration-700" style={{ width: `${(done.size / Math.max(1, total)) * 100}%` }} />
                 </div>
                 <p className="mt-2 text-sm text-foreground/60">
-                  {done.size} de {stops.length} paradas · {duration} en total
+                  {done.size} de {total} paradas · {duration} en total
                 </p>
                 {lessonDone && (
                   <p role="status" className="mt-3 flex items-center gap-2 font-semibold text-gold">
@@ -200,7 +206,7 @@ export default function LessonPath({ courseSlug, lessonSlug, duration, header, l
           <div data-lesson-tabs className="sticky top-16 z-20 flex gap-2 border-b border-line bg-background py-3">
             <button type="button" aria-pressed={tab === "lesson"} onClick={() => setTab("lesson")} className={tabClass(tab === "lesson")}>
               <span className="block font-semibold">Esta lección</span>
-              <span className="text-[13px] text-foreground/60">{lesson ? `${done.size} de ${stops.length} paradas` : "Con tu plan"}</span>
+              <span className="text-[13px] text-foreground/60">{lesson ? `${done.size} de ${total} paradas` : "Con tu plan"}</span>
             </button>
             <button type="button" aria-pressed={tab === "course"} onClick={() => setTab("course")} className={tabClass(tab === "course")}>
               <span className="block font-semibold">El curso entero</span>
@@ -229,7 +235,7 @@ export default function LessonPath({ courseSlug, lessonSlug, duration, header, l
                       photo: s.kind === "video" ? s.photo : undefined,
                       done: done.has(s.key),
                       now: i === nextIndex,
-                      meta: done.has(s.key) ? "Hecha" : s.meta,
+                      meta: done.has(s.key) ? "Hecha" : locked(s) ? "Con plan de pago" : s.meta,
                       onSelect: () => start(s.key, s.kind),
                     }))}
                   />
@@ -250,7 +256,7 @@ export default function LessonPath({ courseSlug, lessonSlug, duration, header, l
                   {course?.loggedIn && !lessonDone && (
                     <p className="mt-4 text-center text-sm text-foreground/60">
                       La lección se marca como hecha al terminar el ejercicio
-                      {lesson.practice && ` o al hablar un minuto en la ${talk}`}.
+                      {lesson.practice && canCall && ` o al hablar un minuto en la ${talk}`}.
                     </p>
                   )}
                 </div>
@@ -282,7 +288,7 @@ export default function LessonPath({ courseSlug, lessonSlug, duration, header, l
           video={open.kind === "video" ? { n: videos.indexOf(open) + 1, of: videos.length } : undefined}
           ending={script?.ending}
           after={
-            lesson.practice
+            lesson.practice && canCall
               ? {
                   label: `Ahora, la ${talk}`,
                   go: () => {
