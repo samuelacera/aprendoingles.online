@@ -49,7 +49,7 @@ export interface Analysis {
   ideas: { title: string; how: string; lesson: { href: string; title: string; course: string } | null }[];
 }
 
-const CEFR: Cefr[] = ["A1", "A2", "B1", "B2", "C1", "C2"];
+export const CEFR: Cefr[] = ["A1", "A2", "B1", "B2", "C1", "C2"];
 
 /**
  * The level of the latest practices: their weighted average. A guided one
@@ -79,6 +79,10 @@ export function change(practices: Practice[], key: EnglishKey) {
   const of = (ps: Practice[]) => average(ps.map((p) => p.scores[key]));
   return { before: of(practices.slice(0, MIN_PRACTICES)), now: of(practices.slice(-MIN_PRACTICES)) };
 }
+
+/** Where a skill is now: the average of the latest practices. */
+export const latest = (practices: Practice[], key: EnglishKey) =>
+  average(practices.slice(-MIN_PRACTICES).map((p) => p.scores[key]));
 
 export const wordsPerTurn = (practices: Practice[]) =>
   Math.round(practices.reduce((n, p) => n + p.words, 0) / Math.max(1, practices.reduce((n, p) => n + p.turns, 0)));

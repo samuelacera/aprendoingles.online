@@ -96,6 +96,7 @@ El alumno no trabaja en la empresa del escenario: si un paso dice «repasa el al
 ## «Tu inglés»: cómo habla el alumno en todas sus prácticas (30-12-2026)
 `/mi-cuenta/ingles` (tarjeta en Mi cuenta y enlace en cada resumen). Aparece con 3 prácticas de 40 palabras o más.
 
+- **Orden de la página**: de lo visual a lo descriptivo. Primero la escalera de niveles (`LevelSteps`), las cuatro notas con su gráfico y las cifras; después el titular, las ideas y el texto. Dibujos: `SketchIcon` y `SectorSketch`.
 - **Los números** (nivel, evolución) se calculan en cada visita desde `practice_sessions` (`lib/speaking-report.ts`). Nivel: media de las 6 últimas; las guiadas cuentan la mitad.
 - **Las palabras** (retrato, errores que se repiten, ideas) las escribe Claude leyendo las 12 últimas (`lib/speaking-analysis.ts`) y se guardan en `speaking_profiles` (migración 008). Se renuevan cada 3 prácticas o si cambia el nivel, al visitar la página: `POST /api/v1/practice/profile`, unos 45 s, unos 21.000 tokens de entrada y 4.600 de salida.
 - Toda cita se comprueba contra la transcripción: la que no es literal no se enseña. Un error solo cuenta como repetido si aparece en dos prácticas distintas.

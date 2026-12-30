@@ -5,7 +5,7 @@ import type { EnglishKey, Practice } from "@/lib/speaking-report";
 
 const W = 320;
 const H = 96;
-const PAD = { left: 18, right: 10, top: 8, bottom: 8 };
+const PAD = { left: 20, right: 10, top: 8, bottom: 8 };
 const DAY = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "short", timeZone: "Europe/Madrid" });
 
 /**
@@ -41,7 +41,7 @@ export default function ScoreTrend({ label, skill, practices }: { label: string;
         {[0, 5, 10].map((v) => (
           <g key={v}>
             <line x1={PAD.left} x2={W - PAD.right} y1={y(v)} y2={y(v)} className="stroke-line" />
-            <text x={PAD.left - 5} y={y(v) + 3} textAnchor="end" className="fill-foreground/60 text-[9px]">{v}</text>
+            <text x={PAD.left - 5} y={y(v) + 3} textAnchor="end" className="hidden fill-foreground/60 text-[11px] sm:block">{v}</text>
           </g>
         ))}
         {active !== null && <line x1={x(active)} x2={x(active)} y1={PAD.top} y2={H - PAD.bottom} className="stroke-foreground/30" />}

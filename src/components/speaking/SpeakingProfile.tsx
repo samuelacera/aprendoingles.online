@@ -1,23 +1,47 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import SketchIcon from "@/components/SketchIcon";
+import SectorSketch from "@/components/SectorSketch";
+import SketchIcon, { type SketchIconName } from "@/components/SketchIcon";
 import {
   ENGLISH,
   MIN_PRACTICES,
   MIN_PRACTICE_WORDS,
   REFRESH_EVERY,
   change,
+  latest,
   speakingLevel,
   wordsPerTurn,
+  type EnglishKey,
   type Practice,
 } from "@/lib/speaking-report";
 import type { SpeakingProfile as Profile } from "@/lib/speaking-profile";
+import LevelSteps from "./LevelSteps";
 import ScoreTrend from "./ScoreTrend";
 import SpeakingUpdater from "./SpeakingUpdater";
 
 const DAY = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "long", timeZone: "Europe/Madrid" });
 const SHORT = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "short", timeZone: "Europe/Madrid" });
 const one = (n: number) => n.toLocaleString("es-ES", { maximumFractionDigits: 1 });
+
+const SKILL_ICON: Record<EnglishKey, SketchIconName> = {
+  fluency: "chat",
+  grammar: "exercise",
+  vocabulary: "words",
+  clarity: "headphones",
+};
+
+/** Sketch of each recommended practice, from the course in its link. */
+const SKETCH: [RegExp, string][] = [
+  [/ventas|negocia/, "ventas"],
+  [/ciberseguridad|tecnolog|programa|informatic/, "tecnologia"],
+  [/enfermer|salud|medic/, "salud"],
+  [/marketing/, "marketing"],
+  [/finan|contab/, "finanzas"],
+  [/turismo|hotel|hostel/, "turismo"],
+  [/derecho|legal|jurid/, "derecho"],
+  [/reunion|presenta|entrevista|telefon/, "habilidades"],
+];
+const sketchOf = (href: string) => SKETCH.find(([re]) => re.test(href.split("/")[2] ?? ""))?.[1] ?? "negocios";
 
 /** «Tu inglés»: how the learner speaks across all their practices. */
 export default function SpeakingProfile({ profile }: { profile: Profile }) {
@@ -30,18 +54,37 @@ export default function SpeakingProfile({ profile }: { profile: Profile }) {
 
   return (
     <article>
-      <header className="grid gap-6 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center sm:gap-10">
-        <div>
-          <p className="text-sm text-foreground/60">Tu nivel hablando</p>
-          <p className="font-display text-7xl font-bold leading-none text-gold sm:text-8xl">{level.level}</p>
+      <h1 className="font-display text-3xl font-bold sm:text-4xl">Así hablas inglés hoy</h1>
+
+      {/* At a glance: drawings and numbers first, the words further down. */}
+      <div className="mt-6 grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <section className="flex flex-col rounded-2xl border border-line bg-surface p-5 sm:p-6">
+          <div className="flex items-center gap-4">
+            <p className="font-display text-7xl font-bold leading-none text-gold">{level.level}</p>
+            <div>
+              <h2 className="font-semibold">Tu nivel hablando</h2>
+              <p className="text-sm text-foreground/60">
+                Lo dan {level.matching} de tus últimas {level.of} prácticas
+              </p>
+            </div>
+          </div>
+          <LevelSteps level={level.level} next={level.next} className="mx-auto mt-auto w-full max-w-md pt-4" />
+        </section>
+        <div className="grid gap-4 sm:grid-cols-2">
+          {ENGLISH.map((s) => (
+            <Trend key={s.key} skill={s} practices={practices} />
+          ))}
         </div>
-        <div>
-          <h1 className="font-display text-2xl font-bold leading-snug sm:text-4xl">{a?.headline ?? "Así hablas inglés hoy"}</h1>
-          <p className="mt-3 text-foreground/60">
-            {level.matching} de tus últimas {level.of} prácticas dan {level.level}. Contamos {practices.length} en total.
-          </p>
-        </div>
-      </header>
+      </div>
+      <p className="mt-3 text-sm text-foreground/60">
+        Nota sobre 10, media de tus tres últimas prácticas. Cada punto es una práctica; si es más difícil, la nota baja aunque hables igual de bien.
+      </p>
+
+      <ul className="mt-6 grid grid-cols-3 gap-3 rounded-2xl border border-line bg-surface px-3 py-5 sm:gap-6 sm:px-6">
+        <Fact icon="mic" value={practices.length} label="prácticas" />
+        <Fact icon="speaker" value={practices.reduce((n, p) => n + p.words, 0)} label="palabras dichas en total" />
+        <Fact icon="chat" value={wordsPerTurn(practices)} label="palabras cada vez que hablas" />
+      </ul>
 
       {stale && (
         <div className="mt-8">
@@ -51,11 +94,19 @@ export default function SpeakingProfile({ profile }: { profile: Profile }) {
 
       {a && (
         <>
-          <Section title="Qué hacer ahora" note="Por orden: la primera es la que más se va a notar.">
+          <p className="mt-10 flex items-start gap-4 sm:items-center sm:gap-6">
+            <SketchIcon name="star" className="h-10 w-10 text-gold sm:h-14 sm:w-14" />
+            <span className="font-display text-xl font-semibold leading-snug sm:text-3xl">{a.headline}</span>
+          </p>
+
+          <Section icon="target" title="Qué hacer ahora" note="Por orden: la primera es la que más se va a notar.">
             <ol className="grid gap-4 lg:grid-cols-3">
               {a.ideas.map((idea, i) => (
                 <li key={idea.title} className="flex flex-col rounded-2xl border border-line bg-surface p-5">
-                  <p className="font-display text-2xl font-bold text-gold" aria-hidden>{i + 1}</p>
+                  <div className="flex items-start justify-between" aria-hidden>
+                    <p className="font-display text-3xl font-bold text-gold">{i + 1}</p>
+                    <SectorSketch slug={idea.lesson ? sketchOf(idea.lesson.href) : "educacion"} className="h-24 w-24 text-foreground/70" />
+                  </div>
                   <h3 className="mt-1 text-lg font-semibold">{idea.title}</h3>
                   <p className="mt-2 flex-1 text-foreground/75">{idea.how}</p>
                   {idea.lesson && (
@@ -79,15 +130,12 @@ export default function SpeakingProfile({ profile }: { profile: Profile }) {
           </Section>
 
           <div className="grid gap-x-6 lg:grid-cols-2 lg:items-start">
-            <Section title="Cómo te expresas">
+            <Section icon="chat" title="Cómo te expresas">
               <Card>
                 <p className="leading-relaxed text-foreground/85">{a.portrait}</p>
-                <p className="mt-3 text-sm text-foreground/60">
-                  Cada vez que hablas dices unas {wordsPerTurn(practices)} palabras de media.
-                </p>
                 {a.strengths.length > 0 && (
                   <>
-                    <h3 className="mt-6 text-sm font-semibold text-gold">Lo que ya te sale</h3>
+                    <Sub icon="star">Lo que ya te sale</Sub>
                     <ul className="mt-3 space-y-4">
                       {a.strengths.map((s) => (
                         <li key={s.said}>
@@ -100,16 +148,13 @@ export default function SpeakingProfile({ profile }: { profile: Profile }) {
                 )}
                 {a.habits.length > 0 && (
                   <>
-                    <h3 className="mt-6 text-sm font-semibold text-gold">Costumbres al hablar</h3>
+                    <Sub icon="refresh">Costumbres al hablar</Sub>
                     <ul className="mt-3 space-y-4">
                       {a.habits.map((h) => (
                         <li key={h.said}>
                           <p>{h.point}</p>
                           <Said id={h.practiceId} text={h.said} date={dates.get(h.practiceId)} />
-                          <p className="mt-1">
-                            <span className="text-sm text-foreground/60">Prueba con:</span>{" "}
-                            <span lang="en" className="font-semibold">{h.instead}</span>
-                          </p>
+                          <Better text={h.instead} />
                         </li>
                       ))}
                     </ul>
@@ -119,10 +164,10 @@ export default function SpeakingProfile({ profile }: { profile: Profile }) {
             </Section>
 
             <div>
-              <Section title={level.next ? `Del ${level.level} al ${level.next}` : `Tu ${level.level}`}>
+              <Section icon="steps" title={level.next ? `Del ${level.level} al ${level.next}` : `Tu ${level.level}`}>
                 <Card>
                   <p className="text-foreground/85">{a.level_why}</p>
-                  <h3 className="mt-5 text-sm font-semibold text-gold">{level.next ? "Lo que te falta" : "Lo que lo puliría"}</h3>
+                  <Sub icon="flag">{level.next ? "Lo que te falta" : "Lo que lo puliría"}</Sub>
                   <ul className="mt-2 space-y-2">
                     {a.next_level.map((n) => (
                       <li key={n} className="flex gap-3">
@@ -134,7 +179,7 @@ export default function SpeakingProfile({ profile }: { profile: Profile }) {
                 </Card>
               </Section>
 
-              <Section title="Errores que repites">
+              <Section icon="refresh" title="Errores que repites">
                 {a.patterns.length ? (
                   <div className="space-y-3">
                     {a.patterns.map((p, i) => (
@@ -146,7 +191,7 @@ export default function SpeakingProfile({ profile }: { profile: Profile }) {
                             {p.examples.map((e) => (
                               <li key={e.said}>
                                 <Said id={e.practiceId} text={e.said} date={dates.get(e.practiceId)} />
-                                <p lang="en" className="mt-1 font-semibold">{e.better}</p>
+                                <Better text={e.better} />
                               </li>
                             ))}
                           </ul>
@@ -165,13 +210,8 @@ export default function SpeakingProfile({ profile }: { profile: Profile }) {
         </>
       )}
 
-      <Section title="Tu evolución" note="Cada punto es una práctica, sobre 10. La línea es la media de las tres últimas. Una práctica más difícil baja la nota aunque hables igual de bien.">
-        <div className="grid gap-4 sm:grid-cols-2">
-          {ENGLISH.map((s) => (
-            <Trend key={s.key} skill={s} practices={practices} />
-          ))}
-        </div>
-        <details className="mt-4 rounded-2xl border border-line bg-surface px-5">
+      <Section icon="chart" title="Práctica a práctica">
+        <details className="rounded-2xl border border-line bg-surface px-5">
           <summary className="cursor-pointer py-4 font-semibold">Ver todas tus prácticas</summary>
           <div className="overflow-x-auto pb-5">
             <table className="w-full min-w-[36rem] text-left text-sm">
@@ -220,26 +260,46 @@ export default function SpeakingProfile({ profile }: { profile: Profile }) {
   );
 }
 
+/** One skill: drawing, mark, how far it has come and its line. */
 function Trend({ skill, practices }: { skill: (typeof ENGLISH)[number]; practices: Practice[] }) {
   const c = change(practices, skill.key);
   const diff = c ? c.now - c.before : 0;
   return (
-    <div className="rounded-2xl border border-line bg-surface p-5">
-      <h3 className="font-semibold">{skill.label}</h3>
-      <p className="text-sm text-foreground/60">{skill.hint}</p>
-      {c && (
-        <p className="mb-3 mt-2 text-sm">
-          {Math.abs(diff) < 0.5 ? (
-            <>Se mantiene en torno a <strong>{one(c.now)}</strong></>
-          ) : (
-            <>
-              {diff > 0 ? "Sube" : "Baja"}: de {one(c.before)} en las tres primeras a <strong>{one(c.now)}</strong> en las tres últimas
-            </>
+    <section className="grid grid-cols-[8.5rem_minmax(0,1fr)] items-center gap-3 rounded-2xl border border-line bg-surface p-4 sm:block sm:p-5">
+      <div>
+        <div className="flex items-center gap-2 sm:gap-3">
+          <SketchIcon name={SKILL_ICON[skill.key]} className="h-7 w-7 text-gold sm:h-9 sm:w-9" />
+          <div>
+            <h2 className="font-semibold">{skill.label}</h2>
+            <p className="hidden text-sm text-foreground/60 sm:block">{skill.hint}</p>
+          </div>
+        </div>
+        <p className="mt-2 flex flex-wrap items-baseline gap-x-3">
+          <span className="font-display text-4xl font-bold">{one(latest(practices, skill.key))}</span>
+          {c && (
+            <span className="text-sm text-foreground/70">
+              {Math.abs(diff) < 0.5 ? "= Estable" : `${diff > 0 ? "▲ Sube" : "▼ Baja"} ${one(Math.abs(diff))}`}
+              <span className="sr-only sm:not-sr-only"> desde el principio</span>
+            </span>
           )}
         </p>
-      )}
-      <ScoreTrend label={skill.label} skill={skill.key} practices={practices} />
-    </div>
+      </div>
+      <div className="sm:mt-2">
+        <ScoreTrend label={skill.label} skill={skill.key} practices={practices} />
+      </div>
+    </section>
+  );
+}
+
+function Fact({ icon, value, label }: { icon: SketchIconName; value: number; label: string }) {
+  return (
+    <li className="flex flex-col items-center gap-2 text-center sm:flex-row sm:gap-4 sm:text-left">
+      <SketchIcon name={icon} className="h-8 w-8 text-gold sm:h-10 sm:w-10" />
+      <span>
+        <span className="block font-display text-2xl font-bold leading-tight sm:text-3xl">{value.toLocaleString("es-ES", { useGrouping: "always" })}</span>
+        <span className="block text-xs text-foreground/60 sm:text-sm">{label}</span>
+      </span>
+    </li>
   );
 }
 
@@ -268,10 +328,13 @@ function NotYet({ count }: { count: number }) {
   );
 }
 
-function Section({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
+function Section({ icon, title, note, children }: { icon: SketchIconName; title: string; note?: string; children: ReactNode }) {
   return (
     <section className="mt-10">
-      <h2 className="font-display text-2xl font-semibold">{title}</h2>
+      <h2 className="flex items-center gap-3 font-display text-2xl font-semibold">
+        <SketchIcon name={icon} className="h-8 w-8 text-gold" />
+        {title}
+      </h2>
       {note && <p className="mt-1 max-w-3xl text-sm text-foreground/60">{note}</p>}
       <div className="mt-4">{children}</div>
     </section>
@@ -280,6 +343,28 @@ function Section({ title, note, children }: { title: string; note?: string; chil
 
 function Card({ children }: { children: ReactNode }) {
   return <div className="rounded-2xl border border-line bg-surface p-5 sm:p-6">{children}</div>;
+}
+
+function Sub({ icon, children }: { icon: SketchIconName; children: ReactNode }) {
+  return (
+    <h3 className="mt-6 flex items-center gap-2 font-semibold text-gold">
+      <SketchIcon name={icon} className="h-5 w-5" />
+      {children}
+    </h3>
+  );
+}
+
+/** The same thing, well said. */
+function Better({ text }: { text: string }) {
+  return (
+    <p className="mt-2 flex gap-2 rounded-xl rounded-tl-none bg-gold/15 px-3 py-2">
+      <span aria-hidden className="text-gold">✓</span>
+      <span className="min-w-0">
+        <span className="sr-only">Mejor: </span>
+        <span lang="en" className="font-semibold">{text}</span>
+      </span>
+    </p>
+  );
 }
 
 /** Their own words, linked to the practice where they said them. */
