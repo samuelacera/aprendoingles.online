@@ -26,7 +26,7 @@ export default function ContinueButton({ courseSlug, lessons }: ContinueButtonPr
   const n = lessons.findIndex((l) => l.slug === lessonSlug);
   if (n < 0) return null;
 
-  const chapterNumber = Number(chapterKey.match(/(\d+)$/)?.[1]);
+  const chapterNumber = Number(chapterKey.match(/^cap\D*(\d+)$/)?.[1]);
 
   return (
     <Link

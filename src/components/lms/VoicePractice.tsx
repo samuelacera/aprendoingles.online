@@ -8,6 +8,9 @@ import type { SanityPracticeBrief } from "@/sanity/queries";
 import type { PracticeUsage } from "@/lib/practice-usage";
 import { callKey, count, stepsSummary, wordsFor, type Step } from "@/lib/practice-report";
 import { INTERVIEW_PACK, PRICES, TOPUP_MINUTES, price } from "@/lib/plans";
+import { markWatched } from "@/lib/chapterProgress";
+import { CALL_STOP } from "@/lib/lesson-path";
+import { MIN_CALL_SECONDS } from "@/lib/lesson-progress";
 import BillingButton from "@/components/billing/BillingButton";
 import CallScreen, { MicIcon, PhoneIcon, type Line, type Suggestion } from "./CallScreen";
 import CallStance from "./CallStance";
@@ -139,6 +142,8 @@ function VoicePracticeInner({ courseSlug, lessonSlug, practice }: Props) {
       if (!alive.current || !conversationId.current) return;
       const id = sessionId.current;
       if (!id) return;
+      // Long enough to count: the last stop of the lesson's path is done.
+      if (Date.now() - startedAt.current >= MIN_CALL_SECONDS * 1000) markWatched(courseSlug, lessonSlug, CALL_STOP);
       // The report page needs to know which call it was, also after a reload.
       try {
         sessionStorage.setItem(

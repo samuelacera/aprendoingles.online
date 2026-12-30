@@ -13,7 +13,8 @@ import { getCourseAccess, canViewLesson } from "@/lib/access";
 import LessonPaywall from "@/components/lms/LessonPaywall";
 import VoicePractice from "@/components/lms/VoicePractice";
 import { proOpen } from "@/lib/billing";
-import LessonNavigator, { type NavLesson } from "@/components/lms/LessonNavigator";
+import LessonPath from "@/components/lms/LessonPath";
+import type { PathLesson } from "@/components/lms/CoursePath";
 
 type Params = { slug: string; lessonSlug: string };
 
@@ -82,16 +83,14 @@ export default async function LessonPage({
   const currentIndex = lessons.findIndex((l) => l.slug === lessonSlug);
 
   // Metadata only: the index never carries other lessons' content.
-  const navLessons: NavLesson[] = lessons.map((l) => ({
+  const pathLessons: PathLesson[] = lessons.map((l) => ({
     slug: l.slug,
     h1: l.h1,
     section: l.section,
-    free: l.free,
-    chapterCount: l.chapterCount ?? 0,
+    duration: l.duration,
+    free: !!l.free,
   }));
-
-  // Video URLs only reach the browser when the viewer can watch them.
-  const chapters = canView ? lesson.chapters ?? [] : [];
+  const videoCount = lesson.chapters?.length ?? 0;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -115,101 +114,66 @@ export default async function LessonPage({
     timeRequired: `PT${parseInt(lesson.duration)}M`,
   };
 
-  const lessonContent = (
-    <LessonNavigator
-      courseSlug={slug}
-      courseName={course.h1}
-      lessonSlug={lessonSlug}
-      lessons={navLessons}
-      chapters={chapters}
-      lesson={canView ? lesson : null}
-      paywall={
-        <div key="paywall" className="space-y-6">
-          <LessonPaywall
-            courseSlug={slug}
-            courseName={course.h1}
-            loggedIn={loggedIn}
-            price={price}
-            pro={proOpen()}
-            next={`/cursos/${slug}/${lessonSlug}`}
-          />
-          {/* The free call works here: no free lesson has a practice. */}
-          {!canView && proOpen() && lesson.practice && (
-            <VoicePractice courseSlug={slug} lessonSlug={lessonSlug} practice={lesson.practice} />
-          )}
-        </div>
-      }
-    />
+  const header = (
+    <>
+      <nav aria-label="Ruta" className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-foreground/60">
+        <Link href={`/cursos/${slug}`} className="transition-colors hover:text-gold">
+          {course.h1}
+        </Link>
+        <span className="font-semibold text-gold">
+          Lección {currentIndex + 1} de {lessons.length}
+        </span>
+      </nav>
+      <h1 className="text-balance font-display text-3xl font-bold leading-tight sm:text-4xl">{lesson.h1}</h1>
+      <p className="mt-3 text-foreground/70">{lesson.description}</p>
+      <p className="mt-3 flex flex-wrap items-center gap-x-2 text-sm text-foreground/60">
+        {lesson.duration}
+        {videoCount > 0 && ` · ${videoCount} ${videoCount === 1 ? "vídeo" : "vídeos"}`}
+        {lesson.free && <span className="rounded-full bg-gold/15 px-2 py-0.5 text-[13px] font-medium text-gold">Gratis</span>}
+      </p>
+    </>
   );
 
   return (
-    <div className="bg-background text-foreground min-h-screen">
+    <div className="min-h-screen bg-background text-foreground">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <section className="border-b border-line">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <nav
-            aria-label="Ruta"
-            className="flex flex-wrap items-center gap-x-2 gap-y-1 text-foreground/50 text-sm mb-4"
-          >
-            <Link href={`/cursos/${slug}`} className="hover:text-gold transition-colors">
-              {course.h1}
-            </Link>
-            {lesson.section && (
-              <>
-                <span aria-hidden>·</span>
-                <span>{lesson.section}</span>
-              </>
-            )}
-            <span aria-hidden>·</span>
-            <span className="text-gold">
-              Lección {currentIndex + 1} de {lessons.length}
-            </span>
-          </nav>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold leading-tight mb-3">
-            {lesson.h1}
-          </h1>
-          <p className="text-foreground/70 max-w-2xl">{lesson.description}</p>
-          <div className="flex items-center gap-4 mt-4 text-sm text-foreground/50">
-            <span>{lesson.duration}</span>
-            {chapters.length > 0 && (
-              <>
-                <span>·</span>
-                <span>{chapters.length} capítulos en vídeo</span>
-              </>
-            )}
-            {lesson.free && (
-              <>
-                <span>·</span>
-                <span className="bg-gold/15 text-gold px-2 py-0.5 rounded-full text-xs font-medium">Gratis</span>
-              </>
-            )}
-          </div>
-          {author && (
-            <div className="mt-6 flex items-center gap-3 pt-4 border-t border-line">
-              <div className="w-8 h-8 shrink-0 bg-gold/15 text-gold rounded-full flex items-center justify-center text-xs font-bold">
-                JS
-              </div>
-              <div>
-                <p className="font-medium text-sm">{author.name}</p>
-                {influences.length > 0 && (
-                  <p className="text-[11px] text-foreground/40 italic">
-                    Contenido influenciado por los aprendizajes de {influences.slice(0, 3).join(", ")} y otros
-                  </p>
-                )}
-              </div>
+      <div className="mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-6 lg:px-8 lg:pt-6">
+        {/* Without access, the lesson's content and video URLs never leave the server. */}
+        <LessonPath
+          key={lessonSlug}
+          courseSlug={slug}
+          lessonSlug={lessonSlug}
+          duration={lesson.duration}
+          header={header}
+          lessons={pathLessons}
+          lesson={canView ? lesson : null}
+          paywall={
+            <div key="paywall" className="space-y-6">
+              <LessonPaywall
+                courseSlug={slug}
+                courseName={course.h1}
+                loggedIn={loggedIn}
+                price={price}
+                pro={proOpen()}
+                next={`/cursos/${slug}/${lessonSlug}`}
+              />
+              {/* The free call works here: no free lesson has a practice. */}
+              {!canView && proOpen() && lesson.practice && (
+                <VoicePractice courseSlug={slug} lessonSlug={lessonSlug} practice={lesson.practice} />
+              )}
             </div>
-          )}
-        </div>
-      </section>
-
-      <section className="pt-10">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          {lessonContent}
-        </div>
-      </section>
+          }
+        />
+        {author && (
+          <p className="mt-12 text-sm text-foreground/60">
+            Lección de {author.name}.
+            {influences.length > 0 && ` Contenido influenciado por los aprendizajes de ${influences.slice(0, 3).join(", ")} y otros.`}
+          </p>
+        )}
+      </div>
     </div>
   );
 }

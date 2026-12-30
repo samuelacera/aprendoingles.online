@@ -11,8 +11,6 @@ import {
 } from "@/sanity/queries";
 import SectorSketch from "@/components/SectorSketch";
 import SketchIcon, { type SketchIconName } from "@/components/SketchIcon";
-import { LessonNumber, SectionCount } from "@/components/lms/LessonDone";
-import LessonLock from "@/components/lms/LessonLock";
 import EnrollButton from "@/components/lms/EnrollButton";
 import ContinueButton from "@/components/lms/ContinueButton";
 import CourseCta from "@/components/lms/CourseCta";
@@ -25,7 +23,6 @@ import { REQUEST_PRICE_EUR, suggestedLevel } from "@/lib/course-requests";
 import { proOpen } from "@/lib/billing";
 import { INTERVIEW_PACK, PRICES, PRO_MINUTES, price as formatPrice } from "@/lib/plans";
 import CoursePath, { PathBar } from "@/components/lms/CoursePath";
-import { hasPath } from "@/lib/course-path";
 import CourseCelebrities from "@/components/CourseCelebrities";
 
 export async function generateStaticParams() {
@@ -122,18 +119,6 @@ export default async function CoursePage({
     }),
   };
 
-  const sections = lessons.reduce<Record<string, typeof lessons>>(
-    (acc, lesson) => {
-      const key = lesson.section;
-      if (!acc[key]) acc[key] = [];
-      acc[key].push(lesson);
-      return acc;
-    },
-    {},
-  );
-  const sectionEntries = Object.entries(sections);
-  // On trial: the syllabus as a path of stops, right under the header.
-  const asPath = available && hasPath(slug);
   const titles = lessons.map((l) => ({ slug: l.slug, h1: l.h1 }));
   const stops = lessons.map((l) => ({
     slug: l.slug,
@@ -218,7 +203,7 @@ export default async function CoursePage({
         </div>
       </section>
 
-      {asPath && <div id="temario"><CoursePath courseSlug={slug} lessons={stops} /></div>}
+      {available && <div id="temario"><CoursePath courseSlug={slug} lessons={stops} /></div>}
 
       <section className="py-16">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -351,66 +336,6 @@ export default async function CoursePage({
         </div>
       </section>
 
-      {available && !asPath && (
-        <section id="temario" className="scroll-mt-16 py-16 bg-surface border-t border-line">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            <h2 className="font-display text-2xl font-semibold mb-2">Temario del curso</h2>
-            <p className="text-foreground/50 mb-8">
-              {lessons.length} lecciones · {sectionEntries.length} secciones
-            </p>
-            <div className="space-y-6">
-              {(() => {
-                let lessonCounter = 0;
-                return sectionEntries.map(([sectionName, sectionLessons]) => (
-                  <div key={sectionName} className="bg-surface-2 border border-line rounded-xl overflow-hidden">
-                    <div className="flex items-center gap-4 p-5 bg-overlay">
-                      <div className="w-10 h-10 bg-gold/15 rounded-lg flex items-center justify-center text-gold font-bold text-sm shrink-0">
-                        {sectionEntries.findIndex(([s]) => s === sectionName) + 1}
-                      </div>
-                      <h3 className="font-semibold text-foreground">{sectionName}</h3>
-                      <SectionCount courseSlug={slug} slugs={sectionLessons.map((l) => l.slug)} />
-                    </div>
-                    <div className="border-t border-line px-5 pb-4">
-                      {sectionLessons.map((lesson) => {
-                        lessonCounter++;
-                        return (
-                          <Link
-                            key={lesson.slug}
-                            href={`/cursos/${slug}/${lesson.slug}`}
-                            className="flex items-start gap-3 py-3 text-sm transition-colors group sm:items-center"
-                          >
-                            <LessonNumber courseSlug={slug} slug={lesson.slug} n={lessonCounter} />
-                            <span className="min-w-0 flex-1 sm:flex sm:items-center sm:gap-3">
-                            <span className="block text-foreground/70 group-hover:text-gold transition-colors sm:flex-1">{lesson.h1}</span>
-                            <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 sm:mt-0 sm:shrink-0">
-                            {(lesson.chapterCount ?? 0) > 0 && (
-                              <span className="inline-flex items-center gap-1 text-xs text-gold/80 shrink-0">
-                                <SketchIcon name="video" className="w-4 h-4" />
-                                {lesson.chapterCount} vídeos
-                              </span>
-                            )}
-                            {lesson.hasPractice && (
-                              <span className="inline-flex items-center gap-1 text-xs text-gold/80 shrink-0" title="Incluye práctica por voz">
-                                <SketchIcon name="mic" className="w-4 h-4" />
-                                Práctica
-                              </span>
-                            )}
-                            <span className="text-xs text-foreground/30">{lesson.duration}</span>
-                            </span>
-                            </span>
-                            <LessonLock courseSlug={slug} free={!!lesson.free} />
-                          </Link>
-                        );
-                      })}
-                    </div>
-                  </div>
-                ));
-              })()}
-            </div>
-          </div>
-        </section>
-      )}
-
       {related.length > 0 && (
         <section className="py-16 bg-background border-t border-line">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -438,7 +363,7 @@ export default async function CoursePage({
       {/* Mobile sticky CTA — stays visible during scroll */}
       <div data-bottom-bar className="lg:hidden fixed bottom-0 inset-x-0 z-40 border-t border-line bg-background/95 backdrop-blur px-4 py-3">
         {available ? (
-          <PathBar courseSlug={slug} lessons={asPath ? stops : []}>
+          <PathBar courseSlug={slug} lessons={stops}>
           <CourseCta courseSlug={slug} lessons={titles} compact>
           <div className="flex items-center gap-3">
             <div className="flex-1 min-w-0">

@@ -4,8 +4,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import SketchIcon from "@/components/SketchIcon";
 import { coursePath } from "@/lib/course-path";
-import { DoneMark } from "./LessonDone";
 import LessonLock from "./LessonLock";
+import PathTrack, { PathDrawing } from "./PathTrack";
 import { useCourseAccess } from "./useCourseAccess";
 import { useCourseProgress } from "./useCourseProgress";
 
@@ -37,31 +37,98 @@ export function useNextLesson(courseSlug: string, lessons: { slug: string }[]) {
   return { loggedIn: progress.loggedIn, done, next };
 }
 
-const labelOf = (courseSlug: string, l: PathLesson) =>
+export const labelOf = (courseSlug: string, l: PathLesson) =>
   coursePath(courseSlug)?.stops[l.slug]?.label ?? l.h1;
 
-/** Horizontal place of each stop, in % of the path's width. */
-const X = [24, 36, 70, 78, 66, 32, 22, 38];
-const STEP = 128;
-const TOP = 84;
-const BOTTOM = 90;
+/** Lessons grouped by section, in the order of the course. */
+export function courseSections(lessons: PathLesson[]) {
+  return lessons.reduce<{ name: string; items: { lesson: PathLesson; i: number }[] }[]>((acc, lesson, i) => {
+    if (acc.at(-1)?.name !== lesson.section) acc.push({ name: lesson.section, items: [] });
+    acc.at(-1)!.items.push({ lesson, i });
+    return acc;
+  }, []);
+}
+
+/** "Nivel A2 · Soporte y avisos" → ["A2", "Soporte y avisos"]; others, as they are. */
+function sectionTitle(name: string): { level: string | null; title: string } {
+  const m = name.match(/^Nivel (\S+)(?: · (.*))?$/);
+  return m ? { level: m[1], title: m[2] ?? "" } : { level: null, title: name };
+}
+
+/** Every stretch of the course: drawing, name and its lessons as stops. */
+export function CourseStretches({
+  courseSlug,
+  lessons,
+  current,
+}: {
+  courseSlug: string;
+  lessons: PathLesson[];
+  /** Lesson being viewed, if any. */
+  current?: string;
+}) {
+  const path = coursePath(courseSlug);
+  const progress = useNextLesson(courseSlug, lessons);
+  const sections = courseSections(lessons);
+  const count = progress?.done.size ?? 0;
+  return sections.map((s, k) => {
+    const look = path?.sections[k];
+    const { level, title } = sectionTitle(s.name);
+    const last = k === sections.length - 1;
+    return (
+      <div key={`${s.name}-${k}`} id={`tramo-${k + 1}`} className="mx-auto max-w-[440px] scroll-mt-36 pt-10 md:scroll-mt-20 md:first:pt-0">
+        <div className="text-center">
+          {look && <PathDrawing art={look.art} />}
+          <h3 className="mt-2 font-display text-2xl font-semibold leading-tight sm:text-3xl">
+            {[level, title].filter(Boolean).join(". ")}
+          </h3>
+          {look && <p className="mt-1 text-foreground/60">{look.line}</p>}
+        </div>
+        <PathTrack
+          offset={s.items[0].i}
+          stops={s.items.map(({ lesson, i }) => {
+            const done = !!progress?.done.has(lesson.slug);
+            const now = progress !== null && i === progress.next;
+            return {
+              key: lesson.slug,
+              label: labelOf(courseSlug, lesson),
+              icon: path?.stops[lesson.slug]?.icon ?? "book",
+              done,
+              now,
+              href: `/cursos/${courseSlug}/${lesson.slug}`,
+              meta: (
+                <>
+                  {lesson.slug === current
+                    ? done ? "Hecha · estás aquí" : "Estás aquí"
+                    : done ? "Hecha" : now ? (count ? "Sigue por aquí" : "Empieza aquí") : lesson.duration}
+                  {!done && <LessonLock courseSlug={courseSlug} free={lesson.free} />}
+                </>
+              ),
+            };
+          })}
+        />
+        {(level || last) && (
+          <p className="pt-1 text-center text-sm text-foreground/60">
+            <SketchIcon name="flag" className="mx-auto mb-1 h-9 w-9 text-gold" />
+            {level ? `Fin del nivel ${level}` : "Fin del curso"}
+          </p>
+        )}
+      </div>
+    );
+  });
+}
 
 export default function CoursePath({ courseSlug, lessons }: { courseSlug: string; lessons: PathLesson[] }) {
-  const path = coursePath(courseSlug);
   const progress = useNextLesson(courseSlug, lessons);
   const here = useRef<HTMLDivElement>(null);
   const ready = progress !== null;
 
   // Coming back from a lesson (…#camino): straight to the stop they are at.
   useEffect(() => {
-    if (ready && window.location.hash === "#camino") here.current?.scrollIntoView({ block: "center" });
+    if (ready && window.location.hash === "#camino") here.current?.querySelector("[data-now]")?.scrollIntoView({ block: "center" });
   }, [ready]);
 
-  const sections = lessons.reduce<{ name: string; items: { lesson: PathLesson; i: number }[] }[]>((acc, lesson, i) => {
-    if (acc.at(-1)?.name !== lesson.section) acc.push({ name: lesson.section, items: [] });
-    acc.at(-1)!.items.push({ lesson, i });
-    return acc;
-  }, []);
+  const sections = courseSections(lessons);
+  const leveled = sections.every((s) => sectionTitle(s.name).level);
 
   // The level on screen: the last one whose start is above the middle.
   const [inView, setInView] = useState(0);
@@ -79,6 +146,12 @@ export default function CoursePath({ courseSlug, lessons }: { courseSlug: string
     window.addEventListener("scroll", read, { passive: true });
     return () => window.removeEventListener("scroll", read);
   }, [total]);
+  // On phones the stretches are a row that scrolls: keep the current one in it.
+  const row = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const link = row.current?.children[inView] as HTMLElement | undefined;
+    if (link) row.current?.scrollTo({ left: link.offsetLeft - 16 });
+  }, [inView]);
 
   const count = progress?.done.size ?? 0;
   const next = progress?.next ?? 0;
@@ -89,7 +162,7 @@ export default function CoursePath({ courseSlug, lessons }: { courseSlug: string
       <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
         <h2 className="font-display text-2xl font-semibold sm:text-3xl">Tu camino</h2>
         <p className="mt-2 max-w-xl text-foreground/70">
-          {lessons.length} paradas, una conversación en cada una. Empieza por tu nivel: el orden es solo una recomendación.
+          {lessons.length} paradas. {leveled ? "Empieza por tu nivel: el orden" : "Puedes saltar a la que necesites: el orden"} es solo una recomendación.
         </p>
 
         <div className="mt-6 rounded-2xl border border-gold/40 bg-surface-2 p-5 sm:flex sm:items-center sm:gap-8">
@@ -132,153 +205,38 @@ export default function CoursePath({ courseSlug, lessons }: { courseSlug: string
           )}
         </div>
 
-        {/* Levels: a bar on top on phones, a column on the left from tablets up. */}
-        <div className="mt-6 md:mt-10 md:grid md:grid-cols-[200px_minmax(0,1fr)] md:gap-10">
-        <nav
-          aria-label="Niveles del curso"
-          className="sticky top-16 z-10 -mx-4 flex gap-2 border-b border-line bg-background px-4 py-3 sm:mx-0 sm:px-0 md:top-24 md:flex-col md:self-start md:border-b-0 md:py-0"
-        >
-          {sections.map((s, k) => (
-            <a
-              key={s.name}
-              href={`#tramo-${k + 1}`}
-              aria-current={k === inView ? "true" : undefined}
-              className={`flex-1 rounded-lg border px-2 py-1.5 text-center leading-tight transition-colors hover:border-gold md:flex-none md:px-4 md:py-3 md:text-left ${
-                k === inView ? "border-gold bg-gold/10" : "border-line"
-              }`}
+        {/* Stretches: a bar on top on phones, a column on the left from tablets up. */}
+        <div className={sections.length > 1 ? "mt-6 md:mt-10 md:grid md:grid-cols-[200px_minmax(0,1fr)] md:gap-10" : "mt-6"}>
+          {sections.length > 1 && (
+            <nav
+              ref={row}
+              aria-label={leveled ? "Niveles del curso" : "Tramos del curso"}
+              className="sticky top-16 z-10 -mx-4 flex gap-2 overflow-x-auto border-b border-line bg-background px-4 py-3 sm:mx-0 sm:px-0 md:top-24 md:flex-col md:self-start md:border-b-0 md:py-0"
             >
-              <span className="block font-semibold">{s.name.split(" · ")[0].replace("Nivel ", "")}</span>
-              <span className="mb-1 hidden text-sm md:block">{s.name.split(" · ").slice(1).join(" · ")}</span>
-              <span className="text-[13px] text-foreground/60">
-                {s.items.filter(({ lesson }) => progress?.done.has(lesson.slug)).length} de {s.items.length}
-              </span>
-            </a>
-          ))}
-        </nav>
-
-        <div className="min-w-0">
-        {sections.map((s, k) => {
-          const art = path?.sections[k];
-          const [level, ...rest] = s.name.split(" · ");
-          const height = TOP + (s.items.length - 1) * STEP + BOTTOM;
-          const points = [
-            [50, 0],
-            ...s.items.map((_, j) => [X[j % X.length], TOP + j * STEP]),
-            [50, height],
-          ];
-          const piece = (j: number) => {
-            const [a, b] = [points[j], points[j + 1]];
-            const mid = (a[1] + b[1]) / 2;
-            return `M${a[0]} ${a[1]}C${a[0]} ${mid} ${b[0]} ${mid} ${b[0]} ${b[1]}`;
-          };
-          // The line turns gold when leaving a stop that is done.
-          const gold = points.slice(0, -1).map((_, j) => {
-            const stop = s.items[Math.max(0, j - 1)];
-            return !!progress?.done.has(stop.lesson.slug);
-          });
-          return (
-            <div key={s.name} id={`tramo-${k + 1}`} className="mx-auto max-w-[440px] scroll-mt-36 pt-10 md:scroll-mt-20 md:first:pt-0">
-              <div className="text-center">
-                {art && (
-                  <svg aria-hidden="true" viewBox="0 0 400 130" fill="none" strokeLinecap="round" strokeLinejoin="round" className="w-full">
-                    <g filter="url(#pencil-sm)">
-                      <path d={art.ink} stroke="currentColor" strokeWidth="2" />
-                      <path d={art.gold} className="stroke-gold" strokeWidth="3" />
-                    </g>
-                  </svg>
-                )}
-                <h3 className="mt-2 font-display text-2xl font-semibold leading-tight sm:text-3xl">
-                  {level.replace("Nivel ", "")}
-                  {rest.length > 0 && `. ${rest.join(" · ")}`}
-                </h3>
-                {art && <p className="mt-1 text-foreground/60">{art.line}</p>}
-              </div>
-
-              <div className="relative mt-3" style={{ height }}>
-                <svg
-                  aria-hidden="true"
-                  viewBox={`0 0 100 ${height}`}
-                  preserveAspectRatio="none"
-                  fill="none"
-                  strokeLinecap="round"
-                  className="absolute inset-0 h-full w-full"
-                >
-                  {gold.map((on, j) =>
-                    on ? null : (
-                      <path key={j} d={piece(j)} vectorEffect="non-scaling-stroke" className="stroke-foreground/35" strokeWidth="3" strokeDasharray="2 11" />
-                    ),
-                  )}
-                </svg>
-                {gold.some(Boolean) && (
-                  <svg
-                    aria-hidden="true"
-                    viewBox={`0 0 100 ${height}`}
-                    preserveAspectRatio="none"
-                    fill="none"
-                    strokeLinecap="round"
-                    className="path-draw absolute inset-0 h-full w-full"
+              {sections.map((s, k) => {
+                const { level, title } = sectionTitle(s.name);
+                return (
+                  <a
+                    key={`${s.name}-${k}`}
+                    href={`#tramo-${k + 1}`}
+                    aria-current={k === inView ? "true" : undefined}
+                    className={`shrink-0 rounded-lg border px-3 py-1.5 leading-tight transition-colors hover:border-gold md:px-4 md:text-left ${
+                      leveled ? "flex-1 text-center md:flex-none md:py-3" : "md:py-2"
+                    } ${k === inView ? "border-gold bg-gold/10" : "border-line"}`}
                   >
-                    {gold.map((on, j) =>
-                      on ? <path key={j} d={piece(j)} vectorEffect="non-scaling-stroke" className="stroke-gold" strokeWidth="6" /> : null,
-                    )}
-                  </svg>
-                )}
-
-                <ol>
-                  {s.items.map(({ lesson, i }, j) => {
-                    const x = X[j % X.length];
-                    const left = x > 50;
-                    const done = !!progress?.done.has(lesson.slug);
-                    const now = ready && i === next;
-                    const gap = now ? 62 : 52;
-                    return (
-                      <li key={lesson.slug} className="absolute inset-x-0" style={{ top: TOP + j * STEP }}>
-                        <div ref={now ? here : undefined}>
-                          <Link href={`/cursos/${courseSlug}/${lesson.slug}`} className="group" aria-current={now ? "step" : undefined}>
-                            <span
-                              className={`absolute flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-[3px] transition-colors ${
-                                now
-                                  ? "h-[84px] w-[84px] border-gold bg-background text-foreground ring-8 ring-gold/25"
-                                  : done
-                                    ? "h-[72px] w-[72px] border-gold bg-gold text-ink"
-                                    : "h-[72px] w-[72px] border-foreground/30 bg-background text-foreground/70 group-hover:border-gold group-hover:text-gold"
-                              }`}
-                              style={{ left: `${x}%` }}
-                            >
-                              <SketchIcon name={path?.stops[lesson.slug]?.icon ?? "book"} className={now ? "h-10 w-10" : "h-8 w-8"} />
-                              {done && <DoneMark className="absolute -bottom-1.5 -right-1.5 h-8 w-8 border-[3px] border-background" />}
-                            </span>
-                            <span
-                              className={`absolute flex -translate-y-1/2 flex-col leading-tight ${left ? "items-end text-right" : "items-start"}`}
-                              style={
-                                left
-                                  ? { left: 0, right: `calc(${100 - x}% + ${gap}px)` }
-                                  : { right: 0, left: `calc(${x}% + ${gap}px)` }
-                              }
-                            >
-                              <span className={`transition-colors group-hover:text-gold ${now ? "text-[17px] font-semibold" : "text-[15px] font-medium"}`}>
-                                {labelOf(courseSlug, lesson)}
-                              </span>
-                              <span className={`mt-1 flex items-center gap-2 text-[13px] ${now || done ? "font-semibold text-gold" : "text-foreground/60"}`}>
-                                {done ? "Hecha" : now ? (count ? "Sigue por aquí" : "Empieza aquí") : lesson.duration}
-                                {!done && <LessonLock courseSlug={courseSlug} free={lesson.free} />}
-                              </span>
-                            </span>
-                          </Link>
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ol>
-              </div>
-              <p className="pt-1 text-center text-sm text-foreground/60">
-                <SketchIcon name="flag" className="mx-auto mb-1 h-9 w-9 text-gold" />
-                Fin del {level.toLowerCase().replace(/ ([abc][12])$/, (m) => m.toUpperCase())}
-              </p>
-            </div>
-          );
-        })}
-        </div>
+                    <span className={`block ${leveled ? "font-semibold" : "whitespace-nowrap text-sm font-medium md:whitespace-normal"}`}>{level ?? title}</span>
+                    {level && <span className="mb-1 hidden text-sm md:block">{title}</span>}
+                    <span className="text-[13px] text-foreground/60">
+                      {s.items.filter(({ lesson }) => progress?.done.has(lesson.slug)).length} de {s.items.length}
+                    </span>
+                  </a>
+                );
+              })}
+            </nav>
+          )}
+          <div ref={here} className="min-w-0">
+            <CourseStretches courseSlug={courseSlug} lessons={lessons} />
+          </div>
         </div>
       </div>
     </section>

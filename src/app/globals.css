@@ -61,6 +61,7 @@ body {
 /* Voice practice: while a call is live, the lesson's bottom bar gives way
    to the hang-up bar (see VoicePractice). */
 .in-call [data-lesson-bar],
+.in-call [data-lesson-tabs],
 .in-call [data-course-index] {
   display: none;
 }
@@ -94,7 +95,12 @@ input:-webkit-autofill:focus {
   box-shadow: 0 0 0 2px var(--color-gold), inset 0 0 0 100px var(--background);
 }
 
-/* Mobile menu and lesson index: the page behind doesn't scroll. Only at the
+/* A stop of the lesson, open full screen: the page behind doesn't scroll. */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+/* Mobile menu: the page behind doesn't scroll. Only at the
    widths where they show, or rotating the phone would leave it stuck. */
 @media (max-width: 767px) {
   html:has([data-scroll-lock="menu"]) {
@@ -102,9 +108,6 @@ input:-webkit-autofill:focus {
   }
 }
 @media (max-width: 1023px) {
-  html:has([data-scroll-lock="index"]) {
-    overflow: hidden;
-  }
   /* Room for the course page's fixed bar, so it never covers the footer. */
   body:has([data-bottom-bar]) {
     padding-bottom: 6rem;
