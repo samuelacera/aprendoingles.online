@@ -1,7 +1,7 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { grantsAccess } from "@/lib/access";
 import { stripe } from "@/lib/stripe";
-import { PRICES, TOPUP_MINUTES, type Purchase } from "@/lib/plans";
+import { INTERVIEW_PACK, PRICES, TOPUP_MINUTES, type Purchase } from "@/lib/plans";
 
 /**
  * aprendoinglés Pro on the web: Stripe Checkout, customer portal and the
@@ -43,7 +43,15 @@ async function priceId(lookupKey: string) {
 /** A reason the learner can read, not a failure of ours. */
 export class PurchaseNotAllowed extends Error {}
 
-/** Returns the Stripe Checkout URL for a plan or a top-up. */
+/** What the webhook reads, and where the learner lands after paying. */
+const KIND: Record<Purchase, { kind: string; paid: string }> = {
+  monthly: { kind: "pro", paid: "pro" },
+  annual: { kind: "pro", paid: "pro" },
+  topup: { kind: "topup", paid: "recarga" },
+  interview: { kind: "pack", paid: "pack" },
+};
+
+/** Returns the Stripe Checkout URL for a plan, a top-up or the interview pack. */
 export async function createPurchase(o: {
   userId: string;
   email?: string;
@@ -57,6 +65,8 @@ export async function createPurchase(o: {
   if (o.purchase === "topup") {
     if (!active) throw new PurchaseNotAllowed("Las recargas son para quien ya tiene Pro.");
     if (sub?.entitlement === "team") throw new PurchaseNotAllowed("Tu cuenta no tiene límite de minutos.");
+  } else if (o.purchase === "interview") {
+    if (active) throw new PurchaseNotAllowed("Tu plan ya incluye este curso. Si te faltan minutos, añade una recarga.");
   } else if (active && !included) {
     throw new PurchaseNotAllowed("Ya tienes Pro. Puedes cambiar tu plan desde «Mi cuenta».");
   }
@@ -68,14 +78,14 @@ export async function createPurchase(o: {
     "line_items[0][quantity]": "1",
     client_reference_id: o.userId,
     "metadata[user_id]": o.userId,
-    "metadata[kind]": o.purchase === "topup" ? "topup" : "pro",
-    success_url: `${o.origin}/mi-cuenta?pago=${o.purchase === "topup" ? "recarga" : "pro"}`,
+    "metadata[kind]": KIND[o.purchase].kind,
+    success_url: `${o.origin}/mi-cuenta?pago=${KIND[o.purchase].paid}`,
     cancel_url: `${o.origin}${o.purchase === "topup" ? "/mi-cuenta" : "/precios"}?pago=cancelado`,
   };
   if (sub?.stripe_customer_id) params.customer = sub.stripe_customer_id;
   else if (o.email) params.customer_email = o.email;
 
-  if (o.purchase === "topup") {
+  if (o.purchase === "topup" || o.purchase === "interview") {
     params.mode = "payment";
   } else {
     params.mode = "subscription";
@@ -187,6 +197,33 @@ export async function addTopup(userId: string, checkoutId: string) {
     .from("practice_credits")
     .insert({ user_id: userId, seconds: TOPUP_MINUTES * 60, source: "topup", reference: checkoutId });
   if (error && error.code !== "23505") throwUnlessGone(error);
+}
+
+/**
+ * The interview pack: its minutes (source "course": they work without Pro)
+ * and its course, for good. Safe to repeat: both writes end the same.
+ */
+export async function addInterviewPack(userId: string, checkoutId: string) {
+  const admin = createAdminClient();
+  const { error } = await admin
+    .from("practice_credits")
+    .insert({ user_id: userId, seconds: INTERVIEW_PACK.minutes * 60, source: "course", reference: checkoutId });
+  if (error && error.code !== "23505") return throwUnlessGone(error);
+
+  const { error: enrollError } = await admin.from("enrollments").upsert(
+    {
+      user_id: userId,
+      course_slug: INTERVIEW_PACK.courseSlug,
+      enrollment_type: "individual",
+      provider: "stripe",
+      store: "stripe",
+      product_id: PRICES.interview.lookupKey,
+      active: true,
+      expires_at: null,
+    },
+    { onConflict: "user_id,course_slug" },
+  );
+  if (enrollError) throwUnlessGone(enrollError);
 }
 
 /** 23503: the account was deleted. Retrying won't help, so only leave a trace. */

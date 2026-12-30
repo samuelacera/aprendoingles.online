@@ -5,15 +5,13 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ConversationProvider, useConversation } from "@elevenlabs/react";
 import type { SanityPracticeBrief } from "@/sanity/queries";
-import { ANALYSIS_EUR, HINT_EUR, euros, voiceCost } from "@/lib/practice-cost";
 import type { PracticeUsage } from "@/lib/practice-usage";
 import { callKey, count, stepsSummary, wordsFor, type Step } from "@/lib/practice-report";
-import { PRICES, TOPUP_MINUTES, price } from "@/lib/plans";
+import { INTERVIEW_PACK, PRICES, TOPUP_MINUTES, price } from "@/lib/plans";
 import BillingButton from "@/components/billing/BillingButton";
 import CallScreen, { MicIcon, PhoneIcon, type Line, type Suggestion } from "./CallScreen";
 import CallStance from "./CallStance";
 import CallSteps from "./CallSteps";
-import CostNote from "./CostNote";
 import SpeakButton from "./SpeakButton";
 
 /**
@@ -46,8 +44,6 @@ interface Props {
   courseSlug: string;
   lessonSlug: string;
   practice: SanityPracticeBrief;
-  /** Shown under the paywall of a locked lesson, for the free call. */
-  trial?: boolean;
 }
 
 export default function VoicePractice(props: Props) {
@@ -58,7 +54,7 @@ export default function VoicePractice(props: Props) {
   );
 }
 
-function VoicePracticeInner({ courseSlug, lessonSlug, practice, trial }: Props) {
+function VoicePracticeInner({ courseSlug, lessonSlug, practice }: Props) {
   const w = wordsFor(practice.inPerson);
   const [stage, setStage] = useState<Stage>("brief");
   const router = useRouter();
@@ -70,7 +66,6 @@ function VoicePracticeInner({ courseSlug, lessonSlug, practice, trial }: Props) 
   /** Steps done so far in this call. Only grows: a tick is never taken back. */
   const [done, setDone] = useState<ReadonlySet<number>>(new Set());
   const [hintsLoading, setHintsLoading] = useState(false);
-  const [hintsUsed, setHintsUsed] = useState(0);
   const [liveGuided, setLiveGuided] = useState(false);
   const [mySpeech, setMySpeech] = useState("");
   const [seconds, setSeconds] = useState(0);
@@ -78,8 +73,6 @@ function VoicePracticeInner({ courseSlug, lessonSlug, practice, trial }: Props) 
   const [history, setHistory] = useState<HistoryItem[]>([]);
   /** null = no limits to show (Pro closed, or not logged in). */
   const [usage, setUsage] = useState<PracticeUsage | null>(null);
-  // With a plan the learner counts minutes: euros would read as an extra charge.
-  const showCost = !usage && !trial;
 
   const sessionId = useRef<string | null>(null);
   const conversationId = useRef<string | null>(null);
@@ -124,7 +117,6 @@ function VoicePracticeInner({ courseSlug, lessonSlug, practice, trial }: Props) 
       // Suggestions: the latest wins.
       if (!guidedCall.current || seq !== hintSeq.current) return;
       setHints(j.suggestions ?? []);
-      setHintsUsed((n) => n + 1);
     } catch {
       // A missed suggestion is not worth an error on screen mid-call.
     } finally {
@@ -222,7 +214,6 @@ function VoicePracticeInner({ courseSlug, lessonSlug, practice, trial }: Props) 
     setHints([]);
     setDone(new Set());
     setHintsLoading(false);
-    setHintsUsed(0);
     setSeconds(0);
     sessionId.current = null;
     conversationId.current = null;
@@ -380,16 +371,7 @@ function VoicePracticeInner({ courseSlug, lessonSlug, practice, trial }: Props) 
             <li>· Al terminar ves qué pasos has conseguido y cómo mejorar tu inglés y la habilidad.</li>
           </ul>
 
-{showCost && (
-          <CostNote>
-            Cada minuto de {w.noun} cuesta {euros(voiceCost(60))} y su análisis,{" "}
-            {euros(ANALYSIS_EUR)}: una {w.noun} entera sale por hasta{" "}
-            {euros(voiceCost(maxSeconds) + ANALYSIS_EUR)}
-            {(guided ?? true) && <>, más {euros(HINT_EUR)} por cada ronda de ideas en modo guiado</>}. {w.prepare}
-          </CostNote>
-          )}
-
-          {usage && <UsageNote usage={usage} />}
+{usage && <UsageNote usage={usage} courseSlug={courseSlug} />}
 
           {error && !usage?.needs && (
             <p role="alert" className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm">
@@ -442,8 +424,6 @@ function VoicePracticeInner({ courseSlug, lessonSlug, practice, trial }: Props) 
           practice={practice}
           speaking={conv.isSpeaking}
           remaining={remaining}
-          cost={showCost ? euros(voiceCost(seconds) + hintsUsed * HINT_EUR) : null}
-          noun={w.noun}
           endLabel={w.end}
           done={done}
           guided={liveGuided}
@@ -492,7 +472,7 @@ function VoicePracticeInner({ courseSlug, lessonSlug, practice, trial }: Props) 
 const DAY = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "long", timeZone: "Europe/Madrid" });
 
 /** Minutes left, or what to do to be able to call. */
-function UsageNote({ usage }: { usage: PracticeUsage }) {
+function UsageNote({ usage, courseSlug }: { usage: PracticeUsage; courseSlug: string }) {
   if (usage.plan === "team") return null;
   const left = Math.floor((usage.remaining ?? 0) / 60);
   const link = "font-semibold text-gold underline";
@@ -516,7 +496,16 @@ function UsageNote({ usage }: { usage: PracticeUsage }) {
           <Link href="/precios" className={link}>
             Hazte Pro
           </Link>{" "}
-          y practica cada mes.
+          y practica cada mes
+          {courseSlug === INTERVIEW_PACK.courseSlug && (
+            <>
+              , o prepara tu entrevista con el{" "}
+              <Link href="/precios#entrevista" className={link}>
+                pack de {INTERVIEW_PACK.minutes} minutos
+              </Link>
+            </>
+          )}
+          .
         </p>
       )}
       {usage.needs === "level_test" && (
@@ -536,6 +525,11 @@ function UsageNote({ usage }: { usage: PracticeUsage }) {
       {!usage.needs && usage.plan === "free" && (
         <p>
           <strong>Esta es tu llamada gratis.</strong> Solo hay una, así que lee tu misión antes de empezar.
+        </p>
+      )}
+      {!usage.needs && usage.plan === "pack" && (
+        <p>
+          <strong>Te quedan {left} minutos.</strong> No caducan.
         </p>
       )}
       {!usage.needs && usage.plan === "pro" && (

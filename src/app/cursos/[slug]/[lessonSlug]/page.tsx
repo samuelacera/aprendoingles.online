@@ -135,7 +135,7 @@ export default async function LessonPage({
           />
           {/* The free call works here: no free lesson has a practice. */}
           {!canView && proOpen() && lesson.practice && (
-            <VoicePractice courseSlug={slug} lessonSlug={lessonSlug} practice={lesson.practice} trial />
+            <VoicePractice courseSlug={slug} lessonSlug={lessonSlug} practice={lesson.practice} />
           )}
         </div>
       }

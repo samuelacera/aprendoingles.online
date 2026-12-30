@@ -6,6 +6,8 @@ Suscripción con minutos de llamadas. Cerrada mientras no estén `PRO_OPEN=1`, `
 - **Gratis**: la primera lección de cada curso y una llamada, una sola vez, en cualquier lección (también las bloqueadas). Pide email confirmado y test de nivel. Una llamada de menos de 30 s no la gasta.
 - **Pro** (14,99 €/mes o 119 €/año): todos los cursos y 40 min al mes, contados desde el día del alta. No se acumulan. Con 1 minuto o más se puede llamar, y la llamada se deja terminar.
 - **Recarga** (9,99 €): 30 min que no caducan. Solo se gastan cuando se acaban los del mes, y solo con Pro activo.
+- **Pack «Entrevista en 7 días»** (19 €, pago único, sin Pro): el curso de inglés para entrevistas y 45 min de llamadas, sin caducidad. Los minutos se guardan con `source = course`, que funcionan sin plan; las recargas (`topup`) siguen necesitando Pro. Con un plan activo no se vende.
+- **Lo que se enseña**: precios y minutos, nunca un «coste de IA» en euros.
 - **Equipo** (`entitlement = team`): sin tope mensual. Los cursos privados tampoco gastan minutos.
 - **Curso a medida**: al entregarlo, `scripts/pedidos.mjs` da un mes de Pro (o 40 min extra a quien ya lo tiene).
 - El límite de 10 llamadas al día sigue para todos.
@@ -14,7 +16,7 @@ Suscripción con minutos de llamadas. Cerrada mientras no estén `PRO_OPEN=1`, `
 ## Piezas
 | Archivo | Qué hace |
 |---|---|
-| `src/lib/plans.ts` | Precios y minutos que se muestran. El importe cobrado es el de Stripe (`pro_mensual`, `pro_anual`, `recarga_30`) |
+| `src/lib/plans.ts` | Precios y minutos que se muestran. El importe cobrado es el de Stripe (`pro_mensual`, `pro_anual`, `recarga_30`, `pack_entrevista`) |
 | `src/lib/billing.ts` | Compra, portal y copia de la suscripción a nuestra tabla |
 | `src/lib/practice-usage.ts` | Minutos que quedan. Cierra las llamadas abandonadas con la duración real de ElevenLabs |
 | `src/app/api/v1/webhooks/stripe` | Avisos de Stripe |

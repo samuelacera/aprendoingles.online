@@ -7,10 +7,18 @@ export const PRO_MINUTES = 40;
 export const TOPUP_MINUTES = 30;
 export const FREE_CALL_MINUTES = 5;
 
+/** One course plus call minutes, paid once, for whoever has an interview soon. */
+export const INTERVIEW_PACK = {
+  name: "Entrevista en 7 días",
+  courseSlug: "ingles-para-entrevistas-de-trabajo",
+  minutes: 45,
+} as const;
+
 export const PRICES = {
   monthly: { lookupKey: "pro_mensual", eur: 14.99 },
   annual: { lookupKey: "pro_anual", eur: 119 },
   topup: { lookupKey: "recarga_30", eur: 9.99 },
+  interview: { lookupKey: "pack_entrevista", eur: 19 },
 } as const;
 
 export type Purchase = keyof typeof PRICES;

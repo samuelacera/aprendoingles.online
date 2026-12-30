@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export const OPTIONS = apiOptions;
 
 /**
- * POST /api/v1/billing/checkout  { purchase: "monthly" | "annual" | "topup" }
+ * POST /api/v1/billing/checkout  { purchase: "monthly" | "annual" | "topup" | "interview" }
  *  → { url } of the Stripe Checkout page.
  *
  * Nothing is granted here: access and minutes arrive with the webhook.

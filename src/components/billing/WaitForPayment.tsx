@@ -22,7 +22,7 @@ export default function WaitForPayment() {
   return (
     <p role="status" className="text-sm text-foreground/70">
       {tries < TRIES
-        ? "Pago recibido. Estamos activando tu plan…"
+        ? "Pago recibido. Estamos activando tu compra…"
         : "Tu pago está hecho, pero la activación está tardando. Recarga la página en unos minutos."}
     </p>
   );

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { addTopup, syncSubscription } from "@/lib/billing";
+import { addInterviewPack, addTopup, syncSubscription } from "@/lib/billing";
 import { dueDate, notifyTeam, validStripeSignature } from "@/lib/course-requests";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -8,9 +8,10 @@ export const dynamic = "force-dynamic";
 /**
  * POST /api/v1/webhooks/stripe
  *
- * Three kinds of purchase arrive here:
+ * Four kinds of purchase arrive here:
  *   Pro           customer.subscription.created / updated / deleted
  *   top-up        checkout.session.completed with metadata.kind = "topup"
+ *   pack          the same, with metadata.kind = "pack"
  *   on demand     metadata.request_id: checkout.session.completed / expired
  *                 and payment_intent.canceled
  *
@@ -38,6 +39,12 @@ export async function POST(request: Request) {
       obj.payment_status === "paid"
     ) {
       await addTopup(obj.metadata.user_id, obj.id);
+    } else if (
+      event.type === "checkout.session.completed" &&
+      obj.metadata?.kind === "pack" &&
+      obj.payment_status === "paid"
+    ) {
+      await addInterviewPack(obj.metadata.user_id, obj.id);
     }
   } catch (e) {
     console.error("[stripe]", event.type, e);

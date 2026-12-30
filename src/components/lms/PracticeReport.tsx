@@ -1,6 +1,5 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ANALYSIS_EUR, HINT_EUR, euros, voiceCost } from "@/lib/practice-cost";
 import {
   ORDER,
   SCORE_LABELS,
@@ -12,7 +11,6 @@ import {
   type Report,
 } from "@/lib/practice-report";
 import type { PracticeSessionView } from "@/lib/practice-session";
-import CostNote from "./CostNote";
 import { DoneMark } from "./LessonDone";
 
 const WHEN = new Intl.DateTimeFormat("es-ES", {
@@ -38,18 +36,14 @@ function headline(goalAchieved: boolean | null, pts: number, total: number) {
 export default function PracticeReport({
   session,
   report,
-  showCost,
 }: {
   session: PracticeSessionView;
   report: Report;
-  showCost: boolean;
 }) {
-  const { practice, previousSteps, courseSlug, lessonSlug, lessonDone, nextLesson, hintsUsed } = session;
+  const { practice, previousSteps, courseSlug, lessonSlug, lessonDone, nextLesson } = session;
   const w = wordsFor(practice.inPerson);
   const f = report.feedback;
   const secs = Math.round(report.durationSeconds ?? 0);
-  const callCost = voiceCost(secs);
-  const hintsCost = hintsUsed * HINT_EUR;
   const used = new Set((f?.phrases_used ?? []).map((p) => p.trim().toLowerCase()));
   const steps = f?.steps ?? [];
   const improved = previousSteps?.length === steps.length && points(steps) > points(previousSteps);
@@ -253,14 +247,10 @@ export default function PracticeReport({
         )}
       </div>
 
-      {showCost && (
-        <div className="mt-6">
-          <CostNote>
-            Esta {w.noun} de {Math.floor(secs / 60)} min {secs % 60} s ha costado {euros(callCost)}
-            {hintsUsed > 0 && <>, las {hintsUsed} rondas de ideas {euros(hintsCost)}</>} y su análisis, {euros(ANALYSIS_EUR)}:{" "}
-            <strong className="text-foreground">{euros(callCost + hintsCost + ANALYSIS_EUR)}</strong> en total.
-          </CostNote>
-        </div>
+      {secs > 0 && (
+        <p className="mt-6 text-sm text-foreground/60">
+          Has practicado {Math.floor(secs / 60)} min {secs % 60} s.
+        </p>
       )}
     </article>
   );

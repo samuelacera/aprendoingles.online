@@ -23,7 +23,7 @@ import { courseLevel, levelLabel } from "@/lib/course-levels";
 import { requestMode } from "@/lib/course-leads";
 import { REQUEST_PRICE_EUR, suggestedLevel } from "@/lib/course-requests";
 import { proOpen } from "@/lib/billing";
-import { PRICES, PRO_MINUTES, price as formatPrice } from "@/lib/plans";
+import { INTERVIEW_PACK, PRICES, PRO_MINUTES, price as formatPrice } from "@/lib/plans";
 import CoursePath, { PathBar } from "@/components/lms/CoursePath";
 import { hasPath } from "@/lib/course-path";
 import CourseCelebrities from "@/components/CourseCelebrities";
@@ -298,6 +298,14 @@ export default async function CoursePage({
                     </p>
                     <ContinueButton courseSlug={slug} lessons={titles} />
                     <EnrollButton courseSlug={slug} courseName={course.h1} free={hasFree} pro={pro} />
+                    {pro && slug === INTERVIEW_PACK.courseSlug && (
+                      <Link
+                        href="/precios#entrevista"
+                        className="mt-3 block rounded-lg border border-line px-4 py-3 text-center text-sm font-semibold transition hover:border-gold/50"
+                      >
+                        Solo este curso y {INTERVIEW_PACK.minutes} min de llamadas, {formatPrice(PRICES.interview.eur)}
+                      </Link>
+                    )}
                     <div className="mt-6 space-y-3 text-sm text-foreground/50">
                       {(pro
                         ? ["Primera lección gratis", `${PRO_MINUTES} minutos de llamadas al mes`, "Cancelas cuando quieras"]

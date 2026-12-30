@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import PracticeGrading from "@/components/lms/PracticeGrading";
 import PracticeReport from "@/components/lms/PracticeReport";
-import { proOpen } from "@/lib/billing";
 import { getPracticeSession } from "@/lib/practice-session";
 import { createClient } from "@/lib/supabase/server";
 
@@ -25,7 +24,7 @@ export default async function PracticePage({ params }: { params: Promise<{ id: s
     <div className="min-h-screen bg-background text-foreground">
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
         {session.report ? (
-          <PracticeReport session={session} report={session.report} showCost={!proOpen()} />
+          <PracticeReport session={session} report={session.report} />
         ) : (
           <PracticeGrading
             id={id}

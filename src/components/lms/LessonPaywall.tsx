@@ -1,6 +1,6 @@
 import Link from "next/link";
 import EnrollButton from "./EnrollButton";
-import { PRICES, PRO_MINUTES, price as formatPrice } from "@/lib/plans";
+import { INTERVIEW_PACK, PRICES, PRO_MINUTES, price as formatPrice } from "@/lib/plans";
 
 interface LessonPaywallProps {
   courseSlug: string;
@@ -54,6 +54,14 @@ export default function LessonPaywall({
             >
               Ver Pro
             </Link>
+            {courseSlug === INTERVIEW_PACK.courseSlug && (
+              <Link
+                href="/precios#entrevista"
+                className="block w-full rounded-lg border border-line py-3 text-center font-semibold transition-colors hover:border-gold/50"
+              >
+                Solo este curso, {formatPrice(PRICES.interview.eur)}
+              </Link>
+            )}
             {!loggedIn && (
               <p className="text-sm text-foreground/50">
                 ¿Ya lo tienes?{" "}

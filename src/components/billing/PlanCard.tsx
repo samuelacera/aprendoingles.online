@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { User } from "@supabase/supabase-js";
 import { getSubscription } from "@/lib/billing";
 import { getPracticeUsage } from "@/lib/practice-usage";
-import { PRICES, TOPUP_MINUTES, price } from "@/lib/plans";
+import { INTERVIEW_PACK, PRICES, TOPUP_MINUTES, price } from "@/lib/plans";
 import BillingButton from "./BillingButton";
 import WaitForPayment from "./WaitForPayment";
 
@@ -23,6 +23,8 @@ export default async function PlanCard({ user, paid }: { user: User; paid?: stri
             ? `Pro${sub?.store === "stripe" ? (sub.plan === "annual" ? " anual" : " mensual") : ""}`
             : usage.plan === "team"
               ? "Equipo"
+              : usage.plan === "pack"
+                ? INTERVIEW_PACK.name
               : "Gratis"}
         </h3>
         {pro && sub?.current_period_end && (
@@ -32,7 +34,7 @@ export default async function PlanCard({ user, paid }: { user: User; paid?: stri
         )}
       </div>
 
-      {paid === "pro" && !pro && (
+      {((paid === "pro" && !pro) || (paid === "pack" && usage.plan === "free")) && (
         <div className="mt-3">
           <WaitForPayment />
         </div>
@@ -90,7 +92,29 @@ export default async function PlanCard({ user, paid }: { user: User; paid?: stri
         <p className="mt-2 text-sm text-foreground/60">Todos los cursos y llamadas sin límite mensual.</p>
       )}
 
-      {usage.plan === "free" && paid !== "pro" && (
+      {usage.plan === "pack" && (
+        <>
+          <p className="mt-5 text-sm">
+            <strong className="text-2xl">{minutes(usage.remaining!)}</strong> minutos de llamadas disponibles. No caducan.
+          </p>
+          <div className="mt-5 grid gap-3 sm:grid-cols-2">
+            <Link
+              href={`/cursos/${INTERVIEW_PACK.courseSlug}`}
+              className="rounded-lg bg-gold px-5 py-3 text-center font-semibold text-ink transition hover:bg-gold-light"
+            >
+              Preparar mi entrevista
+            </Link>
+            <Link
+              href="/precios"
+              className="rounded-lg border border-line px-5 py-3 text-center font-semibold transition hover:border-gold/50"
+            >
+              Ver Pro
+            </Link>
+          </div>
+        </>
+      )}
+
+      {usage.plan === "free" && paid !== "pro" && paid !== "pack" && (
         <>
           <p className="mt-2 text-sm text-foreground/60">
             {usage.needs === "pro"

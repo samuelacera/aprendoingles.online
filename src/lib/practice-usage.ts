@@ -11,10 +11,11 @@ import { PRO_MINUTES } from "@/lib/plans";
  *
  *   team  no monthly limit (accounts of the team), only the daily one
  *   pro   PRO_MINUTES a month, then the extra minutes they own
+ *   pack  no plan, but minutes that came with a course (interview pack)
  *   free  one call, once, after confirming the email and taking the level test
  */
 export interface PracticeUsage {
-  plan: "free" | "pro" | "team";
+  plan: "free" | "pack" | "pro" | "team";
   /** Seconds left; null = no limit. */
   remaining: number | null;
   /** Pro only. */
@@ -93,6 +94,9 @@ export async function getPracticeUsage(user: User, exceptSession?: string): Prom
     };
   }
 
+  const pack = await packSeconds(user.id, exceptSession);
+  if (pack >= MIN_SECONDS_TO_CALL) return { plan: "pack", remaining: pack, extra: pack, needs: null };
+
   const [calls, profile] = await Promise.all([
     admin
       .from("practice_sessions")
@@ -120,9 +124,37 @@ export async function getPracticeUsage(user: User, exceptSession?: string): Prom
   };
 }
 
+/**
+ * Minutes that came with a course and work without a plan. Top-ups don't:
+ * they need Pro, so what was already used is taken from them first.
+ */
+async function packSeconds(userId: string, exceptSession?: string) {
+  const admin = createAdminClient();
+  const { data: credits, error } = await admin.from("practice_credits").select("seconds, source").eq("user_id", userId);
+  if (error) throw error;
+  const fromCourses = sum(credits.filter((c) => c.source === "course").map((c) => c.seconds));
+  if (!fromCourses) return 0;
+
+  const { data: calls, error: callsError } = await admin
+    .from("practice_sessions")
+    .select("id, duration_seconds, topup_seconds")
+    .eq("user_id", userId)
+    .neq("status", "failed")
+    .or("topup_seconds.gt.0,duration_seconds.is.null");
+  if (callsError) throw callsError;
+  // A call without duration is still open: count it whole meanwhile.
+  const used = sum(
+    calls
+      .filter((c) => c.id !== exceptSession)
+      .map((c) => (c.duration_seconds === null ? MAX_CALL_SECONDS : c.topup_seconds)),
+  );
+  return Math.max(0, Math.min(fromCourses, sum(credits.map((c) => c.seconds)) - used));
+}
+
 /** Seconds of this call that come out of the learner's extra minutes. */
 export async function extraSecondsFor(user: User, sessionId: string, duration: number) {
   const usage = await getPracticeUsage(user, sessionId);
+  if (usage.plan === "pack") return Math.min(usage.extra!, duration);
   if (usage.plan !== "pro") return 0;
   const monthlyLeft = usage.monthly!.included - usage.monthly!.used;
   return Math.min(usage.extra!, Math.max(0, duration - monthlyLeft));

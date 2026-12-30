@@ -13,9 +13,6 @@ interface Props {
   practice: SanityPracticeBrief;
   speaking: boolean;
   remaining: number;
-  /** AI cost so far, already formatted; null = not shown. */
-  cost: string | null;
-  noun: string;
   endLabel: string;
   done: ReadonlySet<number>;
   guided: boolean;
@@ -37,8 +34,6 @@ export default function CallScreen({
   practice,
   speaking,
   remaining,
-  cost,
-  noun,
   endLabel,
   done,
   guided,
@@ -67,14 +62,6 @@ export default function CallScreen({
           <p className="text-sm text-foreground/60">{speaking ? "Está hablando…" : "Te escucha"}</p>
         </div>
         <div className="flex shrink-0 flex-col items-end gap-1 sm:flex-row sm:items-center sm:gap-3">
-          {cost && (
-            <p
-              className="rounded-full border border-gold/40 px-2.5 py-0.5 font-mono text-xs font-bold tabular-nums text-gold max-sm:order-2"
-              aria-label={`Coste de IA de esta ${noun}`}
-            >
-              IA: {cost}
-            </p>
-          )}
           <p className={`font-mono text-lg tabular-nums ${remaining < 30 ? "text-red-500" : "text-foreground/70"}`}>
             {formatClock(remaining)}
           </p>

@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import BillingButton from "@/components/billing/BillingButton";
 import PlanPicker from "@/components/billing/PlanPicker";
 import { proOpen } from "@/lib/billing";
 import { testPayments } from "@/lib/stripe";
-import { FREE_CALL_MINUTES, PRICES, PRO_MINUTES, TOPUP_MINUTES, price } from "@/lib/plans";
+import { FREE_CALL_MINUTES, INTERVIEW_PACK, PRICES, PRO_MINUTES, TOPUP_MINUTES, price } from "@/lib/plans";
 
 export const metadata: Metadata = {
   title: "Precios de aprendoinglés Pro",
@@ -22,6 +23,12 @@ const PRO = [
   `${PRO_MINUTES} minutos de llamadas al mes, unas ${PRO_MINUTES / FREE_CALL_MINUTES} llamadas completas`,
   "Tras cada llamada, qué has conseguido y qué decir mejor",
   `Recargas de ${TOPUP_MINUTES} minutos por ${price(PRICES.topup.eur)}, que no caducan`,
+];
+const PACK = [
+  "El curso de inglés para entrevistas completo: 8 lecciones",
+  `${INTERVIEW_PACK.minutes} minutos de llamadas con entrevistadores, unas ${INTERVIEW_PACK.minutes / FREE_CALL_MINUTES} completas`,
+  "Tras cada llamada, qué has conseguido y qué decir mejor",
+  "Un solo pago: ni el curso ni los minutos caducan",
 ];
 const QUESTIONS = [
   {
@@ -93,6 +100,32 @@ export default function PricingPage() {
             >
               Empezar por el test
             </Link>
+          </div>
+        </div>
+
+        <div
+          id="entrevista"
+          className="mt-6 grid scroll-mt-24 gap-6 rounded-2xl border border-line bg-surface p-5 sm:p-8 md:grid-cols-5 md:items-center"
+        >
+          <div className="md:col-span-3">
+            <h2 className="font-display text-2xl font-semibold">{INTERVIEW_PACK.name}</h2>
+            <p className="mt-2 text-foreground/70">
+              ¿Tienes una entrevista en inglés a la vista? Una lección y una llamada al día, y llegas con las respuestas
+              ensayadas en voz alta.
+            </p>
+            <div className="mt-5">
+              <List items={PACK} />
+            </div>
+          </div>
+          <div className="md:col-span-2">
+            <p className="mb-4 font-display text-3xl font-bold">
+              {price(PRICES.interview.eur)}{" "}
+              <span className="font-sans text-sm font-normal text-foreground/60">pago único</span>
+            </p>
+            <BillingButton action="interview" secondary>
+              Preparar mi entrevista
+            </BillingButton>
+            <p className="mt-3 text-xs text-foreground/60">IVA incluido. Sin suscripción.</p>
           </div>
         </div>
 
