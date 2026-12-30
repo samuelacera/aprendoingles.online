@@ -1,0 +1,43 @@
+{
+  "course": "ingles-para-ventas",
+  "lesson": "negociar-condiciones",
+  "source": "Vimeo (cuenta de Samuel), subidos el 30-12-2026",
+  "chapters": [
+    {
+      "key": "cap-01",
+      "title": "Tres veces que sí",
+      "platform": "vimeo",
+      "url": "https://player.vimeo.com/video/1258718346",
+      "durationSeconds": 90,
+      "thumbnail": "https://i.vimeocdn.com/video/2242995145-86e7381f6f34b02d8eec69e61e332819df68eaf7ac3d765a5ea833a49cf7cdc8-d_640x360?region=us",
+      "summary": "Oliver pide tres cosas y Nerea le da las tres. Concession y win-win."
+    },
+    {
+      "key": "cap-02",
+      "title": "El poder de «if»",
+      "platform": "vimeo",
+      "url": "https://player.vimeo.com/video/1258718351",
+      "durationSeconds": 99,
+      "thumbnail": "https://i.vimeocdn.com/video/2242995158-4d28f04e240febe1b67026c6c340075856556dfeeb812b59d931c464c1ccda8e-d_640x360?region=us",
+      "summary": "Nada se da sin pedir algo a cambio. Terms, BATNA, leverage y to counter."
+    },
+    {
+      "key": "cap-03",
+      "title": "Dilo en voz alta",
+      "platform": "vimeo",
+      "url": "https://player.vimeo.com/video/1258718353",
+      "durationSeconds": 142,
+      "thumbnail": "https://i.vimeocdn.com/video/2242995176-8e592f554410ac8477f4711d0c8dcd172c3ba73cc42aeba5d42d78b3bafdd40a-d_640x360?region=us",
+      "summary": "Laboratorio de pronunciación: cuatro palabras y cinco frases para negociar, con pausa para repetir."
+    },
+    {
+      "key": "cap-04",
+      "title": "El paquete",
+      "platform": "vimeo",
+      "url": "https://player.vimeo.com/video/1258718362",
+      "durationSeconds": 142,
+      "thumbnail": "https://i.vimeocdn.com/video/2242995184-af8bf74bd3da9a8abf759d7ab2f620c262771ac8f09d597bc05ea901c79ce91a-d_640x360?region=us",
+      "summary": "Doce pagos y formación a cambio de un contrato de un año, sin tocar el precio. Test de tres preguntas y reto."
+    }
+  ]
+}

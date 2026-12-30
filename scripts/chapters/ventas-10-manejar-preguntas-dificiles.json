@@ -1,0 +1,43 @@
+{
+  "course": "ingles-para-ventas",
+  "lesson": "manejar-preguntas-dificiles",
+  "source": "Vimeo (cuenta de Samuel), subidos el 30-12-2026",
+  "chapters": [
+    {
+      "key": "cap-01",
+      "title": "Un sí de más",
+      "platform": "vimeo",
+      "url": "https://player.vimeo.com/video/1258718232",
+      "durationSeconds": 103,
+      "thumbnail": "https://i.vimeocdn.com/video/2242994975-1214d31260ba8688aa57555af05f5a92df18301f68882173b720445aa32837cd-d_640x360?region=us",
+      "summary": "Nerea promete una función que no existe. Curveball y to deflect."
+    },
+    {
+      "key": "cap-02",
+      "title": "Tres salidas dignas",
+      "platform": "vimeo",
+      "url": "https://player.vimeo.com/video/1258718238",
+      "durationSeconds": 91,
+      "thumbnail": "https://i.vimeocdn.com/video/2242994995-d6a2ab976bde6c179f88c2fff8f80ccd203cb2858260334d89e551a87fdce6e7-d_640x360?region=us",
+      "summary": "Ganar tiempo, decir la verdad u ofrecer una alternativa. To buy time, to park a question y workaround."
+    },
+    {
+      "key": "cap-03",
+      "title": "Dilo en voz alta",
+      "platform": "vimeo",
+      "url": "https://player.vimeo.com/video/1258718244",
+      "durationSeconds": 137,
+      "thumbnail": "https://i.vimeocdn.com/video/2242995013-3ea3983918d08b9eaaa8b1855ddde5f2faa8653394d45fdaf021d35a7e798e47-d_640x360?region=us",
+      "summary": "Laboratorio de pronunciación: cuatro palabras y cinco frases para salir del apuro, con pausa para repetir."
+    },
+    {
+      "key": "cap-04",
+      "title": "Desdecirse",
+      "platform": "vimeo",
+      "url": "https://player.vimeo.com/video/1258718253",
+      "durationSeconds": 143,
+      "thumbnail": "https://i.vimeocdn.com/video/2242995038-f0b45c2b01245dbe35a46dc957d34e0d560c8587f5dcbb785326eef905b1eaff-d_640x360?region=us",
+      "summary": "Nerea lo reconoce y manda la respuesta al día siguiente. Test de tres preguntas y reto."
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "course": "ingles-para-ventas",
+  "lesson": "estructurar-demo-producto",
+  "source": "Vimeo (cuenta de Samuel), subidos el 30-12-2026",
+  "chapters": [
+    {
+      "key": "cap-01",
+      "title": "Treinta y cuatro pantallas",
+      "platform": "vimeo",
+      "url": "https://player.vimeo.com/video/1258718134",
+      "durationSeconds": 99,
+      "thumbnail": "https://i.vimeocdn.com/video/2242994765-84d6c36f41fff53ce6bf6328eb0e3be186ab3c105f2af801b08dc69766a7caaa-d_640x360?region=us",
+      "summary": "Nerea enseña treinta y cuatro pantallas mientras Claire mira el móvil. Walkthrough, feature y benefit."
+    },
+    {
+      "key": "cap-02",
+      "title": "Tres pantallas",
+      "platform": "vimeo",
+      "url": "https://player.vimeo.com/video/1258718144",
+      "durationSeconds": 103,
+      "thumbnail": "https://i.vimeocdn.com/video/2242994780-748a3852895b7155b8cfc71983c1f62cbf8d520785f53077c85685d33ef9437f-d_640x360?region=us",
+      "summary": "La demo que funciona: recap, agenda, un use case y next steps."
+    },
+    {
+      "key": "cap-03",
+      "title": "Dilo en voz alta",
+      "platform": "vimeo",
+      "url": "https://player.vimeo.com/video/1258718154",
+      "durationSeconds": 141,
+      "thumbnail": "https://i.vimeocdn.com/video/2242994796-a8d20de462d696f8a5ac57dbd746da88a26c51a81eebcd9b59002db54897ac03-d_640x360?region=us",
+      "summary": "Laboratorio de pronunciación: cuatro palabras y cinco frases para una demo, con pausa para repetir."
+    },
+    {
+      "key": "cap-04",
+      "title": "Un lunes en Leeds",
+      "platform": "vimeo",
+      "url": "https://player.vimeo.com/video/1258718157",
+      "durationSeconds": 139,
+      "thumbnail": "https://i.vimeocdn.com/video/2242994810-384b1bed596f620d511c8b34101f6394a842bd7f3ccebc7ecba965f1df99b1f7-d_640x360?region=us",
+      "summary": "La demo, otra vez, con una mañana real de Leeds. Test de tres preguntas y reto."
+    }
+  ]
+}

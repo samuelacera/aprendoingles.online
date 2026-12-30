@@ -1,0 +1,43 @@
+{
+  "course": "ingles-para-ventas",
+  "lesson": "cualificar-oportunidades",
+  "source": "Vimeo (cuenta de Samuel), subidos el 30-12-2026",
+  "chapters": [
+    {
+      "key": "cap-01",
+      "title": "Casi cerrado",
+      "platform": "vimeo",
+      "url": "https://player.vimeo.com/video/1258718111",
+      "durationSeconds": 101,
+      "thumbnail": "https://i.vimeocdn.com/video/2242994700-ab95636cbb206bf7471c9891a81c9a6253254afe7c3b15c10950deb5fdaa8356-d_640x360?region=us",
+      "summary": "Nerea da por hecho que Claire firma. Pipeline, qualified lead y to disqualify."
+    },
+    {
+      "key": "cap-02",
+      "title": "La sala donde no estás",
+      "platform": "vimeo",
+      "url": "https://player.vimeo.com/video/1258718115",
+      "durationSeconds": 103,
+      "thumbnail": "https://i.vimeocdn.com/video/2242994717-e81b44476a6b5fe8f5182543c7d5e9a9928cae59f0fbfe8d9cc4dc606ddaa675-d_640x360?region=us",
+      "summary": "Quién decide cuando tú no estás delante. Buying committee, business case y deal-breaker."
+    },
+    {
+      "key": "cap-03",
+      "title": "Dilo en voz alta",
+      "platform": "vimeo",
+      "url": "https://player.vimeo.com/video/1258718126",
+      "durationSeconds": 136,
+      "thumbnail": "https://i.vimeocdn.com/video/2242994738-4d6e1674c01f17fb81d72cd6882b9b5f1ac3c5d2eb3d8cc012cb1707dcfcef10-d_640x360?region=us",
+      "summary": "Laboratorio de pronunciación: cuatro palabras y cinco frases para cualificar, con pausa para repetir."
+    },
+    {
+      "key": "cap-04",
+      "title": "Aparece Oliver",
+      "platform": "vimeo",
+      "url": "https://player.vimeo.com/video/1258718130",
+      "durationSeconds": 139,
+      "thumbnail": "https://i.vimeocdn.com/video/2242994757-68af7253c77aec5d3d6c9ece884a66990f64b209b33eea84021b07328cfc655e-d_640x360?region=us",
+      "summary": "Nerea pregunta por el proceso y aparece Oliver, de finanzas. Test de tres preguntas y reto."
+    }
+  ]
+}

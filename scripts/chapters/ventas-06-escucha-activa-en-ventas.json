@@ -1,0 +1,43 @@
+{
+  "course": "ingles-para-ventas",
+  "lesson": "escucha-activa-en-ventas",
+  "source": "Vimeo (cuenta de Samuel), subidos el 30-12-2026",
+  "chapters": [
+    {
+      "key": "cap-01",
+      "title": "Lo dijo dos veces",
+      "platform": "vimeo",
+      "url": "https://player.vimeo.com/video/1258718079",
+      "durationSeconds": 100,
+      "thumbnail": "https://i.vimeocdn.com/video/2242994627-5e80c6f8843032b19d52f14cec8e31f93616a5b389c7f3baba2b9aa086487126-d_640x360?region=us",
+      "summary": "Nerea repasa la grabación: Claire lo dijo dos veces y ella no lo oyó. Active listening y talk-to-listen ratio."
+    },
+    {
+      "key": "cap-02",
+      "title": "Cuatro herramientas",
+      "platform": "vimeo",
+      "url": "https://player.vimeo.com/video/1258718086",
+      "durationSeconds": 93,
+      "thumbnail": "https://i.vimeocdn.com/video/2242994647-c6c387a8b97ef5f66a910c55540b6db3ef02376bb4a673c20c67700cc074d7c2-d_640x360?region=us",
+      "summary": "Repetir, profundizar, reconocer y parafrasear: to mirror, to probe, to acknowledge y to paraphrase."
+    },
+    {
+      "key": "cap-03",
+      "title": "Dilo en voz alta",
+      "platform": "vimeo",
+      "url": "https://player.vimeo.com/video/1258718100",
+      "durationSeconds": 137,
+      "thumbnail": "https://i.vimeocdn.com/video/2242994661-cc0c92ccc71538fb620fa7b878fb7150bc01f397bfaa2f07940642406b21f80f-d_640x360?region=us",
+      "summary": "Laboratorio de pronunciación: cuatro palabras y cinco frases para escuchar mejor, con pausa para repetir."
+    },
+    {
+      "key": "cap-04",
+      "title": "Lo que de verdad pasa en Leeds",
+      "platform": "vimeo",
+      "url": "https://player.vimeo.com/video/1258718109",
+      "durationSeconds": 139,
+      "thumbnail": "https://i.vimeocdn.com/video/2242994674-f31a973c9858a8bd9a8fe64915039d3e166f324e7654b57a608a759902c34e91-d_640x360?region=us",
+      "summary": "Una llamada para confirmar lo entendido, y aparece el problema real. Test de tres preguntas y reto."
+    }
+  ]
+}

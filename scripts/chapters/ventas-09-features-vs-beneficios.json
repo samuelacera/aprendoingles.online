@@ -1,0 +1,43 @@
+{
+  "course": "ingles-para-ventas",
+  "lesson": "features-vs-beneficios",
+  "source": "Vimeo (cuenta de Samuel), subidos el 30-12-2026",
+  "chapters": [
+    {
+      "key": "cap-01",
+      "title": "¿Y qué?",
+      "platform": "vimeo",
+      "url": "https://player.vimeo.com/video/1258718210",
+      "durationSeconds": 92,
+      "thumbnail": "https://i.vimeocdn.com/video/2242994821-d3f7d3cfd3eb718233e87db02ccee5a6b11f138ce2fb169b0c4ca684167370b0-d_640x360?region=us",
+      "summary": "«Algoritmo dinámico multiparada». La diferencia entre feature y benefit, por las malas."
+    },
+    {
+      "key": "cap-02",
+      "title": "Las dos palabras mágicas",
+      "platform": "vimeo",
+      "url": "https://player.vimeo.com/video/1258718213",
+      "durationSeconds": 93,
+      "thumbnail": "https://i.vimeocdn.com/video/2242994844-db9c777555b8b17ff5adf81815e821347086fa82d092c1c2634ab031ae870cd2-d_640x360?region=us",
+      "summary": "De la característica al resultado con «which means» y «so that». Outcome y ROI."
+    },
+    {
+      "key": "cap-03",
+      "title": "Dilo en voz alta",
+      "platform": "vimeo",
+      "url": "https://player.vimeo.com/video/1258718219",
+      "durationSeconds": 145,
+      "thumbnail": "https://i.vimeocdn.com/video/2242994863-e13ddc7da7d05421ac1a3ca4a136020ae57ea6baeeb4e64f98eb218e4ae9b371-d_640x360?region=us",
+      "summary": "Laboratorio de pronunciación: cuatro términos y cinco frases de beneficios, con pausa para repetir."
+    },
+    {
+      "key": "cap-04",
+      "title": "La traducción",
+      "platform": "vimeo",
+      "url": "https://player.vimeo.com/video/1258718225",
+      "durationSeconds": 144,
+      "thumbnail": "https://i.vimeocdn.com/video/2242994874-8d0f94dbaeb28c698340184237cad22229fc32eaeaf0b69124ae54be0af68e11-d_640x360?region=us",
+      "summary": "Nerea traduce tres pantallas a tiempo ganado. Test de tres preguntas y reto."
+    }
+  ]
+}

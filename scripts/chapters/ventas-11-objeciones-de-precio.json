@@ -1,0 +1,43 @@
+{
+  "course": "ingles-para-ventas",
+  "lesson": "objeciones-de-precio",
+  "source": "Vimeo (cuenta de Samuel), subidos el 30-12-2026",
+  "chapters": [
+    {
+      "key": "cap-01",
+      "title": "Tres descuentos en cuatro segundos",
+      "platform": "vimeo",
+      "url": "https://player.vimeo.com/video/1258718258",
+      "durationSeconds": 98,
+      "thumbnail": "https://i.vimeocdn.com/video/2242995047-e5ea6fbc58bcdb751473425ad4ab637816a1ad356d06c0f07b0131e461322210-d_640x360?region=us",
+      "summary": "Nerea baja el precio antes de que se lo pidan. Discount y sticker shock."
+    },
+    {
+      "key": "cap-02",
+      "title": "Lo que cuesta no hacer nada",
+      "platform": "vimeo",
+      "url": "https://player.vimeo.com/video/1258718263",
+      "durationSeconds": 109,
+      "thumbnail": "https://i.vimeocdn.com/video/2242995060-bc0b516b0d83a2b8fec94cc847d093ce1fe7f23161d4a3d5798c7ee901b368e1-d_640x360?region=us",
+      "summary": "¿Es el precio o es el momento? To anchor, to reframe y TCO."
+    },
+    {
+      "key": "cap-03",
+      "title": "Dilo en voz alta",
+      "platform": "vimeo",
+      "url": "https://player.vimeo.com/video/1258718272",
+      "durationSeconds": 137,
+      "thumbnail": "https://i.vimeocdn.com/video/2242995069-30734b0548698c56625c56b03f545cd5871e192aa0ba5764b1a7948740a4bd8c-d_640x360?region=us",
+      "summary": "Laboratorio de pronunciación: cuatro palabras y cinco frases para defender el precio, con pausa para repetir."
+    },
+    {
+      "key": "cap-04",
+      "title": "La eme larga",
+      "platform": "vimeo",
+      "url": "https://player.vimeo.com/video/1258718278",
+      "durationSeconds": 144,
+      "thumbnail": "https://i.vimeocdn.com/video/2242995073-343a1491fe4c3ac6e61c19c5cd67633bff550fc1c56cbaa1af9c318c97e65319-d_640x360?region=us",
+      "summary": "Nerea compara el precio con las dos horas de cada mañana. Test de tres preguntas y reto."
+    }
+  ]
+}

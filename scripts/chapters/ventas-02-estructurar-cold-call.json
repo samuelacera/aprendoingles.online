@@ -1,0 +1,43 @@
+{
+  "course": "ingles-para-ventas",
+  "lesson": "estructurar-cold-call",
+  "source": "Vimeo (cuenta de Samuel), subidos el 30-12-2026",
+  "chapters": [
+    {
+      "key": "cap-01",
+      "title": "Once segundos",
+      "platform": "vimeo",
+      "url": "https://player.vimeo.com/video/1258717938",
+      "durationSeconds": 116,
+      "thumbnail": "https://i.vimeocdn.com/video/2242994410-c19f309cbece0ed3a17666aa8337264a85ef8884e8bf4309c5cb556826ccd34d-d_640x360?region=us",
+      "summary": "Nerea suelta el pitch de un tirón y Claire cuelga a los once segundos. Pitch y objection."
+    },
+    {
+      "key": "cap-02",
+      "title": "Cuatro líneas en un pósit",
+      "platform": "vimeo",
+      "url": "https://player.vimeo.com/video/1258717945",
+      "durationSeconds": 106,
+      "thumbnail": "https://i.vimeocdn.com/video/2242994420-4d073f079accb7a19fb50e3e45783a49f0281bbd1108932fda15b08c66a1b503-d_640x360?region=us",
+      "summary": "El guion de una llamada en frío: opener, motivo, pain point y next step."
+    },
+    {
+      "key": "cap-03",
+      "title": "Dilo en voz alta",
+      "platform": "vimeo",
+      "url": "https://player.vimeo.com/video/1258717950",
+      "durationSeconds": 135,
+      "thumbnail": "https://i.vimeocdn.com/video/2242994436-a7c7768d82bef9138d8799b29818b754689e0e7eba775658ff0397597629a8fd-d_640x360?region=us",
+      "summary": "Laboratorio de pronunciación: cuatro palabras y cinco frases del cold call, con pausa para repetir."
+    },
+    {
+      "key": "cap-04",
+      "title": "Cuarenta segundos",
+      "platform": "vimeo",
+      "url": "https://player.vimeo.com/video/1258717959",
+      "durationSeconds": 145,
+      "thumbnail": "https://i.vimeocdn.com/video/2242994452-4545a07d5cb29336bf645874182e261f5be5f95bd11ef5c6321019a9afc12f10-d_640x360?region=us",
+      "summary": "La segunda llamada dura cuarenta segundos y acaba en «call me Thursday». Test de tres preguntas y reto."
+    }
+  ]
+}

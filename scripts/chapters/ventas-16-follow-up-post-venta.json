@@ -1,0 +1,43 @@
+{
+  "course": "ingles-para-ventas",
+  "lesson": "follow-up-post-venta",
+  "source": "Vimeo (cuenta de Samuel), subidos el 30-12-2026",
+  "chapters": [
+    {
+      "key": "cap-01",
+      "title": "¿Te acuerdas de mí?",
+      "platform": "vimeo",
+      "url": "https://player.vimeo.com/video/1258718426",
+      "durationSeconds": 94,
+      "thumbnail": "https://i.vimeocdn.com/video/2242995300-5b51797d33431e21598b2fba0b19dd91397f6f3385155ff9d3b38eed65ae4f7f-d_640x360?region=us",
+      "summary": "Nerea cobra y desaparece. Onboarding y renewal."
+    },
+    {
+      "key": "cap-02",
+      "title": "Los primeros treinta días",
+      "platform": "vimeo",
+      "url": "https://player.vimeo.com/video/1258718431",
+      "durationSeconds": 108,
+      "thumbnail": "https://i.vimeocdn.com/video/2242995319-74b4adc75945c5ce8f1557178083c0f12417ac8b671e193bf7e75652f33d802d-d_640x360?region=us",
+      "summary": "Bienvenida, seguimiento, renovación y recomendación. Check-in, NPS, upsell y referral."
+    },
+    {
+      "key": "cap-03",
+      "title": "Dilo en voz alta",
+      "platform": "vimeo",
+      "url": "https://player.vimeo.com/video/1258718437",
+      "durationSeconds": 136,
+      "thumbnail": "https://i.vimeocdn.com/video/2242995332-8f6de78477c38fde689f75f9814bc1a9bb326e1096765935a1750decc264c0b6-d_640x360?region=us",
+      "summary": "Laboratorio de pronunciación: cuatro palabras y cinco frases de posventa, con pausa para repetir."
+    },
+    {
+      "key": "cap-04",
+      "title": "El email, al revés",
+      "platform": "vimeo",
+      "url": "https://player.vimeo.com/video/1258718441",
+      "durationSeconds": 156,
+      "thumbnail": "https://i.vimeocdn.com/video/2242995359-e44221b87ff52f50283df9d4476418c98468472fbf4e1082dc795ad544db7352-d_640x360?region=us",
+      "summary": "Nerea arregla un fallo antes de que se quejen, y se cierra el círculo. Test de tres preguntas y reto."
+    }
+  ]
+}

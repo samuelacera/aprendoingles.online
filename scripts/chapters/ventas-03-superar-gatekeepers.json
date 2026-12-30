@@ -1,0 +1,43 @@
+{
+  "course": "ingles-para-ventas",
+  "lesson": "superar-gatekeepers",
+  "source": "Vimeo (cuenta de Samuel), subidos el 30-12-2026",
+  "chapters": [
+    {
+      "key": "cap-01",
+      "title": "Una reunión muy larga",
+      "platform": "vimeo",
+      "url": "https://player.vimeo.com/video/1258717968",
+      "durationSeconds": 101,
+      "thumbnail": "https://i.vimeocdn.com/video/2242994473-c2378b18bd31ca4e7db587182426ac9df010f84185799694b869946075b56869-d_640x360?region=us",
+      "summary": "«She's in a meeting», tres veces seguidas. Megan filtra las llamadas: gatekeeper y to screen calls."
+    },
+    {
+      "key": "cap-02",
+      "title": "La mesa de Megan",
+      "platform": "vimeo",
+      "url": "https://player.vimeo.com/video/1258717975",
+      "durationSeconds": 108,
+      "thumbnail": "https://i.vimeocdn.com/video/2242994481-34e76a9663fcba230b16f67161502cf08d6a98596717300a6a9a62fce40980d0-d_640x360?region=us",
+      "summary": "Quien filtra puede ser tu aliada, no un muro. To put through, referral, extension y direct line."
+    },
+    {
+      "key": "cap-03",
+      "title": "Dilo en voz alta",
+      "platform": "vimeo",
+      "url": "https://player.vimeo.com/video/1258717982",
+      "durationSeconds": 138,
+      "thumbnail": "https://i.vimeocdn.com/video/2242994486-5106e7ce9415fc4be84de3f0b7ca6e84b988841f23ab0de934fdc897c3d31ee5-d_640x360?region=us",
+      "summary": "Laboratorio de pronunciación: cuatro palabras y cinco frases para pasar el filtro, con pausa para repetir."
+    },
+    {
+      "key": "cap-04",
+      "title": "La cuarta llamada",
+      "platform": "vimeo",
+      "url": "https://player.vimeo.com/video/1258717989",
+      "durationSeconds": 137,
+      "thumbnail": "https://i.vimeocdn.com/video/2242994506-0223fc3db865826a62a62afe6a4800c63b5ff7b752019a5a39e81d458b06d15f-d_640x360?region=us",
+      "summary": "Nerea pide consejo en vez de paso, y Megan le da una hora. Test de tres preguntas y reto."
+    }
+  ]
+}

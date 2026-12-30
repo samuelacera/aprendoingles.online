@@ -1,0 +1,43 @@
+{
+  "course": "ingles-para-ventas",
+  "lesson": "follow-up-emails",
+  "source": "Vimeo (cuenta de Samuel), subidos el 30-12-2026",
+  "chapters": [
+    {
+      "key": "cap-01",
+      "title": "Cinco veces el mismo email",
+      "platform": "vimeo",
+      "url": "https://player.vimeo.com/video/1258717998",
+      "durationSeconds": 103,
+      "thumbnail": "https://i.vimeocdn.com/video/2242994525-01f4eb79cd3593e6a596a69939be81c8d9c6ffee4913438b1b24c22d97d406c2-d_640x360?region=us",
+      "summary": "Cinco emails de «just checking in» y ninguna respuesta. To follow up, to touch base y to go dark."
+    },
+    {
+      "key": "cap-02",
+      "title": "Cada email, un regalo",
+      "platform": "vimeo",
+      "url": "https://player.vimeo.com/video/1258718001",
+      "durationSeconds": 111,
+      "thumbnail": "https://i.vimeocdn.com/video/2242994533-933636a9c89d04beafe937b84921b99d861e9a860d9212ab1293853cce45f0df-d_640x360?region=us",
+      "summary": "Aportar algo en cada mensaje. Cadence, to circle back y el breakup email."
+    },
+    {
+      "key": "cap-03",
+      "title": "Dilo en voz alta",
+      "platform": "vimeo",
+      "url": "https://player.vimeo.com/video/1258718007",
+      "durationSeconds": 139,
+      "thumbnail": "https://i.vimeocdn.com/video/2242994549-91e8c7fcb3260527890c9fd31491847d617896f45a6d25c18f7dcafe15dda048-d_640x360?region=us",
+      "summary": "Laboratorio de pronunciación: cuatro palabras y cinco frases de seguimiento, con pausa para repetir."
+    },
+    {
+      "key": "cap-04",
+      "title": "La despedida",
+      "platform": "vimeo",
+      "url": "https://player.vimeo.com/video/1258718008",
+      "durationSeconds": 139,
+      "thumbnail": "https://i.vimeocdn.com/video/2242994557-5af946561c23a9323eaa1f88f1d409698302a4e5079db1f409f8a24e7485ac39-d_640x360?region=us",
+      "summary": "El email de despedida es justo el que Claire contesta. Test de tres preguntas y reto."
+    }
+  ]
+}

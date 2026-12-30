@@ -1,0 +1,43 @@
+{
+  "course": "ingles-para-ventas",
+  "lesson": "vocabulario-cold-email",
+  "source": "Vimeo (cuenta de Samuel), subidos el 30-12-2026",
+  "chapters": [
+    {
+      "key": "cap-01",
+      "title": "Cuarenta emails, cero respuestas",
+      "platform": "vimeo",
+      "url": "https://player.vimeo.com/video/1258717844",
+      "durationSeconds": 135,
+      "thumbnail": "https://i.vimeocdn.com/video/2242994199-ae6c6845a5b0fa66636c843e0cdd1248a6cb9a729066465e43a81113beed8793-d_640x360?region=us",
+      "summary": "Nerea manda el mismo email cuarenta veces y no contesta nadie. Bounce, open y reply rate: qué falla en cada caso."
+    },
+    {
+      "key": "cap-02",
+      "title": "Tres segundos",
+      "platform": "vimeo",
+      "url": "https://player.vimeo.com/video/1258717915",
+      "durationSeconds": 135,
+      "thumbnail": "https://i.vimeocdn.com/video/2242994357-039dd95b6fda2745bcf26e610a9b7d2e00ce5094cc1b96128107edbdfec72e54-d_640x360?region=us",
+      "summary": "Claire borra el email en tres segundos. Subject line, opening line, value proposition y call to action."
+    },
+    {
+      "key": "cap-03",
+      "title": "Dilo en voz alta",
+      "platform": "vimeo",
+      "url": "https://player.vimeo.com/video/1258717922",
+      "durationSeconds": 132,
+      "thumbnail": "https://i.vimeocdn.com/video/2242994379-db009c083a028eefbb364a2e3853d86fda0db6e19ce58354f7147f6611399228-d_640x360?region=us",
+      "summary": "Laboratorio de pronunciación: cuatro palabras y cinco frases del cold email, con pausa para repetir."
+    },
+    {
+      "key": "cap-04",
+      "title": "El segundo intento",
+      "platform": "vimeo",
+      "url": "https://player.vimeo.com/video/1258717931",
+      "durationSeconds": 152,
+      "thumbnail": "https://i.vimeocdn.com/video/2242994400-f8889cf9c46b1c9fd1a0d4cf916d08de193c3254ef87005ab7afab50ee1f24a9-d_640x360?region=us",
+      "summary": "Doce emails distintos y un follow-up. El email completo, test de tres preguntas y reto."
+    }
+  ]
+}

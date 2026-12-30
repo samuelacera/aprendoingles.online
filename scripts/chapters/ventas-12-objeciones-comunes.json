@@ -1,0 +1,43 @@
+{
+  "course": "ingles-para-ventas",
+  "lesson": "objeciones-comunes",
+  "source": "Vimeo (cuenta de Samuel), subidos el 30-12-2026",
+  "chapters": [
+    {
+      "key": "cap-01",
+      "title": "Ganar la discusión",
+      "platform": "vimeo",
+      "url": "https://player.vimeo.com/video/1258718282",
+      "durationSeconds": 100,
+      "thumbnail": "https://i.vimeocdn.com/video/2242995087-4e03f603de1f5de44289e29b9d7e0ebb5b814692a0444aeb4eb65d28f43e66bd-d_640x360?region=us",
+      "summary": "Nerea gana la discusión y casi pierde el trato. Pushback, status quo y objection handling."
+    },
+    {
+      "key": "cap-02",
+      "title": "Quitar el disfraz",
+      "platform": "vimeo",
+      "url": "https://player.vimeo.com/video/1258718292",
+      "durationSeconds": 102,
+      "thumbnail": "https://i.vimeocdn.com/video/2242995104-bfb307f7702fc7b7ffda170750916a144a89caeeac53387d1bd4516481a6528f-d_640x360?region=us",
+      "summary": "Reconocer, preguntar y responder. Cómo distinguir una legitimate concern de un brush-off."
+    },
+    {
+      "key": "cap-03",
+      "title": "Dilo en voz alta",
+      "platform": "vimeo",
+      "url": "https://player.vimeo.com/video/1258718296",
+      "durationSeconds": 134,
+      "thumbnail": "https://i.vimeocdn.com/video/2242995125-2539f8579da27904155f5c4e85cacd21179b2caba9314e534f4a5a5652f326e0-d_640x360?region=us",
+      "summary": "Laboratorio de pronunciación: cuatro palabras y cinco frases ante una objeción, con pausa para repetir."
+    },
+    {
+      "key": "cap-04",
+      "title": "La hoja de Oliver",
+      "platform": "vimeo",
+      "url": "https://player.vimeo.com/video/1258718301",
+      "durationSeconds": 140,
+      "thumbnail": "https://i.vimeocdn.com/video/2242995132-cc17f5e738e0b86ce3a15fc5748fd2a8e9ff07c8547a704aa58a3eca03a9d49f-d_640x360?region=us",
+      "summary": "Nerea pregunta por qué eligieron al proveedor actual, y ahí está la respuesta. Test de tres preguntas y reto."
+    }
+  ]
+}

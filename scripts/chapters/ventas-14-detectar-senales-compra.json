@@ -1,0 +1,43 @@
+{
+  "course": "ingles-para-ventas",
+  "lesson": "detectar-senales-compra",
+  "source": "Vimeo (cuenta de Samuel), subidos el 30-12-2026",
+  "chapters": [
+    {
+      "key": "cap-01",
+      "title": "La puerta abierta",
+      "platform": "vimeo",
+      "url": "https://player.vimeo.com/video/1258718368",
+      "durationSeconds": 98,
+      "thumbnail": "https://i.vimeocdn.com/video/2242995195-f0b9ed571c161352fbe197910dc0a08e1ee913123591d3310a4bc7125ae6f434-d_640x360?region=us",
+      "summary": "Claire pregunta por la puesta en marcha y Nerea sigue vendiendo. Buying signal e implementation."
+    },
+    {
+      "key": "cap-02",
+      "title": "Lo que se dice sin decirlo",
+      "platform": "vimeo",
+      "url": "https://player.vimeo.com/video/1258718381",
+      "durationSeconds": 97,
+      "thumbnail": "https://i.vimeocdn.com/video/2242995212-47bab82c7a981d3dd8d81444f854a1df8d96214a126aff7fdd9d93437c08f314-d_640x360?region=us",
+      "summary": "Oír las señales y tantear el cierre. Procurement, green light y trial close."
+    },
+    {
+      "key": "cap-03",
+      "title": "Dilo en voz alta",
+      "platform": "vimeo",
+      "url": "https://player.vimeo.com/video/1258718385",
+      "durationSeconds": 128,
+      "thumbnail": "https://i.vimeocdn.com/video/2242995231-9e679f9bb05b2f9819473b592f0b944eb5130bd6d33b403318f2a202f03371e5-d_640x360?region=us",
+      "summary": "Laboratorio de pronunciación: cuatro palabras y cinco frases ante una señal de compra, con pausa para repetir."
+    },
+    {
+      "key": "cap-04",
+      "title": "Volver a la puerta",
+      "platform": "vimeo",
+      "url": "https://player.vimeo.com/video/1258718391",
+      "durationSeconds": 144,
+      "thumbnail": "https://i.vimeocdn.com/video/2242995243-dbc5f14a179d56b34af1832a8a0ae78e7eab8cbc9af5d7bccf84d9cb634e8308-d_640x360?region=us",
+      "summary": "«When were you looking to have this up and running?». Test de tres preguntas y reto."
+    }
+  ]
+}

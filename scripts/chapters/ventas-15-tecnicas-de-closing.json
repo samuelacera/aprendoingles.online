@@ -1,0 +1,43 @@
+{
+  "course": "ingles-para-ventas",
+  "lesson": "tecnicas-de-closing",
+  "source": "Vimeo (cuenta de Samuel), subidos el 30-12-2026",
+  "chapters": [
+    {
+      "key": "cap-01",
+      "title": "Buen fin de semana",
+      "platform": "vimeo",
+      "url": "https://player.vimeo.com/video/1258718398",
+      "durationSeconds": 91,
+      "thumbnail": "https://i.vimeocdn.com/video/2242995263-f2677c0ecc931d4371b439e10cf155628c90657ae46b9c9c551ed8054afb8609-d_640x360?region=us",
+      "summary": "La reunión acaba y Nerea no pide la firma. To ask for the business y to close the deal."
+    },
+    {
+      "key": "cap-02",
+      "title": "Tres maneras de pedirlo",
+      "platform": "vimeo",
+      "url": "https://player.vimeo.com/video/1258718406",
+      "durationSeconds": 109,
+      "thumbnail": "https://i.vimeocdn.com/video/2242995274-646384b4be29610a49775e603be8524515c2c9282df140130ab155c6bbb0ecef-d_640x360?region=us",
+      "summary": "Summary close, assumptive close y urgency close, con un plazo que sea de verdad."
+    },
+    {
+      "key": "cap-03",
+      "title": "Dilo en voz alta",
+      "platform": "vimeo",
+      "url": "https://player.vimeo.com/video/1258718414",
+      "durationSeconds": 139,
+      "thumbnail": "https://i.vimeocdn.com/video/2242995280-40c91271bbef21fb862c0e342adf49c1d173d00ed5a91d305732b37830829cb4-d_640x360?region=us",
+      "summary": "Laboratorio de pronunciación: cuatro términos y cinco frases de cierre, con pausa para repetir."
+    },
+    {
+      "key": "cap-04",
+      "title": "Pedirlo",
+      "platform": "vimeo",
+      "url": "https://player.vimeo.com/video/1258718420",
+      "durationSeconds": 143,
+      "thumbnail": "https://i.vimeocdn.com/video/2242995291-78ce09731f760ec1a903d936324cb0eba6020d79156e889c7a2eab2c80874472-d_640x360?region=us",
+      "summary": "Resumir, pedir y callarse. Y firman. Test de tres preguntas y reto."
+    }
+  ]
+}

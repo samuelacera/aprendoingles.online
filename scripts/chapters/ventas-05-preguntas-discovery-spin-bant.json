@@ -1,0 +1,43 @@
+{
+  "course": "ingles-para-ventas",
+  "lesson": "preguntas-discovery-spin-bant",
+  "source": "Vimeo (cuenta de Samuel), subidos el 30-12-2026",
+  "chapters": [
+    {
+      "key": "cap-01",
+      "title": "Veinticinco minutos",
+      "platform": "vimeo",
+      "url": "https://player.vimeo.com/video/1258718059",
+      "durationSeconds": 107,
+      "thumbnail": "https://i.vimeocdn.com/video/2242994574-da29c781c771a65ce01a8caaca6a781d7bd1284cdcfca5a988a4b54aa8448449-d_640x360?region=us",
+      "summary": "Una reunión de treinta minutos y Nerea habla veinticinco. Discovery call, pain point y qualifying."
+    },
+    {
+      "key": "cap-02",
+      "title": "El orden de las preguntas",
+      "platform": "vimeo",
+      "url": "https://player.vimeo.com/video/1258718062",
+      "durationSeconds": 105,
+      "thumbnail": "https://i.vimeocdn.com/video/2242994582-8270c7fedf32abddb6a6243403eb76bb3bd19014fefac65f690f7e789bbeab48-d_640x360?region=us",
+      "summary": "SPIN y BANT, en ese orden. Budget, stakeholder y timeline sin que parezca un interrogatorio."
+    },
+    {
+      "key": "cap-03",
+      "title": "Dilo en voz alta",
+      "platform": "vimeo",
+      "url": "https://player.vimeo.com/video/1258718067",
+      "durationSeconds": 130,
+      "thumbnail": "https://i.vimeocdn.com/video/2242994592-fd499243d9f645ed8e34524585e8cff9ce440c08bb1ffb32a12cb8db439b1a95-d_640x360?region=us",
+      "summary": "Laboratorio de pronunciación: cuatro palabras y cinco preguntas de discovery, con pausa para repetir."
+    },
+    {
+      "key": "cap-04",
+      "title": "Quince minutos para escuchar",
+      "platform": "vimeo",
+      "url": "https://player.vimeo.com/video/1258718072",
+      "durationSeconds": 134,
+      "thumbnail": "https://i.vimeocdn.com/video/2242994610-7ce22ce77a47dd60a0adaa882c90c5f187f280c8c8c98abb62688103ce6e0dc4-d_640x360?region=us",
+      "summary": "Nerea pregunta, y salen las dos horas que se pierden cada mañana. Test de tres preguntas y reto."
+    }
+  ]
+}
