@@ -106,3 +106,6 @@ Las 67 prácticas tienen chuleta desde el 30-12-2026. Una práctica nueva necesi
 - Toda cita se comprueba contra la transcripción: la que no es literal no se enseña. Un error solo cuenta como repetido si aparece en dos prácticas distintas.
 - Las prácticas recomendadas salen de las que el alumno puede abrir y no superan su nivel (`course-levels.ts`).
 - No se habla de pronunciación: solo se lee el texto.
+
+## Juegos por voz
+Las partidas de `/experiencias` usan las mismas piezas (enlace firmado, `practice_sessions`, minutos), con sus propias reglas: ver `experiencias.md`.

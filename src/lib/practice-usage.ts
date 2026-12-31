@@ -7,7 +7,8 @@ import { FREE_CALLS, PRO_MINUTES } from "@/lib/plans";
 
 /**
  * How much voice practice a learner has left. Every call costs us money, so
- * this is checked on the server before each one.
+ * this is checked on the server before each one. The first game of an
+ * experience is a gift: its calls (`gifted`) never count here.
  *
  *   team  no monthly limit (accounts of the team), only the daily one
  *   pro   PRO_MINUTES a month, then the extra minutes they own
@@ -74,6 +75,7 @@ export async function getPracticeUsage(user: User, exceptSession?: string): Prom
         .from("practice_sessions")
         .select("id, duration_seconds, topup_seconds")
         .eq("user_id", user.id)
+        .eq("gifted", false)
         .neq("status", "failed")
         .gte("started_at", month.start.toISOString()),
       admin.from("practice_credits").select("seconds").eq("user_id", user.id),
@@ -111,6 +113,7 @@ export async function getPracticeUsage(user: User, exceptSession?: string): Prom
     .from("practice_sessions")
     .select("id, duration_seconds")
     .eq("user_id", user.id)
+    .eq("gifted", false)
     .neq("status", "failed");
   if (error) throw error;
   const others = calls.filter((c) => c.id !== exceptSession);
@@ -136,6 +139,8 @@ export async function trialsFullToday() {
   const { count, error } = await createAdminClient()
     .from("practice_sessions")
     .select("id", { count: "exact", head: true })
+    // Games have their own agents, with their own caps (lib/experiences).
+    .is("game_id", null)
     .neq("status", "failed")
     .gte("started_at", new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString());
   if (error) throw error;
@@ -170,6 +175,7 @@ async function packSeconds(userId: string, exceptSession?: string) {
     .from("practice_sessions")
     .select("id, duration_seconds, topup_seconds")
     .eq("user_id", userId)
+    .eq("gifted", false)
     .neq("status", "failed")
     .or("topup_seconds.gt.0,duration_seconds.is.null");
   if (callsError) throw callsError;
@@ -200,7 +206,7 @@ export async function settleAbandonedCalls(user: User) {
   const admin = createAdminClient();
   const { data, error } = await admin
     .from("practice_sessions")
-    .select("id, started_at, elevenlabs_conversation_id")
+    .select("id, started_at, elevenlabs_conversation_id, agent_id, gifted")
     .eq("user_id", user.id)
     .in("status", ["started", "connected", "ended"])
     .is("duration_seconds", null)
@@ -211,7 +217,7 @@ export async function settleAbandonedCalls(user: User) {
   // One by one: each call needs to know what the previous one used.
   for (const s of data) {
     try {
-      const id = s.elevenlabs_conversation_id ?? (await findConversation(s.id, new Date(s.started_at)));
+      const id = s.elevenlabs_conversation_id ?? (await findConversation(s.id, new Date(s.started_at), s.agent_id ?? undefined));
       if (!id) {
         // It never connected: nothing was spent.
         await admin.from("practice_sessions").update({ status: "failed" }).eq("id", s.id);
@@ -220,7 +226,7 @@ export async function settleAbandonedCalls(user: User) {
       const conversation = await getConversation(id);
       if (conversation.status !== "done" && conversation.status !== "failed") continue;
       const duration = Math.round(conversation.metadata?.call_duration_secs ?? 0);
-      const extra = await extraSecondsFor(user, s.id, duration);
+      const extra = s.gifted ? 0 : await extraSecondsFor(user, s.id, duration);
       const { error: saveError } = await admin
         .from("practice_sessions")
         .update({

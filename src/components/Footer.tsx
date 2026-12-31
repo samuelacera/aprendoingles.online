@@ -12,6 +12,7 @@ const footerLinks = {
   Recursos: [
     { name: "Blog", href: "/blog" },
     { name: "Test de nivel", href: "/test-nivel" },
+    { name: "Experiencias", href: "/experiencias" },
     { name: "Guías gratuitas", href: "/blog" },
   ],
   Legal: [

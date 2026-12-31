@@ -64,6 +64,7 @@ export async function POST(request: Request) {
         .from("practice_sessions")
         .select("id", { count: "exact", head: true })
         .eq("user_id", user.id)
+        .is("game_id", null)
         .gte("started_at", since),
       // Optional context: a missing table or row must never block a call.
       admin.from("learning_profiles").select("english_level").eq("user_id", user.id).maybeSingle(),

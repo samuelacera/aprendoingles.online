@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { proOpen } from "@/lib/billing";
+import { EXPERIENCES } from "@/lib/experiences";
 import { getSitemapData, getBlogPosts, getAllCategorySlugs } from "@/sanity/queries";
 
 const BASE_URL = "https://aprendoingles.online";
@@ -44,6 +45,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.8,
     },
   ];
+
+  for (const path of ["/experiencias", ...EXPERIENCES.map((e) => `/experiencias/${e.slug}`)]) {
+    staticPages.push({ url: `${BASE_URL}${path}`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.8 });
+  }
 
   for (const page of ["aviso-legal", "privacidad", "terminos", "cookies"]) {
     staticPages.push({ url: `${BASE_URL}/${page}`, changeFrequency: "yearly", priority: 0.2 });

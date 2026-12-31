@@ -120,9 +120,9 @@ function elevenKey(): string {
 }
 
 /** One-use signed WebSocket URL for the agent (valid ~15 minutes). */
-export async function getSignedUrl(): Promise<string> {
+export async function getSignedUrl(agentId = AGENT_ID): Promise<string> {
   const r = await fetch(
-    `${ELEVEN}/conversation/get-signed-url?agent_id=${AGENT_ID}`,
+    `${ELEVEN}/conversation/get-signed-url?agent_id=${agentId}`,
     { headers: { "xi-api-key": elevenKey() }, cache: "no-store" },
   );
   if (!r.ok) {
@@ -156,10 +156,10 @@ export async function getConversation(id: string): Promise<ElevenConversation> {
  * The conversation of one of our sessions, when the browser never told us its
  * id. `null` = that call never connected.
  */
-export async function findConversation(sessionId: string, startedAt: Date): Promise<string | null> {
+export async function findConversation(sessionId: string, startedAt: Date, agentId = AGENT_ID): Promise<string | null> {
   const t = Math.floor(startedAt.getTime() / 1000);
   const query = new URLSearchParams({
-    agent_id: AGENT_ID,
+    agent_id: agentId,
     call_start_after_unix: String(t - 10),
     // The signed URL can be used for 15 minutes.
     call_start_before_unix: String(t + 16 * 60),

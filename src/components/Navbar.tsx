@@ -99,6 +99,9 @@ export default function Navbar({ showPricing }: { showPricing?: boolean }) {
                 </div>
               )}
             </div>
+            <Link href="/experiencias" className="text-sm font-medium text-foreground/80 hover:text-foreground transition-colors">
+              Experiencias
+            </Link>
             {showPricing && (
               <Link href="/precios" className="text-sm font-medium text-foreground/80 hover:text-foreground transition-colors">
                 Precios
@@ -161,6 +164,9 @@ export default function Navbar({ showPricing }: { showPricing?: boolean }) {
         <div className="relative max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-y border-line bg-background px-4 py-3 space-y-1">
           <Link href="/cursos" className="block py-2.5 text-sm font-medium text-gold" onClick={closeMobile}>
             Todos los cursos
+          </Link>
+          <Link href="/experiencias" className="block py-2.5 text-sm text-foreground/80 hover:text-foreground" onClick={closeMobile}>
+            Experiencias
           </Link>
           {showPricing && (
             <Link href="/precios" className="block py-2.5 text-sm text-foreground/80 hover:text-foreground" onClick={closeMobile}>
