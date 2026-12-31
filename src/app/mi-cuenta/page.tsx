@@ -3,6 +3,8 @@ import Link from "next/link";
 import SketchIcon from "@/components/SketchIcon";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { WELCOME_PATH } from "@/lib/onboarding";
 import { logout } from "@/app/auth/actions";
 import PlanCard from "@/components/billing/PlanCard";
 import { proOpen } from "@/lib/billing";
@@ -69,6 +71,18 @@ export default async function MiCuentaPage({
     ),
   );
 
+  // Nothing started yet: point to the course they chose, or ask them.
+  let learning: { course_slug: string | null } | null = null;
+  let suggested: { slug: string } | null = null;
+  if (courses.length === 0) {
+    const { data } = await createAdminClient()
+      .from("learning_profiles").select("course_slug").eq("user_id", user.id).maybeSingle();
+    learning = data;
+    if (data?.course_slug && (await getCourseBySlug(data.course_slug).catch(() => null))) {
+      suggested = { slug: data.course_slug };
+    }
+  }
+
   const progressByCoure = (progress ?? []).reduce<
     Record<string, { completed: number; total_time: number; best_score: number }>
   >((acc, p) => {
@@ -126,12 +140,14 @@ export default async function MiCuentaPage({
           {courses.length === 0 ? (
             <div className="bg-surface border border-line rounded-xl p-8 text-center">
               <SketchIcon name="book" className="mx-auto mb-4 h-14 w-14 text-gold" />
-              <p className="text-foreground/50 mb-4">Aún no has empezado ningún curso.</p>
+              <p className="text-foreground/60 mb-4">
+                {learning ? "Aún no has empezado ningún curso." : "Cuéntanos en qué trabajas y te decimos por qué curso empezar."}
+              </p>
               <Link
-                href="/cursos"
+                href={!learning ? WELCOME_PATH : suggested ? `/cursos/${suggested.slug}` : "/cursos"}
                 className="inline-flex items-center gap-2 bg-gold text-ink font-semibold px-6 py-3 rounded-lg hover:bg-gold-light transition-colors"
               >
-                Explorar cursos
+                {!learning ? "Encontrar mi curso" : suggested ? "Ir al curso que elegiste" : "Explorar cursos"}
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                 </svg>

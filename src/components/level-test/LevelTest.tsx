@@ -8,17 +8,22 @@
  * listening (skippable) → minutes a day → how they found us →
  * "creating your plan" → result + signup.
  *
- * Nothing is sent until signup: the answers ride in the signup metadata
+ * Welcome mode (a new account without a profile, see lib/onboarding.ts): the
+ * same profile questions first, saved as soon as they're answered; the test
+ * is offered after them and can be skipped.
+ *
+ * Without an account, nothing is sent until signup: the answers ride in the signup metadata
  * (see registerFromTest) and end up in learning_profiles. The result is kept
  * in localStorage so a reload, a failed signup or a login doesn't lose it.
  */
 import GoogleButton, { OrEmail } from "@/components/auth/GoogleButton";
 import SignupTerms from "@/components/auth/SignupTerms";
 import SketchIcon, { type SketchIconName } from "@/components/SketchIcon";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
+import { unstable_rethrow } from "next/navigation";
 import { useFormStatus } from "react-dom";
-import { registerFromTest, saveTestResult } from "@/app/auth/actions";
+import { registerFromTest, saveTestResult, saveWelcomeAnswers, skipOnboarding } from "@/app/auth/actions";
 import { courseLevel, isTooHard } from "@/lib/course-levels";
 import { LISTENING, familyOf, type Item, type ListeningItem } from "@/lib/level-test/bank";
 import {
@@ -36,7 +41,7 @@ export interface TestCategory {
 }
 
 type Step =
-  | "intro" | "sector" | "course" | "skill" | "goal" | "self" | "perception"
+  | "intro" | "sector" | "course" | "skill" | "goal" | "self" | "testGate" | "perception"
   | "test" | "listenGate" | "listening" | "minutes" | "source" | "building" | "result";
 
 interface Profile {
@@ -116,7 +121,7 @@ const KIND_LABEL: Record<string, string> = {
 
 /** Rough position in the whole flow, for the top bar. */
 const STEP_PROGRESS: Record<Step, number> = {
-  intro: 0, sector: 0.04, course: 0.08, skill: 0.12, goal: 0.16, self: 0.2, perception: 0.24,
+  intro: 0, sector: 0.04, course: 0.08, skill: 0.12, goal: 0.16, self: 0.2, testGate: 0.24, perception: 0.26,
   test: 0.28, listenGate: 0.72, listening: 0.75, minutes: 0.88, source: 0.93, building: 0.97, result: 1,
 };
 
@@ -134,13 +139,18 @@ export default function LevelTest({
   categories,
   loggedIn,
   google,
+  welcome: initialWelcome,
   error,
 }: {
   categories: TestCategory[];
   loggedIn: boolean;
   google: boolean;
+  /** New account without a profile: greet and ask before the test. */
+  welcome?: { name: string | null };
   error?: string;
 }) {
+  // Kept for the whole visit: once the profile is saved, the server stops sending it.
+  const [welcome] = useState(initialWelcome);
   const [step, setStep] = useState<Step>("intro");
   const [profile, setProfile] = useState<Profile>({ perception: {} });
 
@@ -157,6 +167,11 @@ export default function LevelTest({
   const [lSkipped, setLSkipped] = useState(false);
 
   const [saved, setSaved] = useState<Saved | null>(null);
+
+  // Welcome mode without the test: the level is the one they told us.
+  const [noTest, setNoTest] = useState(false);
+  const [saving, startSaving] = useTransition();
+  const [saveFailed, setSaveFailed] = useState(false);
 
   // A previous result (reload, failed signup, back from login) goes straight to it.
   useEffect(() => {
@@ -181,6 +196,31 @@ export default function LevelTest({
   const set = (patch: Partial<Profile>, next: Step) => {
     setProfile((p) => ({ ...p, ...patch }));
     setStep(next);
+  };
+
+  // ── Welcome ──
+  const answerSelf = (selfLevel: string) => {
+    if (!welcome) return set({ selfLevel }, "perception");
+    set({ selfLevel }, "testGate");
+    saveWelcomeAnswers(profileAnswers({ ...profile, selfLevel })).catch(() => {});
+  };
+
+  const finishWithoutTest = (source: string) => {
+    if (saving) return;
+    const p = { ...profile, source };
+    setProfile(p);
+    setSaveFailed(false);
+    startSaving(async () => {
+      const form = new FormData();
+      form.set("onboarding", profileAnswers(p));
+      form.set("redirectTo", p.courseSlug ? `/cursos/${p.courseSlug}` : "/mi-cuenta");
+      try {
+        await saveTestResult(form);
+      } catch (e) {
+        unstable_rethrow(e);
+        setSaveFailed(true);
+      }
+    });
   };
 
   // ── Test ──
@@ -268,7 +308,8 @@ export default function LevelTest({
   };
 
   const back: Partial<Record<Step, Step>> = {
-    sector: "intro", course: "sector", skill: "course", goal: "skill", self: "goal", perception: "self",
+    sector: "intro", course: "sector", skill: "course", goal: "skill", self: "goal", testGate: "self",
+    perception: welcome ? "testGate" : "self", ...(noTest ? { minutes: "testGate", source: "minutes" } : {}),
   };
 
   return (
@@ -294,10 +335,12 @@ export default function LevelTest({
       )}
 
       <div className="max-w-2xl mx-auto px-4 pt-8 sm:pt-12">
-        {step === "intro" && <Intro onStart={() => setStep("sector")} />}
+        {step === "intro" && (welcome
+          ? <Welcome name={welcome.name} onStart={() => setStep("sector")} />
+          : <Intro onStart={() => setStep("sector")} />)}
 
         {step === "sector" && (
-          <Screen eyebrow="Tu perfil" title="¿En qué sector trabajas (o quieres trabajar)?" sub="Las preguntas del test usarán el inglés de tu sector.">
+          <Screen eyebrow="Tu perfil" title="¿En qué sector trabajas (o quieres trabajar)?" sub={welcome ? "Así te enseñamos el inglés que vas a usar de verdad." : "Las preguntas del test usarán el inglés de tu sector."}>
             <div className="grid sm:grid-cols-2 gap-2.5">
               {categories.map((c) => (
                 <Choice
@@ -348,11 +391,25 @@ export default function LevelTest({
         )}
 
         {step === "self" && (
-          <Screen eyebrow="Antes del test" title="¿Qué nivel de inglés crees que tienes?" sub="Sé sincero: el test empieza por aquí y se ajusta solo.">
+          <Screen eyebrow={welcome ? "Tu perfil" : "Antes del test"} title="¿Qué nivel de inglés crees que tienes?" sub={welcome ? "A ojo. Después puedes comprobarlo con el test." : "Sé sincero: el test empieza por aquí y se ajusta solo."}>
             <div className="space-y-2.5">
               {SELF_LEVELS.map((o) => (
-                <Choice key={o.value} emoji={o.emoji} title={o.title} sub={o.sub} selected={profile.selfLevel === o.value} onClick={() => set({ selfLevel: o.value }, "perception")} />
+                <Choice key={o.value} emoji={o.emoji} title={o.title} sub={o.sub} selected={profile.selfLevel === o.value} onClick={() => answerSelf(o.value)} />
               ))}
+            </div>
+          </Screen>
+        )}
+
+        {step === "testGate" && (
+          <Screen eyebrow="Tu perfil está listo" title="¿Comprobamos tu nivel?" sub="Son unos 3 minutos, con el inglés de tu sector. Sabrás tu nivel de verdad y en qué fallas.">
+            <div className="space-y-3">
+              <button onClick={() => { setNoTest(false); setStep("perception"); }} className="w-full bg-gold text-ink font-semibold py-4 rounded-xl hover:bg-gold-light transition-colors">
+                Hacer el test
+              </button>
+              <button onClick={() => { setNoTest(true); setStep("minutes"); }} className="w-full border border-line text-foreground/70 font-medium py-4 rounded-xl hover:bg-overlay transition-colors">
+                Ahora no, ir a mi curso
+              </button>
+              <p className="text-xs text-foreground/60 text-center">Puedes hacerlo cuando quieras desde «Test de nivel».</p>
             </div>
           </Screen>
         )}
@@ -408,9 +465,12 @@ export default function LevelTest({
           <Screen eyebrow="Última pregunta" title="¿Cómo nos has conocido?">
             <div className="grid sm:grid-cols-2 gap-2.5">
               {SOURCES.map((o) => (
-                <Choice key={o.value} emoji={o.emoji} title={o.title} selected={profile.source === o.value} onClick={() => finish(o.value)} />
+                <Choice key={o.value} emoji={o.emoji} title={o.title} selected={profile.source === o.value} onClick={() => (noTest ? finishWithoutTest(o.value) : finish(o.value))} />
               ))}
             </div>
+            <p role="status" className="mt-5 text-center text-sm text-foreground/60">
+              {saving ? "Guardando y abriendo tu curso…" : saveFailed ? "No se ha podido guardar. Vuelve a pulsar tu respuesta." : ""}
+            </p>
           </Screen>
         )}
 
@@ -475,6 +535,43 @@ function Choice({ emoji, title, sub, selected, onClick }: { emoji?: string; titl
         {sub && <span className="block text-sm text-foreground/50">{sub}</span>}
       </span>
     </button>
+  );
+}
+
+/** The profile answers alone, without a test result. */
+function profileAnswers(p: Profile) {
+  return JSON.stringify({
+    platform: "web",
+    categorySlug: p.categorySlug,
+    courseSlug: p.courseSlug,
+    englishLevel: p.selfLevel,
+    skillLevel: p.skillLevel,
+    goal: p.goal,
+    source: p.source,
+    dailyMinutes: p.dailyMinutes,
+    selfLevel: p.selfLevel,
+  });
+}
+
+function Welcome({ name, onStart }: { name: string | null; onStart: () => void }) {
+  return (
+    <div className="text-center pt-6 sm:pt-10">
+      <p className="text-xs font-semibold text-gold uppercase tracking-[0.2em] mb-4">Tu cuenta está lista</p>
+      <h1 className="font-display text-4xl sm:text-6xl font-bold leading-[1.05] mb-5">
+        {name ? `Hola, ${name}.` : "Hola."} Vamos a preparar <span className="italic text-gold">tu inglés</span>
+      </h1>
+      <p className="text-foreground/60 text-lg max-w-xl mx-auto mb-8">
+        Unas preguntas rápidas sobre tu trabajo y tu objetivo, y te llevamos al curso que te encaja. Un minuto.
+      </p>
+      <button onClick={onStart} className="w-full sm:w-auto bg-gold text-ink font-semibold px-10 py-4 rounded-full hover:bg-gold-light transition-colors text-lg">
+        Empezar
+      </button>
+      <form action={skipOnboarding} className="mt-4">
+        <button type="submit" className="px-4 py-3 text-sm text-foreground/60 underline underline-offset-4 hover:text-foreground">
+          Ahora no
+        </button>
+      </form>
+    </div>
   );
 }
 

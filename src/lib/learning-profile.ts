@@ -65,12 +65,13 @@ export async function saveProfileFromMetadata(user: {
 }) {
   const onboarding = user.user_metadata?.onboarding;
   if (!onboarding || typeof onboarding !== "object") return;
-  const admin = createAdminClient();
-  const { error } = await admin
+  await saveFirstProfile(user.id, onboarding as Record<string, unknown>);
+}
+
+/** Writes the profile only if there isn't one yet. */
+export async function saveFirstProfile(userId: string, body: Record<string, unknown>) {
+  const { error } = await createAdminClient()
     .from("learning_profiles")
-    .upsert(buildProfileRow(user.id, onboarding as Record<string, unknown>), {
-      onConflict: "user_id",
-      ignoreDuplicates: true,
-    });
-  if (error) console.error("learning_profiles from metadata:", error.message);
+    .upsert(buildProfileRow(userId, body), { onConflict: "user_id", ignoreDuplicates: true });
+  if (error) console.error("learning_profiles, first save:", error.message);
 }

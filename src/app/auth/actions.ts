@@ -4,7 +4,8 @@ import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { safePath } from "@/lib/safe-path";
-import { parseOnboarding, saveLearningProfile } from "@/lib/learning-profile";
+import { parseOnboarding, saveFirstProfile, saveLearningProfile } from "@/lib/learning-profile";
+import { ACCOUNT_PATH, landingPath } from "@/lib/onboarding";
 
 /** Absolute origin of the current request (works in local, preview and prod). */
 async function getOrigin() {
@@ -18,7 +19,7 @@ export async function login(formData: FormData) {
   const supabase = await createClient();
   const redirectTo = safePath(formData.get("redirectTo"), "/mi-cuenta");
 
-  const { error } = await supabase.auth.signInWithPassword({
+  const { data, error } = await supabase.auth.signInWithPassword({
     email: formData.get("email") as string,
     password: formData.get("password") as string,
   });
@@ -27,7 +28,7 @@ export async function login(formData: FormData) {
     redirect(`/login?error=${encodeURIComponent(error.message)}&next=${encodeURIComponent(redirectTo)}`);
   }
 
-  redirect(redirectTo);
+  redirect(await landingPath(data.user, redirectTo));
 }
 
 export async function register(formData: FormData) {
@@ -51,8 +52,8 @@ export async function register(formData: FormData) {
   }
 
   // If a session came back, email confirmation is OFF → the user is logged in now.
-  if (data.session) {
-    redirect(redirectTo);
+  if (data.session && data.user) {
+    redirect(await landingPath(data.user, redirectTo));
   }
 
   // Otherwise Supabase sent a confirmation email — tell the user to check it.
@@ -107,6 +108,25 @@ export async function saveTestResult(formData: FormData) {
   const onboarding = parseOnboarding(formData.get("onboarding"));
   if (onboarding) await saveLearningProfile(user.id, onboarding);
   redirect(safePath(formData.get("redirectTo"), "/mi-cuenta"));
+}
+
+/**
+ * Welcome questions answered, level test still to do: kept already, in case
+ * they leave halfway. Never replaces an existing profile.
+ */
+export async function saveWelcomeAnswers(raw: string) {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  const onboarding = parseOnboarding(raw);
+  if (user && onboarding) await saveFirstProfile(user.id, onboarding);
+}
+
+/** «Ahora no»: straight to the account, and the welcome doesn't come back. */
+export async function skipOnboarding() {
+  const supabase = await createClient();
+  const { error } = await supabase.auth.updateUser({ data: { onboarding_skipped: true } });
+  if (error) console.error("[onboarding] skip", error.message);
+  redirect(ACCOUNT_PATH);
 }
 
 export async function requestPasswordReset(formData: FormData) {

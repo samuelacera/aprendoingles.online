@@ -1,6 +1,7 @@
 import { Metadata } from "next";
 import { getCategories } from "@/sanity/queries";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { googleLoginOpen } from "@/lib/google-login";
 import LevelTest, { type TestCategory } from "@/components/level-test/LevelTest";
 
@@ -18,15 +19,24 @@ const ERRORS: Record<string, string> = {
 export default async function TestNivelPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; bienvenida?: string }>;
 }) {
-  const [{ error }, categories, supabase, google] = await Promise.all([
+  const [{ error, bienvenida }, categories, supabase, google] = await Promise.all([
     searchParams,
     getCategories(),
     createClient(),
     googleLoginOpen(),
   ]);
   const { data: { user } } = await supabase.auth.getUser();
+
+  // Just signed up without a profile (lib/onboarding.ts): the test welcomes them.
+  let welcome: { name: string | null } | undefined;
+  if (bienvenida && user) {
+    const { data: row } = await createAdminClient()
+      .from("learning_profiles").select("user_id").eq("user_id", user.id).maybeSingle();
+    const name = user.user_metadata?.full_name;
+    if (!row) welcome = { name: typeof name === "string" ? name.trim().split(/\s+/)[0] || null : null };
+  }
 
   const data: TestCategory[] = categories
     .filter((c) => c.courses.length > 0)
@@ -43,6 +53,7 @@ export default async function TestNivelPage({
       categories={data}
       loggedIn={!!user}
       google={google}
+      welcome={welcome}
       error={error ? (ERRORS[error] ?? "No se pudo crear la cuenta. Revisa los datos e inténtalo de nuevo.") : undefined}
     />
   );
