@@ -7,7 +7,7 @@
 import { existsSync } from "node:fs";
 const FILES = {
   "policial-a2": { lv: "A2", ref: "ingles-para-fuerzas-seguridad", prefix: "lesson-policial", from: 1 },
-  "policial-b1": { lv: "B1", ref: "ingles-para-fuerzas-seguridad", prefix: "lesson-policial", from: 9 },
+  "policial-b1": { lv: "B1", ref: "ingles-para-fuerzas-seguridad-b1", prefix: "lesson-policial", from: 1 },
   "policial-b2-cooperation": { lv: "B2", ref: "police-english-international-cooperation", prefix: "lesson-police-cooperation", from: 1 },
   "policial-b2-cyber": { lv: "B2", ref: "police-english-cybercrime-fraud-crypto", prefix: "lesson-police-cyber", from: 1 },
   "policial-b2-borders": { lv: "B2", ref: "police-english-borders-documents-smuggling", prefix: "lesson-police-borders", from: 1 },

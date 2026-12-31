@@ -18,6 +18,7 @@ import CallScreen, { MicIcon, PhoneIcon, type Line, type Suggestion } from "./Ca
 import CallStance from "./CallStance";
 import CallSteps from "./CallSteps";
 import SpeakButton from "./SpeakButton";
+import { Action, Body, Title } from "./StopLayout";
 import { useCourseAccess } from "./useCourseAccess";
 
 /**
@@ -50,6 +51,8 @@ interface Props {
   courseSlug: string;
   lessonSlug: string;
   practice: SanityPracticeBrief;
+  /** Without calls left: on with the lesson. */
+  onSkip?: () => void;
 }
 
 export default function VoicePractice(props: Props) {
@@ -60,11 +63,13 @@ export default function VoicePractice(props: Props) {
   );
 }
 
-function VoicePracticeInner({ courseSlug, lessonSlug, practice }: Props) {
+function VoicePracticeInner({ courseSlug, lessonSlug, practice, onSkip }: Props) {
   const t = courseCopy(courseSlug);
   const w = talkWords(t, practice.inPerson);
   const cutOff = t.practice.cutOff(w.noun);
   const [stage, setStage] = useState<Stage>("brief");
+  /** Before the call, one thing at a time: the mission, the phrases and the call itself. */
+  const [step, setStep] = useState<0 | 1 | 2 | null>(null);
   const router = useRouter();
   const access = useCourseAccess(courseSlug);
   /** Calls cost money: without a plan or trial calls left there is no button. */
@@ -196,13 +201,12 @@ function VoicePracticeInner({ courseSlug, lessonSlug, practice }: Props) {
     };
   }, []);
 
-  // During the call the lesson's bottom bar (Anterior · Índice · Siguiente)
-  // gives way to the hang-up bar: leaving the page would end the call anyway.
+  // During the call the path makes room: the call uses the whole width.
   useEffect(() => {
     if (stage !== "live") return;
     document.documentElement.classList.add("in-call");
     // The steps have to be in sight from the first second.
-    section.current?.scrollIntoView({ block: "start" });
+    section.current?.closest("[data-stop-scroll]")?.scrollTo(0, 0);
     return () => document.documentElement.classList.remove("in-call");
   }, [stage]);
 
@@ -276,174 +280,205 @@ function VoicePracticeInner({ courseSlug, lessonSlug, practice }: Props) {
   const pending = practice.mustUse.filter((p) => !saidIt(p, mySpeech));
   const lastSteps = history[0]?.steps?.length ? history[0].steps : null;
 
+  // Whoever has already called comes to call again: straight to the last step.
+  const now = step ?? (history.length ? 2 : 0);
+  const button = "inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-gold px-8 py-3 font-semibold text-ink transition-colors hover:bg-gold-light disabled:opacity-60 sm:min-w-52";
+
   return (
-    <section ref={section} aria-labelledby="practice-title" className="scroll-mt-18 rounded-2xl border border-line bg-surface p-4 sm:p-7">
-      {/* During the call the room is for the steps, their data and the ideas. */}
-      <p className={`text-xs font-semibold uppercase tracking-wider text-gold ${stage === "live" ? "hidden" : ""}`}>
-        {t.practice.kicker}
-      </p>
-      <h2
-        id="practice-title"
-        className={`mt-1 font-display text-xl font-bold sm:text-2xl ${stage === "live" ? "sr-only" : ""}`}
-      >
-        {practice.title}
-      </h2>
+    <section ref={section} aria-labelledby="practice-title" className="flex flex-1 flex-col">
+      <h2 id="practice-title" className="sr-only">{practice.title}</h2>
 
-      {/* ── Brief ── */}
+      {/* ── Before the call ── */}
       {(stage === "brief" || stage === "connecting") && (
-        <div className="mt-5 space-y-5">
-          {practice.image && (
-            // eslint-disable-next-line @next/next/no-img-element -- Sanity CDN resizes it
-            <img
-              src={`${practice.image}?w=1200&h=675&fit=crop&auto=format`}
-              alt={practice.imageAlt || ""}
-              width={1200}
-              height={675}
-              loading="lazy"
-              className="aspect-video w-full rounded-xl border border-line object-cover"
-            />
-          )}
-          <p className="text-foreground/80">{practice.brief}</p>
-
-          <div className={`grid gap-3 ${practice.steps.length ? "" : "sm:grid-cols-2"}`}>
-            <div className="rounded-xl border border-line bg-surface-2 p-4">
-              <p className="text-xs font-semibold uppercase tracking-wider text-foreground/50">{t.practice.talkingTo}</p>
-              <p className="mt-1 font-semibold">{practice.characterName}</p>
-              <p className="text-sm text-foreground/60">{practice.characterRole}</p>
-            </div>
-            <div className="rounded-xl border border-gold/30 bg-gold/10 p-4">
-              <p className="text-xs font-semibold uppercase tracking-wider text-gold">{t.practice.mission}</p>
-              <p className="mt-1 font-semibold">{practice.mission}</p>
-              {practice.steps.length > 0 && (
-                <div className="mt-4 border-t border-gold/30 pt-4">
-                  <p className="mb-3 text-sm text-foreground/70">
-                    {t.practice.steps(practice.steps.length, practice.notes.length > 0)}
-                  </p>
-                  <CallSteps t={t} steps={practice.steps} notes={practice.notes} />
-                </div>
-              )}
-            </div>
-          </div>
-
-          <CallStance t={t} stance={practice.stance} />
-
-          {practice.mustUse.length > 0 && (
-            <div>
-              <p className="text-sm font-semibold">{t.practice.tryThese}</p>
-              <p className="text-sm text-foreground/60">{t.practice.tryTheseHint}</p>
-              <ul className="mt-3 space-y-2">
-                {practice.mustUse.map((p) => (
-                  <li
-                    key={p}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-line bg-surface-2 py-2 pl-4 pr-2 text-sm"
-                  >
-                    <span className="min-w-0">{p}</span>
-                    <SpeakButton courseSlug={courseSlug} lessonSlug={lessonSlug} text={p} />
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          {!locked && (
-          <>
-          <fieldset>
-            <legend className="text-sm font-semibold">{w.how}</legend>
-            <div className="mt-2 grid gap-2 sm:grid-cols-2">
-              {[
-                { value: true, title: t.practice.guided[0], text: t.practice.guided[1] },
-                { value: false, title: t.practice.free[0], text: t.practice.free[1] },
-              ].map((o) => {
-                const active = (guided ?? true) === o.value;
-                return (
+        <>
+          <Body>
+            <ol className="flex gap-2">
+              {t.practice.tabs.map((label, i) => (
+                <li key={label} className="flex-1">
                   <button
-                    key={o.title}
                     type="button"
-                    aria-pressed={active}
-                    onClick={() => setGuided(o.value)}
-                    className={`rounded-xl border p-3 text-left transition ${
-                      active ? "border-gold bg-gold/10" : "border-line bg-surface-2 hover:border-gold/40"
+                    aria-current={now === i ? "step" : undefined}
+                    onClick={() => setStep(i as 0 | 1 | 2)}
+                    className={`min-h-11 w-full border-b-2 px-1 text-left text-[15px] transition-colors hover:text-gold ${
+                      now === i ? "border-gold font-semibold text-foreground" : i < now ? "border-gold/40 text-foreground/70" : "border-line text-foreground/60"
                     }`}
                   >
-                    <span className="flex items-center gap-2 font-semibold">
-                      <span
-                        className={`h-4 w-4 rounded-full border-2 ${active ? "border-gold bg-gold" : "border-line"}`}
-                        aria-hidden
-                      />
-                      {o.title}
-                    </span>
-                    <span className="mt-1 block text-sm text-foreground/60">{o.text}</span>
+                    {i + 1}. {label}
                   </button>
-                );
-              })}
-            </div>
-          </fieldset>
+                </li>
+              ))}
+            </ol>
 
-          <ul className="space-y-1 text-sm text-foreground/60">
-            <li>· {t.practice.rule(w.noun)}</li>
-            <li>· {practice.characterName} {w.leaves}</li>
-            <li>· {t.practice.ruleReport}</li>
-          </ul>
-
-          {usage && <UsageNote usage={usage} courseSlug={courseSlug} noun={w.noun} plural={w.plural} />}
-
-          {error && !usage?.needs && (
-            <p role="alert" className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm">
-              {error}
-            </p>
-          )}
-          {needsLogin && (
-            <p className="rounded-xl border border-line bg-surface-2 px-4 py-3 text-sm">
-              {t.practice.expired}{" "}
-              <Link
-                href={`/login?next=/cursos/${courseSlug}/${lessonSlug}`}
-                className="font-semibold text-gold underline"
-              >
-                {t.practice.loginAgain}
-              </Link>
-              .
-            </p>
-          )}
-
-          <div className="flex flex-wrap items-center gap-4">
-            <button
-              type="button"
-              onClick={call}
-              disabled={!access || stage === "connecting" || !!usage?.needs}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-gold px-6 py-3 font-semibold text-ink transition hover:bg-gold-light disabled:opacity-60 sm:w-auto"
-            >
-              {practice.inPerson ? <MicIcon /> : <PhoneIcon />}
-              {stage === "connecting" ? t.practice.connecting : history.length ? w.again : w.start}
-            </button>
-            {lastSteps && (
-              <span className="text-sm text-foreground/60">
-                {t.practice.lastTime}{" "}
-                <strong className="text-foreground">{stepsSummary(lastSteps, t)}</strong>
-              </span>
+            {now === 0 && (
+              <div className={practice.image ? "grid gap-6 lg:grid-cols-[2fr_3fr]" : "grid gap-4"}>
+                {practice.image && (
+                  // eslint-disable-next-line @next/next/no-img-element -- Sanity CDN resizes it
+                  <img
+                    src={`${practice.image}?w=1200&h=675&fit=crop&auto=format`}
+                    alt={practice.imageAlt || ""}
+                    width={1200}
+                    height={675}
+                    loading="lazy"
+                    className="aspect-video w-full rounded-xl object-cover max-lg:max-h-48 lg:aspect-square"
+                  />
+                )}
+                <div className="flex min-w-0 flex-col gap-4">
+                  <Title>{practice.title}</Title>
+                  <p className="max-w-2xl text-foreground/80">{practice.brief}</p>
+                  <p>
+                    <span className="text-foreground/60">{t.practice.talkingTo} </span>
+                    <strong>{practice.characterName}</strong>
+                    <span className="text-foreground/60"> · {practice.characterRole}</span>
+                  </p>
+                  <div className="rounded-xl border border-gold/40 bg-gold/10 p-4">
+                    <p className="text-sm text-gold">{t.practice.mission}</p>
+                    <p className="mt-1 text-lg font-semibold leading-snug">{practice.mission}</p>
+                  </div>
+                  <CallStance t={t} stance={practice.stance} />
+                </div>
+              </div>
             )}
-          </div>
-          <p className="text-xs text-foreground/60">
-            {t.practice.aiNotice(w.noun)}{" "}
-            <Link href="/privacidad" target="_blank" className="text-gold underline">
-              {t.practice.privacy}
-            </Link>
-          </p>
-          </>
-          )}
-          {locked && (
-            <LockedNote
-              plural={w.plural}
-              loggedIn={access.loggedIn}
-              plansOpen={access.plansOpen}
-              courseSlug={courseSlug}
-              lessonSlug={lessonSlug}
-            />
-          )}
-        </div>
+
+            {now === 1 && (
+              <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
+                {practice.mustUse.length > 0 && (
+                  <div>
+                    <Title>{t.practice.tryThese}</Title>
+                    <p className="mt-1 text-foreground/60">{t.practice.tryTheseHint}</p>
+                    <ul className="mt-4 space-y-2">
+                      {practice.mustUse.map((p) => (
+                        <li key={p} className="flex items-center justify-between gap-3 rounded-xl border border-line bg-surface py-2.5 pl-4 pr-2.5">
+                          <span lang="en" className="min-w-0 font-medium">{p}</span>
+                          <SpeakButton courseSlug={courseSlug} lessonSlug={lessonSlug} text={p} />
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                {practice.steps.length > 0 && (
+                  <div className="rounded-xl border border-line p-4">
+                    <p className="font-semibold">{t.practice.steps(practice.steps.length)}</p>
+                    <p className="mb-3 mt-0.5 text-sm text-foreground/60">{t.practice.stepsHint(practice.notes.length > 0)}</p>
+                    <CallSteps t={t} steps={practice.steps} notes={practice.notes} />
+                  </div>
+                )}
+              </div>
+            )}
+
+            {now === 2 && (
+              <div className="flex max-w-2xl flex-col gap-4">
+                {!locked && (
+                  <>
+                    <fieldset>
+                      <legend className="font-display text-2xl font-semibold leading-tight sm:text-[28px]">{w.how}</legend>
+                      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                        {[
+                          { value: true, title: t.practice.guided[0], text: t.practice.guided[1] },
+                          { value: false, title: t.practice.free[0], text: t.practice.free[1] },
+                        ].map((o) => {
+                          const active = (guided ?? true) === o.value;
+                          return (
+                            <button
+                              key={o.title}
+                              type="button"
+                              aria-pressed={active}
+                              onClick={() => setGuided(o.value)}
+                              className={`rounded-xl border-[1.5px] p-4 text-left transition-colors ${
+                                active ? "border-gold bg-gold/10" : "border-line hover:border-gold"
+                              }`}
+                            >
+                              <span className="flex items-center gap-2 font-semibold">
+                                <span className={`h-4 w-4 rounded-full border-2 ${active ? "border-gold bg-gold" : "border-line"}`} aria-hidden />
+                                {o.title}
+                              </span>
+                              <span className="mt-1 block text-[15px] text-foreground/60">{o.text}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </fieldset>
+
+                    <p className="text-[15px] text-foreground/70">
+                      {t.practice.rule(w.noun)} {practice.characterName} {w.leaves} {t.practice.ruleReport}
+                    </p>
+
+                    {usage && <UsageNote usage={usage} courseSlug={courseSlug} noun={w.noun} plural={w.plural} />}
+
+                    {error && !usage?.needs && (
+                      <p role="alert" className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm">
+                        {error}
+                      </p>
+                    )}
+                    {needsLogin && (
+                      <p className="rounded-xl border border-line bg-surface-2 px-4 py-3 text-sm">
+                        {t.practice.expired}{" "}
+                        <Link
+                          href={`/login?next=/cursos/${courseSlug}/${lessonSlug}`}
+                          className="font-semibold text-gold underline"
+                        >
+                          {t.practice.loginAgain}
+                        </Link>
+                        .
+                      </p>
+                    )}
+                    <p className="text-[13px] text-foreground/60">
+                      {t.practice.aiNotice(w.noun)}{" "}
+                      <Link href="/privacidad" target="_blank" className="text-gold underline">
+                        {t.practice.privacy}
+                      </Link>
+                    </p>
+                  </>
+                )}
+                {locked && (
+                  <LockedNote
+                    plural={w.plural}
+                    loggedIn={access.loggedIn}
+                    plansOpen={access.plansOpen}
+                    courseSlug={courseSlug}
+                    lessonSlug={lessonSlug}
+                  />
+                )}
+                {history.length > 0 && <History t={t} w={w} history={history} />}
+              </div>
+            )}
+          </Body>
+
+          <Action
+            message={
+              now === 2 && lastSteps ? (
+                <span className="text-foreground/60">
+                  {t.practice.lastTime}{" "}
+                  <strong className="text-foreground">{stepsSummary(lastSteps, t)}</strong>
+                </span>
+              ) : null
+            }
+          >
+            {now < 2 ? (
+              <button type="button" onClick={() => setStep((now + 1) as 1 | 2)} className={button}>
+                {t.next}
+              </button>
+            ) : !locked ? (
+              <button
+                type="button"
+                onClick={call}
+                disabled={!access || stage === "connecting" || !!usage?.needs}
+                className={button}
+              >
+                {practice.inPerson ? <MicIcon /> : <PhoneIcon />}
+                {stage === "connecting" ? t.practice.connecting : history.length ? w.again : w.start}
+              </button>
+            ) : onSkip ? (
+              <button type="button" onClick={onSkip} className={button}>
+                {t.practice.skip}
+              </button>
+            ) : null}
+          </Action>
+        </>
       )}
 
       {/* ── Live call ── */}
       {stage === "live" && (
+        <div className="mx-auto w-full max-w-6xl p-4 sm:p-6">
         <CallScreen
           t={t}
           practice={practice}
@@ -458,39 +493,38 @@ function VoicePracticeInner({ courseSlug, lessonSlug, practice }: Props) {
           lines={lines}
           onEnd={() => conv.endSession()}
         />
+        </div>
       )}
 
       {stage === "leaving" && (
         <p role="status" className="py-16 text-center font-semibold">{t.practice.opening}</p>
       )}
 
-      {history.length > 0 && stage !== "live" && stage !== "leaving" && (
-        <div className="mt-8 border-t border-line pt-5">
-          <p className="text-sm font-semibold">{t.practice.history(w.plural)}</p>
-          <p className="text-sm text-foreground/60">{t.practice.historyHint}</p>
-          <ol className="mt-3 flex flex-wrap gap-2">
-            {[...history].reverse().map((h, i) => (
-              <li key={h.id}>
-                <Link
-                  href={`/practica/${h.id}`}
-                  aria-label={t.practice.reportOf(w.noun, i + 1)}
-                  className="block rounded-lg border border-line bg-surface-2 px-3 py-2 text-center text-xs transition hover:border-gold"
-                >
-                <span className="block text-foreground/50">#{i + 1}</span>
-                <span className="block font-mono text-base font-semibold">
-                  {h.goal_achieved ? "✓" : h.steps?.length ? "◐" : "–"}
-                </span>
-                {h.steps?.length ? (
-                  <span className="block text-[10px] text-foreground/60">{t.practice.achieved(count(h.steps, "done"))}</span>
-                ) : null}
-                {h.guided && <span className="block text-[10px] text-gold">{t.practice.guidedTag}</span>}
-                </Link>
-              </li>
-            ))}
-          </ol>
-        </div>
-      )}
     </section>
+  );
+}
+
+/** The calls already made in this lesson, each one a link to its report. */
+function History({ t, w, history }: { t: CourseCopy; w: CourseCopy["call"]; history: HistoryItem[] }) {
+  return (
+    <div className="border-t border-line pt-4">
+      <p className="text-sm font-semibold">{t.practice.history(w.plural)}</p>
+      <ol className="mt-2 flex gap-2 overflow-x-auto pb-1">
+        {[...history].reverse().map((h, i) => (
+          <li key={h.id} className="shrink-0">
+            <Link
+              href={`/practica/${h.id}`}
+              aria-label={t.practice.reportOf(w.noun, i + 1)}
+              className="flex min-h-11 items-center gap-2 rounded-lg border border-line px-3 text-sm transition-colors hover:border-gold"
+            >
+              <span className="text-foreground/50">#{i + 1}</span>
+              <span className="font-semibold">{h.goal_achieved ? "✓" : h.steps?.length ? "◐" : "–"}</span>
+              {h.steps?.length ? <span className="text-foreground/60">{t.practice.achieved(count(h.steps, "done"))}</span> : null}
+            </Link>
+          </li>
+        ))}
+      </ol>
+    </div>
   );
 }
 
@@ -523,7 +557,7 @@ function LockedNote({
         <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
           <Link
             href={`/registro${next}`}
-            className="w-full rounded-full bg-gold px-6 py-3 text-center text-base font-semibold text-ink transition hover:bg-gold-light sm:w-auto"
+            className="w-full rounded-lg bg-gold px-6 py-3 text-center text-base font-semibold text-ink transition-colors hover:bg-gold-light sm:w-auto"
           >
             {t.createAccount}
           </Link>

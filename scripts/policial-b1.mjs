@@ -1,5 +1,5 @@
 /**
- * «Inglés para fuerzas y cuerpos de seguridad», bloque B1 (lecciones 9-16):
+ * «Inglés para fuerzas y cuerpos de seguridad, nivel B1»:
  * patrulla y comisaría. El plan del área está en aprendoingles/ingles-policial.md
  * y el bloque A2, en policial-a2.mjs. Se valida con scripts/check-policial.mjs.
  * Criterios de nivel (B1): 6 palabras y 5 frases por lección, frases clave de 15
@@ -36,9 +36,9 @@
  *   (el Reglamento (UE) 2024/982, Prüm II, no sustituye esos dos artículos).
  * Las personas, los lugares y los casos de las prácticas son inventados.
  */
-export const COURSE_REF = "course-ingles-para-fuerzas-seguridad";
+export const COURSE_REF = "course-ingles-para-fuerzas-seguridad-b1";
 export const ID_PREFIX = "lesson-policial";
-export const SECTION = "Nivel B1 · Patrulla y comisaría";
+export const SECTION = "Patrulla y comisaría";
 
 const B1 =
   "LANGUAGE LEVEL: the learner has intermediate (B1) English. Use common words and one or two short sentences per turn, 20 words at most. Ask one thing at a time. No idioms. If they don't understand, say it again with simpler words. Be patient with pauses. ";
@@ -51,7 +51,7 @@ export const lessons = [
   // ───────────────────────── 9 ─────────────────────────
   {
     slug: "control-de-trafico",
-    order: 9,
+    order: 1,
     free: true,
     duration: "20 min",
     title: "Un control de tráfico en inglés | aprendoingles.online",
@@ -158,7 +158,7 @@ export const lessons = [
   // ───────────────────────── 10 ─────────────────────────
   {
     slug: "recoger-una-denuncia-por-robo",
-    order: 10,
+    order: 2,
     free: false,
     duration: "20 min",
     title: "Recoger una denuncia por robo en inglés | aprendoingles.online",
@@ -269,7 +269,7 @@ export const lessons = [
   // ───────────────────────── 11 ─────────────────────────
   {
     slug: "descripcion-de-un-testigo",
-    order: 11,
+    order: 3,
     free: false,
     duration: "20 min",
     title: "Preguntar a un testigo en inglés | aprendoingles.online",
@@ -377,7 +377,7 @@ export const lessons = [
   // ───────────────────────── 12 ─────────────────────────
   {
     slug: "calmar-una-discusion",
-    order: 12,
+    order: 4,
     free: false,
     duration: "20 min",
     title: "Calmar una discusión en inglés | aprendoingles.online",
@@ -484,7 +484,7 @@ export const lessons = [
   // ───────────────────────── 13 ─────────────────────────
   {
     slug: "accidente-de-trafico-leve",
-    order: 13,
+    order: 5,
     free: false,
     duration: "20 min",
     title: "Un accidente de tráfico leve en inglés | aprendoingles.online",
@@ -593,7 +593,7 @@ export const lessons = [
   // ───────────────────────── 14 ─────────────────────────
   {
     slug: "primer-contacto-con-una-victima",
-    order: 14,
+    order: 6,
     free: false,
     duration: "20 min",
     title: "El primer contacto con una víctima en inglés | aprendoingles.online",
@@ -702,7 +702,7 @@ export const lessons = [
   // ───────────────────────── 15 ─────────────────────────
   {
     slug: "derechos-de-una-persona-detenida",
-    order: 15,
+    order: 7,
     free: false,
     duration: "25 min",
     title: "Explicar sus derechos a un detenido en inglés | aprendoingles.online",
@@ -812,7 +812,7 @@ export const lessons = [
   // ───────────────────────── 16 ─────────────────────────
   {
     slug: "patrulla-conjunta",
-    order: 16,
+    order: 8,
     free: false,
     duration: "20 min",
     title: "Patrulla conjunta con policía extranjera en inglés | aprendoingles.online",

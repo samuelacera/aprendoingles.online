@@ -5,7 +5,7 @@ Cada lección puede llevar una llamada de 5 minutos como máximo con un personaj
 ## Cómo funciona
 ```
 Lección (Sanity: lesson.practice)
-  └─ pestaña «🎙 Práctica» (components/lms/VoicePractice.tsx)
+  └─ última parada del camino, en tres pasos: misión, frases y hablar (components/lms/VoicePractice.tsx)
        1. POST /api/v1/practice/sessions        plan con minutos o llamada de prueba + 10 llamadas/24 h → enlace firmado + variables
        2. SDK @elevenlabs/react (1.18.0) → agente «aprendoingles · Roleplay de lección»
        3. POST /api/v1/practice/sessions/:id/complete   (sondeo cada 3 s)
@@ -56,7 +56,7 @@ Ideas para los siguientes: elevator pitch a un inversor (cuando haya lecciones e
 - Falta que lo revise una enfermera o un enfermero.
 - **«Inglés para liderazgo» (B1, 26-12-2026)**: 8 lecciones con su práctica (`leadership-*`) en `scripts/liderazgo-b1.mjs`; se suben con `scripts/seed-lecciones.mjs liderazgo-b1`. Los personajes hablan en B1: frases de 20 palabras como máximo y un solo contratiempo.
 - **Hostelería (A2), reuniones (B1) y entrevistas de trabajo (B1), 26-12-2026**: 8 lecciones por curso, cada una con su práctica (`hospitality-*`, `meetings-*`, `interview-*`), en `scripts/hosteleria-a2.mjs`, `scripts/reuniones-b1.mjs` y `scripts/entrevistas-b1.mjs`. En A2 el personaje dice una frase de 10 palabras como máximo por turno, trae un solo problema sencillo y se despide a los tres minutos; la traducción de cada ejemplo va al final de la definición.
-- **Ciberseguridad (A2, B1 y B2, 27-12-2026)**: un solo curso con 24 lecciones en tres bloques de 8 (`cyber-a2-*`, `cyber-b1-*`, `cyber-b2-*`), en `scripts/ciberseguridad-{a2,b1,b2}.mjs`. La primera lección de cada bloque es gratuita. En B2 el personaje pone dos objeciones y sus turnos llegan a 40 palabras.
+- **Ciberseguridad (A2, B1 y B2, 27-12-2026)**: tres cursos de 8 lecciones, uno por nivel desde el 31-12-2026 (`cyber-a2-*`, `cyber-b1-*`, `cyber-b2-*`), en `scripts/ciberseguridad-{a2,b1,b2}.mjs`. La primera lección de cada curso es gratuita. En B2 el personaje pone dos objeciones y sus turnos llegan a 40 palabras.
 - Las páginas de curso son estáticas: después de subir lecciones hay que volver a desplegar.
 
 ## Escenarios de cursos privados
@@ -94,7 +94,7 @@ Las 67 prácticas tienen chuleta desde el 30-12-2026. Una práctica nueva necesi
 ## Resumen en su propia página (29-12-2026)
 - Al colgar, `VoicePractice` lleva a `/practica/<id de la sesión>`: primero espera la corrección (`PracticeGrading.tsx`, sondea `complete`) y después enseña el resumen (`PracticeReport.tsx`), que incluye la conversación entera.
 - Solo la abre su dueño (`lib/practice-session.ts`); sin sesión pide entrar. No se indexa.
-- El histórico de la lección enlaza a cada resumen. «Repetir» vuelve a la lección con `?practica=1`, que abre la pestaña «Práctica».
+- El histórico de la lección enlaza a cada resumen. «Repetir» vuelve a la lección con `?practica=1`, que abre la llamada.
 
 ## «Tu inglés»: cómo habla el alumno en todas sus prácticas (30-12-2026)
 `/mi-cuenta/ingles` (tarjeta en Mi cuenta y enlace en cada resumen). Aparece con 3 prácticas de 40 palabras o más.

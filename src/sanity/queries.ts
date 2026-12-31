@@ -197,7 +197,7 @@ export async function getAllCategorySlugs(): Promise<{ slug: string }[]> {
  * police content they would read as an endorsement.
  */
 const INFLUENCES = `select(
-    slug.current == "ingles-para-fuerzas-seguridad" || string::startsWith(slug.current, "police-english-") => [],
+    string::startsWith(slug.current, "ingles-para-fuerzas-seguridad") || string::startsWith(slug.current, "police-english-") => [],
     category->influences
   )`;
 

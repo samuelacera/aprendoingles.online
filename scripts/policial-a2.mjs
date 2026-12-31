@@ -1,7 +1,7 @@
 /**
- * «Inglés para fuerzas y cuerpos de seguridad», bloque A2 (lecciones 1-8):
- * atención al ciudadano, sin detenciones ni emergencias. El bloque B1
- * (lecciones 9-16) está en policial-b1.mjs.
+ * «Inglés para fuerzas y cuerpos de seguridad, nivel A2»: atención al
+ * ciudadano, sin detenciones ni emergencias. El curso de nivel B1 está en
+ * policial-b1.mjs.
  * Criterios de nivel (A2): 5 palabras y 3 frases por lección, 10 palabras como
  * máximo en frases y ejemplos, ejemplos siempre traducidos, sin modismos, y un
  * personaje que habla con frases cortas y trae un solo problema sencillo.
@@ -36,7 +36,7 @@
  */
 export const COURSE_REF = "course-ingles-para-fuerzas-seguridad";
 export const ID_PREFIX = "lesson-policial";
-export const SECTION = "Nivel A2 · Atención al ciudadano";
+export const SECTION = "Atención al ciudadano";
 
 const A2 =
   "LANGUAGE LEVEL: the learner has elementary (A2) English. Say ONE short sentence per turn, 10 words at most, with very common words. Ask one thing at a time. Speak slowly and clearly. No idioms. If there is a silence, or the learner says 'sorry?', say the same thing again with simpler words. Be warm and patient: small mistakes in English are never a problem. ";

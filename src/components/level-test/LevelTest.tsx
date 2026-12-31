@@ -24,7 +24,7 @@ import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
 import { useFormStatus } from "react-dom";
 import { registerFromTest, saveTestResult, saveWelcomeAnswers, skipOnboarding } from "@/app/auth/actions";
-import { courseLevel, isTooHard } from "@/lib/course-levels";
+import { courseLevel, courseLevels, isTooHard, levelFor } from "@/lib/course-levels";
 import { LISTENING, familyOf, type Item, type ListeningItem } from "@/lib/level-test/bank";
 import {
   TEST_LENGTH, TEST_VERSION, buildPlan, computeResult, getItem, listeningDone,
@@ -213,7 +213,7 @@ export default function LevelTest({
     startSaving(async () => {
       const form = new FormData();
       form.set("onboarding", profileAnswers(p));
-      form.set("redirectTo", p.courseSlug ? `/cursos/${p.courseSlug}` : "/mi-cuenta");
+      form.set("redirectTo", p.courseSlug ? `/cursos/${levelFor(p.courseSlug, (p.selfLevel ?? "a1").toUpperCase())}` : "/mi-cuenta");
       try {
         await saveTestResult(form);
       } catch (e) {
@@ -357,7 +357,8 @@ export default function LevelTest({
         {step === "course" && category && (
           <Screen eyebrow={category.name} title="¿Qué quieres dominar en inglés?" sub="Elige lo más parecido a tu día a día.">
             <div className="space-y-2.5">
-              {category.courses.map((c) => (
+              {/* Each subject once: the test finds which of its levels is theirs. */}
+              {category.courses.filter((c) => (courseLevels(c.slug)[0]?.slug ?? c.slug) === c.slug).map((c) => (
                 <Choice
                   key={c.slug}
                   title={skillName(c.h1)}
@@ -499,7 +500,7 @@ function lowerFirst(text: string) {
 }
 
 function skillName(h1: string) {
-  let name = h1.trim();
+  let name = h1.trim().replace(/, nivel [ABC][12]$/, "");
   for (const prefix of ["Curso de inglés para profesionales de ", "Curso de inglés para profesionales del ", "Curso de inglés para ", "Curso de inglés ", "Curso de "]) {
     if (name.toLowerCase().startsWith(prefix.toLowerCase())) {
       name = name.slice(prefix.length);
@@ -543,7 +544,7 @@ function profileAnswers(p: Profile) {
   return JSON.stringify({
     platform: "web",
     categorySlug: p.categorySlug,
-    courseSlug: p.courseSlug,
+    courseSlug: p.courseSlug && levelFor(p.courseSlug, (p.selfLevel ?? "a1").toUpperCase()),
     englishLevel: p.selfLevel,
     skillLevel: p.skillLevel,
     goal: p.goal,
@@ -801,7 +802,9 @@ const GOAL_TITLE = Object.fromEntries(GOALS.map((g) => [g.value, g.title]));
 function Result({ saved, categories, loggedIn, google, error, onRestart }: { saved: Saved; categories: TestCategory[]; loggedIn: boolean; google: boolean; error?: string; onRestart: () => void }) {
   const { result, profile } = saved;
   const cat = categories.find((c) => c.slug === profile.categorySlug);
-  const course = cat?.courses.find((c) => c.slug === profile.courseSlug);
+  // The subject they chose, at the level the test has just measured.
+  const courseSlug = profile.courseSlug && levelFor(profile.courseSlug, result.cefr);
+  const course = cat?.courses.find((c) => c.slug === courseSlug);
   const tooHard = !!course && isTooHard(course.slug, result.cefr);
   const plan = buildPlan(course?.lessonCount ?? 0, profile.dailyMinutes ?? 15);
   const next = course ? `/cursos/${course.slug}` : "/mi-cuenta";
@@ -810,7 +813,7 @@ function Result({ saved, categories, loggedIn, google, error, onRestart }: { sav
   const onboarding = JSON.stringify({
     platform: "web",
     categorySlug: profile.categorySlug,
-    courseSlug: profile.courseSlug,
+    courseSlug,
     englishLevel: result.englishLevel,
     skillLevel: profile.skillLevel,
     goal: profile.goal,

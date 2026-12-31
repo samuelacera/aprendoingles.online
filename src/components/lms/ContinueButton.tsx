@@ -32,7 +32,7 @@ export default function ContinueButton({ courseSlug, lessons }: ContinueButtonPr
 
   return (
     <Link
-      href={`/cursos/${courseSlug}/${lessonSlug}?cap=${encodeURIComponent(chapterKey)}`}
+      href={`/cursos/${courseSlug}/${lessonSlug}`}
       className="group mb-4 flex items-center gap-3 rounded-xl border border-gold/40 bg-gold/10 px-4 py-3 transition-colors hover:bg-gold/20"
     >
       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gold text-ink">

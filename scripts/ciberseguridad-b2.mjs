@@ -1,5 +1,5 @@
 /**
- * «Inglés para ciberseguridad», bloque B2 (lecciones 17-24): incidentes y
+ * «Inglés para ciberseguridad, nivel B2»: incidentes y
  * dirección. Ver ciberseguridad-a2.mjs para la estructura del curso.
  * Criterios de nivel (B2): 7 palabras y 6 frases por lección, frases clave de
  * 20 palabras como máximo, y un personaje que habla con naturalidad y pone dos
@@ -19,9 +19,9 @@
  *   https://csrc.nist.gov/projects/incident-response
  * Los casos, empresas y cifras de las prácticas son inventados.
  */
-export const COURSE_REF = "course-ingles-para-ciberseguridad";
+export const COURSE_REF = "course-ingles-para-ciberseguridad-b2";
 export const ID_PREFIX = "lesson-ciberseguridad";
-export const SECTION = "Nivel B2 · Incidentes y dirección";
+export const SECTION = "Incidentes y dirección";
 
 const B2 =
   "LANGUAGE LEVEL: the learner has upper-intermediate (B2) English. Speak naturally at a normal pace, two or three sentences per turn, 40 words at most. Ask one thing at a time. Common business expressions are fine; avoid slang and obscure idioms. If they ask, rephrase. ";
@@ -36,7 +36,7 @@ export const lessons = [
   // ───────────────────────── 17 ─────────────────────────
   {
     slug: "primera-hora-de-un-ransomware",
-    order: 17,
+    order: 1,
     free: true,
     duration: "25 min",
     title: "La primera hora de un ransomware en inglés | aprendoingles.online",
@@ -109,7 +109,7 @@ export const lessons = [
   // ───────────────────────── 18 ─────────────────────────
   {
     slug: "informar-a-direccion",
-    order: 18,
+    order: 2,
     free: false,
     duration: "25 min",
     title: "Informar a dirección de un incidente en inglés | aprendoingles.online",
@@ -181,7 +181,7 @@ export const lessons = [
   // ───────────────────────── 19 ─────────────────────────
   {
     slug: "brecha-de-datos",
-    order: 19,
+    order: 3,
     free: false,
     duration: "25 min",
     title: "Gestionar una brecha de datos en inglés | aprendoingles.online",
@@ -254,7 +254,7 @@ export const lessons = [
   // ───────────────────────── 20 ─────────────────────────
   {
     slug: "presentar-un-pentest",
-    order: 20,
+    order: 4,
     free: false,
     duration: "25 min",
     title: "Presentar los resultados de un pentest en inglés | aprendoingles.online",
@@ -327,7 +327,7 @@ export const lessons = [
   // ───────────────────────── 21 ─────────────────────────
   {
     slug: "evaluar-a-un-proveedor",
-    order: 21,
+    order: 5,
     free: false,
     duration: "25 min",
     title: "Evaluar la seguridad de un proveedor en inglés | aprendoingles.online",
@@ -400,7 +400,7 @@ export const lessons = [
   // ───────────────────────── 22 ─────────────────────────
   {
     slug: "responder-a-una-auditoria",
-    order: 22,
+    order: 6,
     free: false,
     duration: "25 min",
     title: "Responder a una auditoría de seguridad en inglés | aprendoingles.online",
@@ -474,7 +474,7 @@ export const lessons = [
   // ───────────────────────── 23 ─────────────────────────
   {
     slug: "defender-el-presupuesto",
-    order: 23,
+    order: 7,
     free: false,
     duration: "25 min",
     title: "Defender el presupuesto de seguridad en inglés | aprendoingles.online",
@@ -547,7 +547,7 @@ export const lessons = [
   // ───────────────────────── 24 ─────────────────────────
   {
     slug: "lecciones-aprendidas",
-    order: 24,
+    order: 8,
     free: false,
     duration: "25 min",
     title: "Lecciones aprendidas tras un incidente en inglés | aprendoingles.online",

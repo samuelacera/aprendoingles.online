@@ -9,16 +9,15 @@ import SpeakButton from "./SpeakButton";
 export default function LessonSheet({ lesson, courseSlug }: { lesson: SanityLesson; courseSlug: string }) {
   const t = courseCopy(courseSlug).lesson;
   return (
-    <section aria-labelledby="chuleta" className="mt-14 border-t border-line pt-10">
-      <h2 id="chuleta" className="font-display text-2xl font-semibold sm:text-3xl">
+    <section aria-labelledby="chuleta">
+      <h2 id="chuleta" className="font-display text-2xl font-semibold leading-tight sm:text-[28px]">
         {t.sheetTitle}
       </h2>
-      <p className="mt-2 text-foreground/60">{t.sheetIntro}</p>
 
       {lesson.vocabulary?.length > 0 && (
         <>
-          <h3 className="mt-8 font-display text-xl font-semibold">{t.vocabulary}</h3>
-          <dl className="mt-1 divide-y divide-line">
+          <h3 className="mt-6 font-display text-xl font-semibold">{t.vocabulary}</h3>
+          <dl className="mt-1 divide-y divide-line lg:grid lg:grid-cols-2 lg:gap-x-10">
             {lesson.vocabulary.map((v, i) => (
               <div key={i} className="py-4">
                 <div className="flex items-start justify-between gap-3">
@@ -42,8 +41,8 @@ export default function LessonSheet({ lesson, courseSlug }: { lesson: SanityLess
 
       {lesson.keyPhrases?.length > 0 && (
         <>
-          <h3 className="mt-8 font-display text-xl font-semibold">{t.phrases}</h3>
-          <dl className="mt-1 divide-y divide-line">
+          <h3 className="mt-6 font-display text-xl font-semibold">{t.phrases}</h3>
+          <dl className="mt-1 divide-y divide-line lg:grid lg:grid-cols-2 lg:gap-x-10">
             {lesson.keyPhrases.map((p, i) => (
               <div key={i} className="flex items-start justify-between gap-3 py-4">
                 <div className="min-w-0">

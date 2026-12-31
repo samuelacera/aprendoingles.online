@@ -1,5 +1,5 @@
 /**
- * Fichas de los cuatro cursos de inglés policial en Sanity. Las lecciones se
+ * Fichas de los cinco cursos de inglés policial en Sanity. Las lecciones se
  * suben después, con seed-lecciones.mjs.
  *
  *   node scripts/policial-cursos.mjs --check                           # solo valida
@@ -8,7 +8,7 @@
  *
  * - Los tres cursos en inglés se crean con `published: false`. Si ya existen, solo se
  *   actualizan sus textos: repetirlo sin --publicar no despublica nada.
- * - «Inglés para fuerzas y cuerpos de seguridad» ya existe y su estado no se toca nunca.
+ * - «Inglés para fuerzas y cuerpos de seguridad» (A2 y B1) ya existen y su estado no se toca nunca.
  * - No se escribe precio: está por decidir. Sin precio, la web lo trata como a los demás.
  *
  * Que un curso sea en inglés se declara en src/lib/course-levels.ts (docs/cursos-en-ingles.md).
@@ -22,12 +22,24 @@ export const courses = [
     slug: "ingles-para-fuerzas-seguridad",
     exists: true,
     lang: "es",
-    title: "Curso de inglés para fuerzas de seguridad | aprendoingles.online",
-    h1: "Curso de inglés para fuerzas y cuerpos de seguridad",
+    title: "Curso de inglés para fuerzas de seguridad, nivel A2 | aprendoingles.online",
+    h1: "Curso de inglés para fuerzas y cuerpos de seguridad, nivel A2",
     metaDescription:
-      "Curso de inglés para policías y guardias civiles, de A2 a B1: atención al ciudadano, controles, denuncias y patrulla conjunta. Con práctica por voz.",
+      "Curso de inglés para policías y guardias civiles, nivel A2: ayudar a un turista, dar indicaciones, pedir documentación. Con práctica por voz.",
     description:
-      "Dos niveles en un curso: atención al ciudadano (A2) y patrulla y comisaría (B1). Empieza por el tuyo.",
+      "Atiende en la calle con frases cortas: saludar, dar indicaciones, pedir la documentación y tomar los primeros datos.",
+    tags: ["Policía Nacional", "Guardia Civil", "Policía Local"],
+  },
+  {
+    slug: "ingles-para-fuerzas-seguridad-b1",
+    exists: true,
+    lang: "es",
+    title: "Curso de inglés para fuerzas de seguridad, nivel B1 | aprendoingles.online",
+    h1: "Curso de inglés para fuerzas y cuerpos de seguridad, nivel B1",
+    metaDescription:
+      "Curso de inglés para policías y guardias civiles, nivel B1: controles, denuncias, testigos y patrulla conjunta. Con práctica por voz.",
+    description:
+      "Pregunta bien y explica con calma: controles, denuncias, testigos, víctimas y patrulla conjunta.",
     tags: ["Policía Nacional", "Guardia Civil", "Policía Local"],
   },
   {

@@ -18,11 +18,13 @@ import { categoryAccent } from "@/lib/categoryColors";
 import CourseStatusBadge from "@/components/CourseStatusBadge";
 import CourseRequestForm from "@/components/lms/CourseRequestForm";
 import { courseCopy } from "@/lib/course-copy";
-import { courseLang, courseLevel, levelLabel } from "@/lib/course-levels";
+import { courseLevels, courseLang, courseLevel, levelLabel } from "@/lib/course-levels";
 import { requestMode } from "@/lib/course-leads";
 import { REQUEST_PRICE_EUR, suggestedLevel } from "@/lib/course-requests";
 import { proOpen } from "@/lib/billing";
 import { INTERVIEW_PACK, PRICES, PRO_MINUTES, price as formatPrice } from "@/lib/plans";
+import BottomBar from "@/components/lms/BottomBar";
+import CourseStart from "@/components/lms/CourseStart";
 import CoursePath, { PathBar } from "@/components/lms/CoursePath";
 import CourseCelebrities from "@/components/CourseCelebrities";
 
@@ -73,12 +75,13 @@ export default async function CoursePage({
   const category = t.categories[course.categorySlug] ?? course.category;
   const influences = course.influences ?? [];
   const accent = categoryAccent(course.color);
+  const siblings = courseLevels(slug).map((l) => l.slug);
   const related = course.isPrivate
     ? []
-    : lang === "es"
-      ? await getRelatedCourses(course.categorySlug, slug)
-      : // From a course in English, only to others in English.
-        (await getRelatedCourses(course.categorySlug, slug, 50)).filter((r) => courseLang(r.slug) === lang).slice(0, 3);
+    : (await getRelatedCourses(course.categorySlug, slug, 50))
+        // The other levels are at the top; from a course in English, only to others in English.
+        .filter((r) => !siblings.includes(r.slug) && (lang === "es" || courseLang(r.slug) === lang))
+        .slice(0, 3);
 
   const available = lessons.length > 0;
   const level = available ? courseLevel(slug) : undefined;
@@ -160,7 +163,7 @@ export default async function CoursePage({
             </svg>
             {t.course.all}
           </Link>
-          <div className="flex items-center gap-3 mb-4">
+          <div className="flex flex-wrap items-center gap-3 mb-4">
             <span className="inline-flex items-center gap-2 border border-line text-foreground/80 text-sm px-3 py-1 rounded-full">
               <span className={`w-1.5 h-1.5 rounded-full ${accent.dot}`} />
               {category}
@@ -183,6 +186,7 @@ export default async function CoursePage({
               </span>
             ))}
           </div>
+          {available && <CourseStart courseSlug={slug} lessons={stops} />}
           {author && (
             <div className="mt-8 flex flex-col sm:flex-row sm:items-center gap-4 pt-6 border-t border-line">
               <div className="flex items-center gap-3">
@@ -367,8 +371,8 @@ export default async function CoursePage({
         </section>
       )}
 
-      {/* Mobile sticky CTA — stays visible during scroll */}
-      <div data-bottom-bar className="lg:hidden fixed bottom-0 inset-x-0 z-40 border-t border-line bg-background/95 backdrop-blur px-4 py-3">
+      {/* Mobile sticky CTA */}
+      <BottomBar after={available ? "empezar" : undefined}>
         {available ? (
           <PathBar courseSlug={slug} lessons={stops}>
           <CourseCta courseSlug={slug} lessons={titles} compact>
@@ -409,7 +413,7 @@ export default async function CoursePage({
             </Link>
           </div>
         )}
-      </div>
+      </BottomBar>
     </div>
   );
 }

@@ -46,12 +46,12 @@ export default function CourseCta({
 
   const count = progress.done.size;
   // Nothing done yet: the lesson whose video they left halfway, if any.
-  const [openSlug, openChapter] = chapter.split("|");
+  const [openSlug] = chapter.split("|");
   const opened = count ? -1 : lessons.findIndex((l) => l.slug === openSlug);
   const i = opened >= 0 ? opened : progress.next;
   const lesson = i >= 0 ? lessons[i] : null;
   const href = lesson
-    ? `/cursos/${courseSlug}/${lesson.slug}${lesson.slug === openSlug && openChapter ? `?cap=${encodeURIComponent(openChapter)}` : ""}`
+    ? `/cursos/${courseSlug}/${lesson.slug}`
     : null;
 
   return (

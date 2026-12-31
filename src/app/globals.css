@@ -58,16 +58,24 @@ body {
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
-/* Voice practice: while a call is live, the lesson's bottom bar gives way
-   to the hang-up bar (see VoicePractice). */
-.in-call [data-lesson-bar],
-.in-call [data-lesson-tabs],
-.in-call [data-course-index] {
+/* The lesson page is one screen high: the site's footer stays out of it. */
+body:has([data-lesson-room]) > footer {
   display: none;
 }
-/* …and so does the course index: the call uses the whole width. */
-.in-call [data-lesson-grid] {
-  grid-template-columns: minmax(0, 1fr);
+
+/* …and the header lines up with the path. */
+@media (min-width: 1024px) {
+  body:has([data-lesson-room]) > nav > div {
+    max-width: none;
+    padding-inline: 1.25rem 2rem;
+  }
+}
+
+/* Voice practice: while a call is live the path gives way and the call uses
+   the whole width (see VoicePractice). */
+.in-call [data-lesson-side],
+.in-call [data-lesson-top] {
+  display: none;
 }
 
 /* Level test (/test-nivel): each screen fades in. */
@@ -93,11 +101,6 @@ input:-webkit-autofill {
 }
 input:-webkit-autofill:focus {
   box-shadow: 0 0 0 2px var(--color-gold), inset 0 0 0 100px var(--background);
-}
-
-/* A stop of the lesson, open full screen: the page behind doesn't scroll. */
-html:has(dialog[open]) {
-  overflow: hidden;
 }
 
 /* Mobile menu: the page behind doesn't scroll. Only at the

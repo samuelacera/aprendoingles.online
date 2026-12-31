@@ -10,6 +10,7 @@ import {
   type Report,
 } from "@/lib/practice-report";
 import { courseCopy, talkWords, type CourseCopy } from "@/lib/course-copy";
+import { nextLevel } from "@/lib/course-levels";
 import { courseLang } from "@/lib/course-levels";
 import type { PracticeSessionView } from "@/lib/practice-session";
 import { DoneMark } from "./LessonDone";
@@ -44,6 +45,7 @@ export default function PracticeReport({
 }) {
   const { practice, previousSteps, courseSlug, lessonSlug, lessonDone, nextLesson } = session;
   const copy = courseCopy(courseSlug);
+  const up = nextLevel(courseSlug);
   const t = copy.report;
   const w = talkWords(copy, practice.inPerson);
   const f = report.feedback;
@@ -109,6 +111,14 @@ export default function PracticeReport({
               className="rounded-full border border-line px-6 py-3 text-center font-semibold transition hover:border-gold"
             >
               {t.nextLesson}
+            </Link>
+          )}
+          {!nextLesson && lessonDone && up && (
+            <Link
+              href={`/cursos/${up.slug}`}
+              className="rounded-full border border-line px-6 py-3 text-center font-semibold transition hover:border-gold"
+            >
+              {copy.lesson.toLevel(up.level)}
             </Link>
           )}
           {lessonDone === true && (

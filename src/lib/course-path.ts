@@ -123,6 +123,11 @@ const PATHS: Record<string, PathCourse> = {
       "movil-perdido": { label: "He perdido el móvil", icon: "lostPhone" },
       "actualizar-el-ordenador": { label: "Pedir una actualización", icon: "refresh" },
       "abrir-un-aviso": { label: "Abrir un aviso", icon: "doc" },
+    },
+    sections: [{ line: "Frases cortas para ayudar por teléfono", art: "support" }],
+  },
+  "ingles-para-ciberseguridad-b1": {
+    stops: {
       "explicar-una-alerta": { label: "Explicar una alerta", icon: "alert" },
       "investigar-un-phishing": { label: "Investigar un phishing", icon: "hook" },
       "relevo-de-turno": { label: "El relevo de turno", icon: "clock" },
@@ -131,6 +136,11 @@ const PATHS: Record<string, PathCourse> = {
       "formar-a-los-empleados": { label: "Una charla que se recuerde", icon: "chat" },
       "escribir-el-informe": { label: "El informe del incidente", icon: "exercise" },
       "entrevista-de-analista": { label: "La entrevista de analista", icon: "briefcase" },
+    },
+    sections: [{ line: "Explicar, investigar y dejarlo por escrito", art: "alerts" }],
+  },
+  "ingles-para-ciberseguridad-b2": {
+    stops: {
       "primera-hora-de-un-ransomware": { label: "La primera hora de un ransomware", icon: "lock" },
       "informar-a-direccion": { label: "Informar a dirección", icon: "speaker" },
       "brecha-de-datos": { label: "Una brecha de datos", icon: "database" },
@@ -140,11 +150,7 @@ const PATHS: Record<string, PathCourse> = {
       "defender-el-presupuesto": { label: "Defender el presupuesto", icon: "chart" },
       "lecciones-aprendidas": { label: "Lecciones aprendidas", icon: "book" },
     },
-    sections: [
-      { line: "Frases cortas para ayudar por teléfono", art: "support" },
-      { line: "Explicar, investigar y dejarlo por escrito", art: "alerts" },
-      { line: "Decidir y convencer cuando hay presión", art: "meeting" },
-    ],
+    sections: [{ line: "Decidir y convencer cuando hay presión", art: "meeting" }],
   },
   "ingles-para-ventas": {
     stops: {
@@ -352,6 +358,11 @@ const PATHS: Record<string, PathCourse> = {
       "pedir-que-bajen-la-musica": { label: "Que bajen la música", icon: "speaker" },
       "primeros-datos-de-un-robo": { label: "Primeros datos de un robo", icon: "question" },
       "donde-denunciar-y-pedir-interprete": { label: "Dónde denunciar", icon: "people" },
+    },
+    sections: [{ line: "Frases cortas para ayudar en la calle", art: "map" }],
+  },
+  "ingles-para-fuerzas-seguridad-b1": {
+    stops: {
       "control-de-trafico": { label: "Un control de tráfico", icon: "flag" },
       "recoger-una-denuncia-por-robo": { label: "Recoger una denuncia", icon: "exercise" },
       "descripcion-de-un-testigo": { label: "Preguntar a un testigo", icon: "eye" },
@@ -361,10 +372,7 @@ const PATHS: Record<string, PathCourse> = {
       "derechos-de-una-persona-detenida": { label: "Los derechos del detenido", icon: "book" },
       "patrulla-conjunta": { label: "Una patrulla conjunta", icon: "shield" },
     },
-    sections: [
-      { line: "Frases cortas para ayudar en la calle", art: "map" },
-      { line: "Preguntar bien y explicar con calma", art: "sign" },
-    ],
+    sections: [{ line: "Preguntar bien y explicar con calma", art: "sign" }],
   },
   "police-english-international-cooperation": {
     stops: {

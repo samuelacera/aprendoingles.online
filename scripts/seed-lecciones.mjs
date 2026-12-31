@@ -6,8 +6,8 @@
  *   node --env-file=.env.local scripts/seed-lecciones.mjs liderazgo-b1 --publicar # visible en la web
  *
  * Cursos: enfermeria-irlanda, liderazgo-b1, hosteleria-a2, reuniones-b1, entrevistas-b1
- * y ciberseguridad-a2, ciberseguridad-b1 y ciberseguridad-b2 (un solo curso en tres bloques).
- * Inglés policial: policial-a2 y policial-b1 (un curso en dos bloques), policial-b2-cooperation,
+ * y ciberseguridad-a2, ciberseguridad-b1 y ciberseguridad-b2 (un curso por nivel).
+ * Inglés policial: policial-a2 y policial-b1 (un curso por nivel), policial-b2-cooperation,
  * policial-b2-cyber y policial-b2-borders. La ficha de cada curso va antes: policial-cursos.mjs.
  *
  * `practice` puede traer ya los pasos y la chuleta: steps (textos), notes (por paso, lista de

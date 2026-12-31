@@ -15,12 +15,15 @@ export type CourseLang = "es" | "en";
  * docs/cursos-en-ingles.md). Without it, Spanish.
  */
 const COURSE_LEVELS: Record<string, { from: Cefr; to: Cefr; lang?: CourseLang }> = {
-  "ingles-para-ciberseguridad": { from: "A2", to: "B2" },
+  "ingles-para-ciberseguridad": { from: "A2", to: "A2" },
+  "ingles-para-ciberseguridad-b1": { from: "B1", to: "B1" },
+  "ingles-para-ciberseguridad-b2": { from: "B2", to: "B2" },
   "ingles-para-consultoria": { from: "B1", to: "B2" },
   "ingles-para-enfermeria": { from: "B1", to: "B2" },
   "ingles-para-entrevistas-de-trabajo": { from: "B1", to: "B1" },
   "ingles-para-finanzas": { from: "B1", to: "B2" },
-  "ingles-para-fuerzas-seguridad": { from: "A2", to: "B1" },
+  "ingles-para-fuerzas-seguridad": { from: "A2", to: "A2" },
+  "ingles-para-fuerzas-seguridad-b1": { from: "B1", to: "B1" },
   "ingles-para-hosteleria": { from: "A2", to: "A2" },
   "ingles-para-liderazgo": { from: "B1", to: "B1" },
   "ingles-para-reuniones": { from: "B1", to: "B1" },
@@ -30,6 +33,32 @@ const COURSE_LEVELS: Record<string, { from: Cefr; to: Cefr; lang?: CourseLang }>
   "police-english-cybercrime-fraud-crypto": { from: "B2", to: "B2", lang: "en" },
   "police-english-international-cooperation": { from: "B2", to: "B2", lang: "en" },
 };
+
+/**
+ * The same subject at several levels: one course each, never two levels
+ * inside a course. Easiest first.
+ */
+const FAMILIES: string[][] = [
+  ["ingles-para-ciberseguridad", "ingles-para-ciberseguridad-b1", "ingles-para-ciberseguridad-b2"],
+  ["ingles-para-fuerzas-seguridad", "ingles-para-fuerzas-seguridad-b1"],
+];
+
+/** Every level of a course, itself included; empty when there is only one. */
+export const courseLevels = (slug: string) =>
+  (FAMILIES.find((f) => f.includes(slug)) ?? []).map((s) => ({ slug: s, level: COURSE_LEVELS[s].from }));
+
+/** The course to take after this one: the same subject, one level up. */
+export function nextLevel(slug: string) {
+  const all = courseLevels(slug);
+  return all[all.findIndex((c) => c.slug === slug) + 1];
+}
+
+/** The level of the same subject that suits a learner at `cefr`: theirs or, if there isn't one, the nearest below. */
+export function levelFor(slug: string, cefr: string) {
+  const mine = ORDER.indexOf(cefr.slice(0, 2) as Cefr);
+  const all = courseLevels(slug);
+  return (all.findLast((c) => ORDER.indexOf(c.level) <= mine) ?? all[0])?.slug ?? slug;
+}
 
 export const courseLevel = (slug: string) => COURSE_LEVELS[slug];
 

@@ -7,8 +7,6 @@ import { wordsStop, type LessonStop } from "@/lib/lesson-path";
  * a different ending. Everything is optional.
  */
 export interface LessonScript {
-  /** Heading over the path. */
-  title?: string;
   /** Round picture of each video, in order (208x208, public/caminos/…). */
   photos?: string[];
   /** Replaces the words and phrases stops (videos, exercise and call stay). */
@@ -130,7 +128,6 @@ function coldEmail(lesson: SanityLesson): LessonStop[] {
 }
 
 const COLD_EMAIL: LessonScript = {
-  title: "Que Claire te conteste",
   practice: coldEmail,
   ending: {
     image: "/caminos/ventas/claire-contesta.jpg",

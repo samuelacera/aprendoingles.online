@@ -1,5 +1,4 @@
 import { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   getAllLessonParams,
@@ -13,7 +12,6 @@ import { getCourseAccess, canViewLesson } from "@/lib/access";
 import { courseCopy } from "@/lib/course-copy";
 import { courseLang } from "@/lib/course-levels";
 import LessonPaywall from "@/components/lms/LessonPaywall";
-import VoicePractice from "@/components/lms/VoicePractice";
 import { proOpen } from "@/lib/billing";
 import LessonPath from "@/components/lms/LessonPath";
 import type { PathLesson } from "@/components/lms/CoursePath";
@@ -84,7 +82,6 @@ export default async function LessonPage({
   const lang = courseLang(slug);
   const t = courseCopy(slug);
   const influences = course.influences ?? [];
-  const currentIndex = lessons.findIndex((l) => l.slug === lessonSlug);
 
   // Metadata only: the index never carries other lessons' content.
   const pathLessons: PathLesson[] = lessons.map((l) => ({
@@ -94,7 +91,6 @@ export default async function LessonPage({
     duration: l.duration,
     free: !!l.free,
   }));
-  const videoCount = lesson.chapters?.length ?? 0;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -118,66 +114,45 @@ export default async function LessonPage({
     timeRequired: `PT${parseInt(lesson.duration)}M`,
   };
 
-  const header = (
-    <>
-      <nav aria-label={t.lesson.breadcrumb} className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-foreground/60">
-        <Link href={`/cursos/${slug}`} className="transition-colors hover:text-gold">
-          {course.h1}
-        </Link>
-        <span className="font-semibold text-gold">
-          {t.lesson.position(currentIndex + 1, lessons.length)}
-        </span>
-      </nav>
-      <h1 className="text-balance font-display text-3xl font-bold leading-tight sm:text-4xl">{lesson.h1}</h1>
-      <p className="mt-3 text-foreground/70">{lesson.description}</p>
-      <p className="mt-3 flex flex-wrap items-center gap-x-2 text-sm text-foreground/60">
-        {lesson.duration}
-        {videoCount > 0 && ` · ${t.lesson.videos(videoCount)}`}
-        {lesson.free && <span className="rounded-full bg-gold/15 px-2 py-0.5 text-[13px] font-medium text-gold">{t.free}</span>}
-      </p>
-    </>
-  );
-
   return (
-    <div lang={lang} className="min-h-screen bg-background text-foreground">
+    <div lang={lang} className="bg-background text-foreground">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <div className="mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-6 lg:px-8 lg:pt-6">
-        {/* Without access, the lesson's content and video URLs never leave the server. */}
-        <LessonPath
-          key={lessonSlug}
-          courseSlug={slug}
-          lessonSlug={lessonSlug}
-          duration={lesson.duration}
-          header={header}
-          lessons={pathLessons}
-          lesson={canView ? lesson : null}
-          paywall={
-            <div key="paywall" className="space-y-6">
-              <LessonPaywall
-                courseSlug={slug}
-                courseName={course.h1}
-                loggedIn={loggedIn}
-                price={price}
-                pro={proOpen()}
-                next={`/cursos/${slug}/${lessonSlug}`}
-              />
-              {/* With Pro on sale the trial calls work here: no free lesson has a practice. */}
-              {!canView && proOpen() && lesson.practice && (
-                <VoicePractice courseSlug={slug} lessonSlug={lessonSlug} practice={lesson.practice} />
-              )}
-            </div>
-          }
-        />
-        {author && (
-          <p className="mt-12 text-sm text-foreground/60">
-            {t.lesson.by(author.name)}
-            {influences.length > 0 && t.lesson.influencedBy(influences.slice(0, 3))}
-          </p>
-        )}
-      </div>
+      {/* Without access, the lesson's content and video URLs never leave the server. */}
+      <LessonPath
+        key={lessonSlug}
+        courseSlug={slug}
+        courseName={course.h1}
+        lessonSlug={lessonSlug}
+        h1={lesson.h1}
+        description={lesson.description}
+        duration={lesson.duration}
+        free={!!lesson.free}
+        lessons={pathLessons}
+        lesson={canView ? lesson : null}
+        paywall={
+          <LessonPaywall
+            courseSlug={slug}
+            courseName={course.h1}
+            loggedIn={loggedIn}
+            price={price}
+            pro={proOpen()}
+            next={`/cursos/${slug}/${lessonSlug}`}
+          />
+        }
+        // With Pro on sale the trial calls work here: no free lesson has a practice.
+        trialPractice={!canView && proOpen() ? lesson.practice : null}
+        credits={
+          author && (
+            <>
+              {t.lesson.by(author.name)}
+              {influences.length > 0 && t.lesson.influencedBy(influences.slice(0, 3))}
+            </>
+          )
+        }
+      />
     </div>
   );
 }

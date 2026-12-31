@@ -1,6 +1,6 @@
 /**
- * «Inglés para ciberseguridad», bloque A2 (lecciones 1-8): soporte y avisos.
- * El curso tiene tres bloques: ciberseguridad-a2, ciberseguridad-b1 y
+ * «Inglés para ciberseguridad, nivel A2»: soporte y avisos.
+ * Hay un curso por nivel: ciberseguridad-a2, ciberseguridad-b1 y
  * ciberseguridad-b2. Se suben por separado con scripts/seed-lecciones.mjs.
  * Criterios de nivel (A2): 5 palabras y 3 frases por lección, 10 palabras como
  * máximo en frases y ejemplos, ejemplos siempre traducidos, sin modismos, y un
@@ -16,7 +16,7 @@
  */
 export const COURSE_REF = "course-ingles-para-ciberseguridad";
 export const ID_PREFIX = "lesson-ciberseguridad";
-export const SECTION = "Nivel A2 · Soporte y avisos";
+export const SECTION = "Soporte y avisos";
 
 const A2 =
   "LANGUAGE LEVEL: the learner has elementary (A2) English. Say ONE short sentence per turn, 10 words at most, with very common words. Ask one thing at a time. Speak slowly and clearly. No idioms. If there is a silence, or the learner says 'sorry?', say the same thing again with simpler words. Be warm and patient: small mistakes in English are never a problem. ";

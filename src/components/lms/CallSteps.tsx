@@ -11,9 +11,8 @@ import type { CourseCopy } from "@/lib/course-copy";
  *
  * `notes[i].facts` is the crib sheet of step i: the figures, dates and names the
  * learner needs to say it. They don't work at that company, so without it a
- * step like "go over the agreed scope" can't be done. Before calling every
- * sheet is open; during the call only the current one, and any other opens
- * with a tap.
+ * step like "go over the agreed scope" can't be done. During the call the
+ * current one is open; any other opens with a tap, also before calling.
  */
 export default function CallSteps({
   steps,
@@ -37,13 +36,13 @@ export default function CallSteps({
     });
 
   return (
-    <ol className={done ? "space-y-1" : "space-y-3"}>
+    <ol className="space-y-1">
       {steps.map((s, i) => {
         const ok = done?.has(i);
         const now = i === next;
         const facts = notes[i]?.facts ?? [];
-        const open = facts.length > 0 && (!done || now || opened.has(i));
-        const canToggle = !!done && !now && facts.length > 0;
+        const open = facts.length > 0 && (now || opened.has(i));
+        const canToggle = !now && facts.length > 0;
         const row = (
           <>
             <span
@@ -56,7 +55,7 @@ export default function CallSteps({
             </span>
             <span
               className={`min-w-0 flex-1 text-[15px] leading-snug sm:text-base ${
-                ok ? "text-foreground/50 line-through" : now || (!done && facts.length) ? "font-semibold" : ""
+                ok ? "text-foreground/50 line-through" : now ? "font-semibold" : ""
               } ${canToggle && !open ? "max-sm:truncate" : ""}`}
             >
               {ok && <span className="sr-only">{t.practice.stepDone}</span>}
@@ -77,7 +76,7 @@ export default function CallSteps({
           <li
             key={s}
             aria-current={now ? "step" : undefined}
-            className={done ? `rounded-lg border ${now ? "border-gold bg-gold/15" : "border-transparent"}` : ""}
+            className={`rounded-lg border ${now ? "border-gold bg-gold/15" : "border-transparent"}`}
           >
             {canToggle ? (
               <button
@@ -89,9 +88,9 @@ export default function CallSteps({
                 {row}
               </button>
             ) : (
-              <div className={`flex items-start gap-2.5 ${done ? "px-2 py-1.5" : ""}`}>{row}</div>
+              <div className="flex items-start gap-2.5 px-2 py-1.5">{row}</div>
             )}
-            {open && <Facts facts={facts} className={done ? "px-2 pb-2.5 sm:pl-[2.375rem]" : "mt-1.5 pl-[1.875rem]"} />}
+            {open && <Facts facts={facts} className="px-2 pb-2.5 sm:pl-[2.375rem]" />}
           </li>
         );
       })}

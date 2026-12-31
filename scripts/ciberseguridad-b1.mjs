@@ -1,5 +1,5 @@
 /**
- * «Inglés para ciberseguridad», bloque B1 (lecciones 9-16): el día a día del
+ * «Inglés para ciberseguridad, nivel B1»: el día a día del
  * analista. Ver ciberseguridad-a2.mjs para la estructura del curso.
  * Criterios de nivel (B1): 6 palabras y 6 frases por lección, frases clave de
  * 15 palabras como máximo, ejemplos de 16 y un solo contratiempo por práctica.
@@ -15,9 +15,9 @@
  *   https://csrc.nist.gov/projects/incident-response
  * Los casos, empresas y cifras de las prácticas son inventados.
  */
-export const COURSE_REF = "course-ingles-para-ciberseguridad";
+export const COURSE_REF = "course-ingles-para-ciberseguridad-b1";
 export const ID_PREFIX = "lesson-ciberseguridad";
-export const SECTION = "Nivel B1 · El día a día del analista";
+export const SECTION = "El día a día del analista";
 
 const B1 =
   "LANGUAGE LEVEL: the learner has intermediate (B1) English. Use common words and one or two short sentences per turn, 20 words at most. Ask one thing at a time. No idioms. If they don't understand, say it again with simpler words. Be patient with pauses. ";
@@ -32,7 +32,7 @@ export const lessons = [
   // ───────────────────────── 9 ─────────────────────────
   {
     slug: "explicar-una-alerta",
-    order: 9,
+    order: 1,
     free: true,
     duration: "20 min",
     title: "Explicar una alerta de seguridad en inglés | aprendoingles.online",
@@ -102,7 +102,7 @@ export const lessons = [
   // ───────────────────────── 10 ─────────────────────────
   {
     slug: "investigar-un-phishing",
-    order: 10,
+    order: 2,
     free: false,
     duration: "20 min",
     title: "Investigar un phishing en inglés | aprendoingles.online",
@@ -173,7 +173,7 @@ export const lessons = [
   // ───────────────────────── 11 ─────────────────────────
   {
     slug: "relevo-de-turno",
-    order: 11,
+    order: 3,
     free: false,
     duration: "20 min",
     title: "El relevo de turno en un SOC en inglés | aprendoingles.online",
@@ -244,7 +244,7 @@ export const lessons = [
   // ───────────────────────── 12 ─────────────────────────
   {
     slug: "vulnerabilidades-y-parches",
-    order: 12,
+    order: 4,
     free: false,
     duration: "20 min",
     title: "Vulnerabilidades y parches en inglés | aprendoingles.online",
@@ -315,7 +315,7 @@ export const lessons = [
   // ───────────────────────── 13 ─────────────────────────
   {
     slug: "pedir-y-negar-accesos",
-    order: 13,
+    order: 5,
     free: false,
     duration: "20 min",
     title: "Gestionar permisos de acceso en inglés | aprendoingles.online",
@@ -387,7 +387,7 @@ export const lessons = [
   // ───────────────────────── 14 ─────────────────────────
   {
     slug: "formar-a-los-empleados",
-    order: 14,
+    order: 6,
     free: false,
     duration: "20 min",
     title: "Formar a empleados en ciberseguridad en inglés | aprendoingles.online",
@@ -459,7 +459,7 @@ export const lessons = [
   // ───────────────────────── 15 ─────────────────────────
   {
     slug: "escribir-el-informe",
-    order: 15,
+    order: 7,
     free: false,
     duration: "20 min",
     title: "Escribir un informe de incidente en inglés | aprendoingles.online",
@@ -530,7 +530,7 @@ export const lessons = [
   // ───────────────────────── 16 ─────────────────────────
   {
     slug: "entrevista-de-analista",
-    order: 16,
+    order: 8,
     free: false,
     duration: "20 min",
     title: "Entrevista de analista de ciberseguridad en inglés | aprendoingles.online",
