@@ -6,7 +6,7 @@ Cada lección puede llevar una llamada de 5 minutos como máximo con un personaj
 ```
 Lección (Sanity: lesson.practice)
   └─ pestaña «🎙 Práctica» (components/lms/VoicePractice.tsx)
-       1. POST /api/v1/practice/sessions        plan con minutos + 10 llamadas/24 h → enlace firmado + variables
+       1. POST /api/v1/practice/sessions        plan con minutos o llamada de prueba + 10 llamadas/24 h → enlace firmado + variables
        2. SDK @elevenlabs/react (1.18.0) → agente «aprendoingles · Roleplay de lección»
        3. POST /api/v1/practice/sessions/:id/complete   (sondeo cada 3 s)
             ElevenLabs cierra la transcripción → Claude (claude-opus-5-5) corrige

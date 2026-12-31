@@ -3,7 +3,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { grantsAccess, type CourseAccess } from "@/lib/access";
 import { getSubscription } from "@/lib/billing";
 import { MAX_CALL_SECONDS, findConversation, getConversation } from "@/lib/practice";
-import { PRO_MINUTES } from "@/lib/plans";
+import { FREE_CALLS, PRO_MINUTES } from "@/lib/plans";
 
 /**
  * How much voice practice a learner has left. Every call costs us money, so
@@ -12,7 +12,7 @@ import { PRO_MINUTES } from "@/lib/plans";
  *   team  no monthly limit (accounts of the team), only the daily one
  *   pro   PRO_MINUTES a month, then the extra minutes they own
  *   pack  no plan, but minutes that came with a course (interview pack)
- *   free  no calls at all
+ *   free  FREE_CALLS trial calls, once in the life of the account
  */
 export interface PracticeUsage {
   plan: "free" | "pack" | "pro" | "team";
@@ -21,12 +21,24 @@ export interface PracticeUsage {
   /** Pro only. */
   monthly?: { included: number; used: number; resetsAt: string };
   extra?: number;
+  /** Free only: trial calls left. */
+  trialLeft?: number;
   /** What the learner has to do before calling; null = ready. */
   needs: "pro" | "topup" | null;
 }
 
 /** Pro can start a call with this left, and always gets to finish it. */
 const MIN_SECONDS_TO_CALL = 60;
+/** A trial call cut short before this isn't spent (it dropped, wrong lesson)… */
+const MIN_SECONDS_TO_SPEND_TRIAL = 30;
+/** …but only this many times: short calls cost money too. */
+const FORGIVEN_TRIALS = 2;
+/**
+ * Trial calls stop for the day when the whole site reaches this many calls in
+ * 24 hours. The agent has a cap of 100: the rest is for those who pay, and it
+ * limits what a flood of free accounts can cost.
+ */
+const TRIALS_STOP_AT = 50;
 /** After this a call can't still be open: it was abandoned. */
 const ABANDONED_AFTER_MS = (MAX_CALL_SECONDS + 60) * 1000;
 
@@ -95,16 +107,49 @@ export async function getPracticeUsage(user: User, exceptSession?: string): Prom
   const pack = await packSeconds(user.id, exceptSession);
   if (pack >= MIN_SECONDS_TO_CALL) return { plan: "pack", remaining: pack, extra: pack, needs: null };
 
-  // No plan, no call: not even one, whether Pro is on sale or not.
-  return { plan: "free", remaining: 0, needs: "pro" };
+  const { data: calls, error } = await admin
+    .from("practice_sessions")
+    .select("id, duration_seconds")
+    .eq("user_id", user.id)
+    .neq("status", "failed");
+  if (error) throw error;
+  const others = calls.filter((c) => c.id !== exceptSession);
+  // A call without duration is still open: it counts.
+  const real = others.filter((c) => (c.duration_seconds ?? MAX_CALL_SECONDS) >= MIN_SECONDS_TO_SPEND_TRIAL).length;
+  const trialLeft = Math.max(0, FREE_CALLS - Math.max(real, others.length - FORGIVEN_TRIALS));
+  return { plan: "free", remaining: trialLeft * MAX_CALL_SECONDS, trialLeft, needs: trialLeft ? null : "pro" };
 }
 
 /**
- * Whether calls are part of what this learner has. Says nothing about the
- * minutes left. A private course is by invitation and brings its own calls.
+ * Same, for the screens: a call that never connected would hide the button,
+ * and without the button nothing would ever settle it.
+ */
+export async function getSettledUsage(user: User) {
+  const usage = await getPracticeUsage(user);
+  if (!usage.needs) return usage;
+  await settleAbandonedCalls(user);
+  return getPracticeUsage(user);
+}
+
+/** The site has had too many calls in the last 24 hours to give more away. */
+export async function trialsFullToday() {
+  const { count, error } = await createAdminClient()
+    .from("practice_sessions")
+    .select("id", { count: "exact", head: true })
+    .neq("status", "failed")
+    .gte("started_at", new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString());
+  if (error) throw error;
+  return (count ?? 0) >= TRIALS_STOP_AT;
+}
+
+/**
+ * Whether this learner has calls: a plan (whatever the minutes left) or a
+ * trial call still to use. A private course is by invitation and brings its own calls.
  */
 export async function canPractice(user: User, access: CourseAccess) {
-  return isInvited(access) || (await getPracticeUsage(user)).plan !== "free";
+  if (isInvited(access)) return true;
+  const { plan, needs } = await getSettledUsage(user);
+  return plan !== "free" || !needs;
 }
 
 /** In a private course by its list of emails: its calls don't use up any plan. */

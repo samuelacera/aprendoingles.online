@@ -7,7 +7,7 @@ import { ConversationProvider, useConversation } from "@elevenlabs/react";
 import type { SanityPracticeBrief } from "@/sanity/queries";
 import type { PracticeUsage } from "@/lib/practice-usage";
 import { callKey, count, stepsSummary, wordsFor, type Step } from "@/lib/practice-report";
-import { INTERVIEW_PACK, PRICES, TOPUP_MINUTES, price } from "@/lib/plans";
+import { FREE_CALLS, INTERVIEW_PACK, PRICES, TOPUP_MINUTES, price } from "@/lib/plans";
 import { markWatched } from "@/lib/chapterProgress";
 import { CALL_STOP } from "@/lib/lesson-path";
 import { MIN_CALL_SECONDS } from "@/lib/lesson-progress";
@@ -63,7 +63,7 @@ function VoicePracticeInner({ courseSlug, lessonSlug, practice }: Props) {
   const [stage, setStage] = useState<Stage>("brief");
   const router = useRouter();
   const access = useCourseAccess(courseSlug);
-  /** Calls cost money: without a plan the button isn't even there. */
+  /** Calls cost money: without a plan or trial calls left there is no button. */
   const locked = !!access && !access.canPractice;
   const [error, setError] = useState<string | null>(null);
   const [needsLogin, setNeedsLogin] = useState(false);
@@ -382,7 +382,7 @@ function VoicePracticeInner({ courseSlug, lessonSlug, practice }: Props) {
             <li>· Al terminar ves qué pasos has conseguido y cómo mejorar tu inglés y la habilidad.</li>
           </ul>
 
-          {usage && <UsageNote usage={usage} />}
+          {usage && <UsageNote usage={usage} noun={w.noun} plural={w.plural} />}
 
           {error && !usage?.needs && (
             <p role="alert" className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm">
@@ -430,7 +430,7 @@ function VoicePracticeInner({ courseSlug, lessonSlug, practice }: Props) {
           )}
           {locked && (
             <LockedNote
-              noun={w.noun}
+              plural={w.plural}
               loggedIn={access.loggedIn}
               plansOpen={access.plansOpen}
               courseSlug={courseSlug}
@@ -493,25 +493,47 @@ function VoicePracticeInner({ courseSlug, lessonSlug, practice }: Props) {
 
 const DAY = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "long", timeZone: "Europe/Madrid" });
 
-/** What a learner without a plan sees instead of the button. */
+/** Instead of the button: no account yet, or trial calls used up. */
 function LockedNote({
-  noun,
+  plural,
   loggedIn,
   plansOpen,
   courseSlug,
   lessonSlug,
 }: {
-  noun: string;
+  plural: string;
   loggedIn: boolean;
   plansOpen: boolean;
   courseSlug: string;
   lessonSlug: string;
 }) {
   const link = "font-semibold text-gold underline";
+  const next = `?next=/cursos/${courseSlug}/${lessonSlug}`;
+  if (!loggedIn) {
+    return (
+      <div className="space-y-3 rounded-xl border border-gold/30 bg-gold/10 p-4 text-sm">
+        <p>
+          <strong>Tienes {FREE_CALLS} {plural} de prueba con tu cuenta gratuita.</strong> Al terminar cada una ves qué has
+          conseguido y qué decir mejor.
+        </p>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+          <Link
+            href={`/registro${next}`}
+            className="w-full rounded-full bg-gold px-6 py-3 text-center text-base font-semibold text-ink transition hover:bg-gold-light sm:w-auto"
+          >
+            Crear cuenta gratis
+          </Link>
+          <Link href={`/login${next}`} className={link}>
+            Ya tengo cuenta
+          </Link>
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="space-y-2 rounded-xl border border-gold/30 bg-gold/10 px-4 py-3 text-sm">
       <p>
-        <strong>La {noun} con el personaje va con un plan de pago.</strong>{" "}
+        <strong>Has usado tus {FREE_CALLS} {plural} de prueba.</strong>{" "}
         {plansOpen ? (
           <>
             <Link href="/precios" className={link}>
@@ -528,28 +550,30 @@ function LockedNote({
             .
           </>
         ) : (
-          "Todavía no está a la venta."
+          "Los planes para seguir practicando todavía no están a la venta."
         )}
       </p>
       <p className="text-foreground/70">
         Mientras, ensaya los pasos en voz alta con la chuleta: el resto de la lección lo tienes entero.
       </p>
-      {!loggedIn && (
-        <p>
-          ¿Ya tienes plan?{" "}
-          <Link href={`/login?next=/cursos/${courseSlug}/${lessonSlug}`} className={link}>
-            Inicia sesión
-          </Link>
-          .
-        </p>
-      )}
     </div>
   );
 }
 
 /** Minutes left, or what to do to be able to call. */
-function UsageNote({ usage }: { usage: PracticeUsage }) {
-  if (usage.plan === "team" || usage.plan === "free") return null;
+function UsageNote({ usage, noun, plural }: { usage: PracticeUsage; noun: string; plural: string }) {
+  if (usage.plan === "team") return null;
+  if (usage.plan === "free") {
+    if (!usage.trialLeft) return null;
+    return (
+      <p className="rounded-xl border border-gold/30 bg-gold/10 px-4 py-3 text-sm">
+        <strong>
+          {usage.trialLeft === 1 ? `Te queda 1 ${noun} de prueba.` : `Te quedan ${usage.trialLeft} ${plural} de prueba.`}
+        </strong>{" "}
+        Sirven para cualquier lección: lee tu misión antes de empezar.
+      </p>
+    );
+  }
   const left = Math.floor((usage.remaining ?? 0) / 60);
   return (
     <div className="rounded-xl border border-gold/30 bg-gold/10 px-4 py-3 text-sm">

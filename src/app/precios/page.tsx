@@ -5,7 +5,7 @@ import BillingButton from "@/components/billing/BillingButton";
 import PlanPicker from "@/components/billing/PlanPicker";
 import { proOpen } from "@/lib/billing";
 import { testPayments } from "@/lib/stripe";
-import { CALL_MINUTES, INTERVIEW_PACK, PRICES, PRO_MINUTES, TOPUP_MINUTES, price } from "@/lib/plans";
+import { CALL_MINUTES, FREE_CALLS, INTERVIEW_PACK, PRICES, PRO_MINUTES, TOPUP_MINUTES, price } from "@/lib/plans";
 
 export const metadata: Metadata = {
   title: "Precios de aprendoinglés Pro",
@@ -15,6 +15,7 @@ export const metadata: Metadata = {
 
 const FREE = [
   "La primera lección de cada curso",
+  `${FREE_CALLS} llamadas de prueba de hasta ${CALL_MINUTES} minutos, con corrección`,
   "El test de nivel",
 ];
 const PRO = [

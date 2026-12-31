@@ -215,7 +215,7 @@ export default async function CoursePage({
                   {([
                     ["words", "Vocabulario especializado de tu sector con ejemplos reales"],
                     ["chat", "Expresiones y frases clave para situaciones profesionales"],
-                    ["mic", "Simulaciones de escenarios reales de trabajo (con plan de pago)"],
+                    ["mic", "Simulaciones de escenarios reales de trabajo"],
                     ["doc", "Documentos y plantillas profesionales en inglés"],
                   ] as [SketchIconName, string][]).map(([icon, item]) => (
                     <li key={item} className="group flex items-center gap-4">

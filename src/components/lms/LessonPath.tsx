@@ -74,7 +74,7 @@ export default function LessonPath({ courseSlug, lessonSlug, duration, header, l
     // Done on another device: this browser knows nothing about its stops.
     return new Set(lessonDone && !here.length ? stops.filter((s) => s.kind !== "call" || canCall).map((s) => s.key) : here);
   }, [stops, progress, lessonDone, canCall]);
-  // Without a plan the call can't be made: it is in sight, but it doesn't
+  // Without a plan or trial calls left it can't be made: it is in sight, but it doesn't
   // count, so the lesson can still be finished.
   const locked = (s: LessonStop) => s.kind === "call" && !canCall && !done.has(s.key);
   const pending = (s: LessonStop) => !done.has(s.key) && !locked(s);
@@ -235,7 +235,7 @@ export default function LessonPath({ courseSlug, lessonSlug, duration, header, l
                       photo: s.kind === "video" ? s.photo : undefined,
                       done: done.has(s.key),
                       now: i === nextIndex,
-                      meta: done.has(s.key) ? "Hecha" : locked(s) ? "Con plan de pago" : s.meta,
+                      meta: done.has(s.key) ? "Hecha" : locked(s) ? (access?.loggedIn ? "Con plan de pago" : access ? "Con cuenta gratis" : s.meta) : s.meta,
                       onSelect: () => start(s.key, s.kind),
                     }))}
                   />

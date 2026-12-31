@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { User } from "@supabase/supabase-js";
 import { getSubscription } from "@/lib/billing";
 import { getPracticeUsage } from "@/lib/practice-usage";
-import { INTERVIEW_PACK, PRICES, TOPUP_MINUTES, price } from "@/lib/plans";
+import { FREE_CALLS, INTERVIEW_PACK, PRICES, TOPUP_MINUTES, price } from "@/lib/plans";
 import BillingButton from "./BillingButton";
 import WaitForPayment from "./WaitForPayment";
 
@@ -117,7 +117,10 @@ export default async function PlanCard({ user, paid }: { user: User; paid?: stri
       {usage.plan === "free" && paid !== "pro" && paid !== "pack" && (
         <>
           <p className="mt-2 text-sm text-foreground/60">
-            La primera lección de cada curso y el test de nivel. Las llamadas con los personajes van con Pro.
+            La primera lección de cada curso y el test de nivel.{" "}
+            {usage.trialLeft
+              ? `Llamadas de prueba que te quedan: ${usage.trialLeft} de ${FREE_CALLS}.`
+              : `Ya has usado tus ${FREE_CALLS} llamadas de prueba: las siguientes van con Pro.`}
           </p>
           {sub?.status === "past_due" && (
             <p className="mt-2 text-sm">Tu último pago no ha salido. Revisa la tarjeta para recuperar Pro.</p>

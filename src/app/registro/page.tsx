@@ -2,6 +2,7 @@ import { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { googleLoginOpen } from "@/lib/google-login";
 import AuthForm from "@/components/auth/AuthForm";
 
 export const metadata: Metadata = {
@@ -59,7 +60,7 @@ export default async function RegistroPage({
             {ERRORS[error] ?? "No se pudo crear la cuenta. Revisa los datos e inténtalo de nuevo."}
           </div>
         )}
-        <AuthForm mode="register" redirectTo={next} />
+        <AuthForm mode="register" redirectTo={next} google={await googleLoginOpen()} />
         <p className="text-center text-sm text-foreground/50 mt-4">
           ¿Aún no sabes tu nivel?{" "}
           <Link href="/test-nivel" className="text-gold hover:text-gold-light font-medium">

@@ -2,7 +2,9 @@ import { getApiUser } from "@/lib/api/auth";
 import { apiError, apiOk, apiOptions, guard } from "@/lib/api/response";
 import { canViewLesson, getCourseAccessForUser } from "@/lib/access";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { getPracticeUsage, isInvited, settleAbandonedCalls } from "@/lib/practice-usage";
+import { proOpen } from "@/lib/billing";
+import { FREE_CALLS } from "@/lib/plans";
+import { getPracticeUsage, getSettledUsage, isInvited, settleAbandonedCalls, trialsFullToday } from "@/lib/practice-usage";
 import {
   DAILY_CALLS_PER_USER,
   MAX_CALL_SECONDS,
@@ -23,7 +25,7 @@ const CLOSING_NUDGE =
   "FIRST GOODBYE RULE (it overrides any other instruction about how the conversation ends): the first time the conversation is about to end, whether YOU are about to say goodbye or THE LEARNER says goodbye, thanks you or says that is everything, check whether they have achieved everything they are trying to achieve. If something is missing, do not say goodbye and do not end the conversation: answer with one short, natural question that fits your character and gives them another chance, for example \"Oh, is that everything? Nothing else you need to ask me?\" or \"Before you go, was there anything else?\". Never say what is missing. That turn is a question, not a goodbye: NEVER use end_call in it, stay and wait for their answer. Then carry on normally with whatever they ask. Do it only once: the second time, say goodbye. Skip it only if they were rude or pushy, or if they have really covered everything.";
 
 const NEEDS_MESSAGE = {
-  pro: "Las conversaciones con el personaje no entran en la cuenta gratuita.",
+  pro: `Ya has usado tus ${FREE_CALLS} conversaciones de prueba.`,
   topup: "Has gastado tus minutos de este mes.",
 };
 
@@ -52,7 +54,9 @@ export async function POST(request: Request) {
     if (!scenario) return apiError("not_found", "Esta lección no tiene práctica por voz.");
 
     const access = await getCourseAccessForUser(user.id, courseSlug);
-    if (!canViewLesson(access, scenario.lessonFree)) {
+    // With Pro on sale the free lessons have no practice: the trial calls work
+    // in any lesson, and getPracticeUsage below decides.
+    if (!canViewLesson(access, scenario.lessonFree) && !proOpen()) {
       return apiError("payment_required", "Esta práctica es parte del curso completo.");
     }
 
@@ -81,12 +85,18 @@ export async function POST(request: Request) {
       );
     }
 
-    // Every call costs us money: without a plan there is none. This does NOT
-    // depend on proOpen(): it once did, and free accounts had 10 calls a day.
+    // Every call costs us money: a plan with minutes, or one of the trial
+    // calls. This does NOT depend on proOpen(): it once did, and free accounts
+    // had 10 calls a day.
+    let trial = false;
     if (!isInvited(access)) {
       await settleAbandonedCalls(user);
-      const { needs } = await getPracticeUsage(user);
+      const { plan, needs } = await getPracticeUsage(user);
       if (needs) return apiError("payment_required", NEEDS_MESSAGE[needs]);
+      trial = plan === "free";
+      if (trial && (await trialsFullToday())) {
+        return apiError("forbidden", "Hoy se han agotado las conversaciones de prueba. Vuelve mañana: las tuyas siguen aquí.");
+      }
     }
 
     const englishLevel = cefrOrDefault(profile.data?.english_level);
@@ -115,6 +125,13 @@ export async function POST(request: Request) {
       ({ data: session, error } = await admin.from("practice_sessions").insert(row).select("id").single());
     }
     if (error || !session) throw error ?? new Error("No se pudo crear la sesión");
+
+    // Several requests at once would all have passed the check above. Seen
+    // from this call, the others must still leave room for it.
+    if (trial && (await getPracticeUsage(user, session.id)).needs) {
+      await admin.from("practice_sessions").update({ status: "failed" }).eq("id", session.id);
+      return apiError("payment_required", NEEDS_MESSAGE.pro);
+    }
 
     let signedUrl: string;
     try {
@@ -163,7 +180,7 @@ export async function GET(request: Request) {
 
     const admin = createAdminClient();
     // Invited to a private course: no minutes to show.
-    const usage = isInvited(await getCourseAccessForUser(user.id, courseSlug)) ? null : await getPracticeUsage(user);
+    const usage = isInvited(await getCourseAccessForUser(user.id, courseSlug)) ? null : await getSettledUsage(user);
     const { data, error } = await admin
       .from("practice_sessions")
       .select("id, started_at, duration_seconds, overall_score, goal_achieved, cefr_estimate, scores, guided:feedback->guided, steps:feedback->steps")

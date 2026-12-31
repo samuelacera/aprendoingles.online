@@ -1,9 +1,9 @@
 # aprendoinglés Pro
 
-Suscripción con minutos de llamadas. Cerrada mientras no estén `PRO_OPEN=1`, `STRIPE_SECRET_KEY` y `STRIPE_WEBHOOK_SECRET`: sin ellas no se vende nada y los cursos gratuitos siguen abiertos. **Las llamadas, no: sin plan no hay ninguna, esté Pro abierto o cerrado** (30-12-2026).
+Suscripción con minutos de llamadas. Cerrada mientras no estén `PRO_OPEN=1`, `STRIPE_SECRET_KEY` y `STRIPE_WEBHOOK_SECRET`: sin ellas no se vende nada y los cursos gratuitos siguen abiertos. **Las llamadas, no: sin plan solo hay 3 de prueba por cuenta, esté Pro abierto o cerrado** (31-12-2026).
 
 ## Reglas
-- **Gratis**: la primera lección de cada curso. **Cero llamadas** (decisión de Samuel, 30-12-2026: antes había una de prueba, y con Pro cerrado eran 10 al día). La lección se completa sin la llamada: esa parada no cuenta.
+- **Gratis**: la primera lección de cada curso. **3 llamadas de prueba por cuenta, una sola vez** (decisión de Samuel, 31-12-2026; `FREE_CALLS` en `plans.ts`), en cualquier lección. Una de menos de 30 s no gasta, hasta 2 veces. Si la web llega a 50 llamadas en 24 h, las de prueba se paran hasta el día siguiente (el agente admite 100: el resto es para quien paga). Gastadas las 3, la lección se completa sin la llamada: esa parada no cuenta.
 - **Pro** (14,99 €/mes o 119 €/año): todos los cursos y 40 min al mes, contados desde el día del alta. No se acumulan. Con 1 minuto o más se puede llamar, y la llamada se deja terminar.
 - **Recarga** (9,99 €): 30 min que no caducan. Solo se gastan cuando se acaban los del mes, y solo con Pro activo.
 - **Pack «Entrevista en 7 días»** (19 €, pago único, sin Pro): el curso de inglés para entrevistas y 45 min de llamadas, sin caducidad. Los minutos se guardan con `source = course`, que funcionan sin plan; las recargas (`topup`) siguen necesitando Pro. Con un plan activo no se vende.
@@ -11,7 +11,7 @@ Suscripción con minutos de llamadas. Cerrada mientras no estén `PRO_OPEN=1`, `
 - **Equipo** (`entitlement = team`): sin tope mensual. Los cursos privados tampoco gastan minutos.
 - **Curso a medida**: al entregarlo, `scripts/pedidos.mjs` da un mes de Pro (o 40 min extra a quien ya lo tiene).
 - El límite de 10 llamadas al día sigue para todos.
-- Quien ya estaba inscrito gratis conserva el curso, sin llamadas.
+- Quien ya estaba inscrito gratis conserva el curso, con las mismas 3 llamadas de prueba.
 - El candado está en el servidor (`POST /api/v1/practice/sessions` → `getPracticeUsage`). La pantalla lee `canPractice` de `/api/v1/access/:curso`.
 
 ## Piezas

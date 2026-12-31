@@ -23,7 +23,7 @@ export default function Page() {
 
       <h2>Qué datos usamos y para qué</h2>
       <ul>
-        <li><strong>Cuenta:</strong> tu email y tu contraseña, que se guarda cifrada. Sirven para que entres y para enviarte los avisos de tu cuenta.</li>
+        <li><strong>Cuenta:</strong> tu email y tu contraseña, que se guarda cifrada. Sirven para que entres y para enviarte los avisos de tu cuenta. Si entras con Google, en vez de contraseña recibimos de Google tu nombre, tu email y tu foto de perfil.</li>
         <li><strong>Perfil y test de nivel:</strong> sector, objetivo, nivel, respuestas y cómo nos conociste. Sirven para recomendarte cursos y adaptar las prácticas.</li>
         <li><strong>Progreso:</strong> cursos, lecciones y ejercicios que haces.</li>
         <li><strong>Prácticas por voz:</strong> tu voz y lo que dices en la conversación, su transcripción, la duración, la nota y las correcciones. Sirven para mantener la conversación, corregirte y enseñarte tu evolución.</li>

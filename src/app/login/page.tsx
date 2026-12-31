@@ -1,6 +1,7 @@
 import { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { googleLoginOpen } from "@/lib/google-login";
 import AuthForm from "@/components/auth/AuthForm";
 
 export const metadata: Metadata = {
@@ -40,7 +41,7 @@ export default async function LoginPage({
             {errorMessage}
           </div>
         )}
-        <AuthForm mode="login" redirectTo={next} />
+        <AuthForm mode="login" redirectTo={next} google={await googleLoginOpen()} />
       </div>
     </section>
   );

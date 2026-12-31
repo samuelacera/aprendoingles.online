@@ -7,6 +7,8 @@ export const PRO_MINUTES = 40;
 export const TOPUP_MINUTES = 30;
 /** Longest a call can be. */
 export const CALL_MINUTES = 5;
+/** Trial calls of a free account: these and no more, not per month. */
+export const FREE_CALLS = 3;
 
 /** One course plus call minutes, paid once, for whoever has an interview soon. */
 export const INTERVIEW_PACK = {

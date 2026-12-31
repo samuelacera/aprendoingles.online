@@ -141,19 +141,23 @@ export async function logout() {
   redirect("/");
 }
 
-export async function loginWithProvider(provider: "google" | "linkedin_oidc") {
+/** Signs in with Google; the first time, it creates the account. */
+export async function loginWithGoogle(formData: FormData) {
+  const redirectTo = safePath(formData.get("redirectTo"), "/mi-cuenta");
   const supabase = await createClient();
   const origin = await getOrigin();
 
   const { data, error } = await supabase.auth.signInWithOAuth({
-    provider,
+    provider: "google",
     options: {
-      redirectTo: `${origin}/auth/callback`,
+      redirectTo: `${origin}/auth/callback?next=${encodeURIComponent(redirectTo)}`,
+      // Shared computers: let them choose the account.
+      queryParams: { prompt: "select_account" },
     },
   });
 
   if (error || !data.url) {
-    redirect("/login?error=oauth");
+    redirect(`/login?error=oauth&next=${encodeURIComponent(redirectTo)}`);
   }
 
   redirect(data.url);

@@ -12,6 +12,7 @@
  * (see registerFromTest) and end up in learning_profiles. The result is kept
  * in localStorage so a reload, a failed signup or a login doesn't lose it.
  */
+import GoogleButton, { OrEmail } from "@/components/auth/GoogleButton";
 import SignupTerms from "@/components/auth/SignupTerms";
 import SketchIcon, { type SketchIconName } from "@/components/SketchIcon";
 import { useEffect, useRef, useState } from "react";
@@ -25,6 +26,7 @@ import {
   listeningStart, pickItem, selectionTarget, shuffledOptions,
   type Answer, type Perception, type Scale, type TestResult,
 } from "@/lib/level-test/engine";
+import { FREE_CALLS } from "@/lib/plans";
 import { STORAGE_KEY } from "@/lib/level-test/saved";
 
 export interface TestCategory {
@@ -131,10 +133,12 @@ function readSaved(): Saved | null {
 export default function LevelTest({
   categories,
   loggedIn,
+  google,
   error,
 }: {
   categories: TestCategory[];
   loggedIn: boolean;
+  google: boolean;
   error?: string;
 }) {
   const [step, setStep] = useState<Step>("intro");
@@ -420,7 +424,7 @@ export default function LevelTest({
         )}
 
         {step === "result" && saved && (
-          <Result saved={saved} categories={categories} loggedIn={loggedIn} error={error} onRestart={restart} />
+          <Result saved={saved} categories={categories} loggedIn={loggedIn} google={google} error={error} onRestart={restart} />
         )}
       </div>
     </section>
@@ -697,7 +701,7 @@ function Building({ cefr, course, minutes, onDone }: { cefr: string; course: str
 
 const GOAL_TITLE = Object.fromEntries(GOALS.map((g) => [g.value, g.title]));
 
-function Result({ saved, categories, loggedIn, error, onRestart }: { saved: Saved; categories: TestCategory[]; loggedIn: boolean; error?: string; onRestart: () => void }) {
+function Result({ saved, categories, loggedIn, google, error, onRestart }: { saved: Saved; categories: TestCategory[]; loggedIn: boolean; google: boolean; error?: string; onRestart: () => void }) {
   const { result, profile } = saved;
   const cat = categories.find((c) => c.slug === profile.categorySlug);
   const course = cat?.courses.find((c) => c.slug === profile.courseSlug);
@@ -778,7 +782,7 @@ function Result({ saved, categories, loggedIn, error, onRestart }: { saved: Save
           <li className="flex items-center gap-3"><SketchIcon name="chat" className="h-6 w-6 text-gold" /><span>Tu inglés: <strong>{result.cefr} → {result.targetCefr}</strong></span></li>
           <li className="flex items-center gap-3"><SketchIcon name="clock" className="h-6 w-6 text-gold" /><span>Ritmo: <strong>{profile.dailyMinutes ?? 15} min al día · {plan.lessonsPerWeek} {plan.lessonsPerWeek === 1 ? "lección" : "lecciones"} por semana</strong></span></li>
           {profile.goal && <li className="flex items-center gap-3"><SketchIcon name="flag" className="h-6 w-6 text-gold" /><span>Para: <strong>{GOAL_TITLE[profile.goal]}</strong></span></li>}
-          <li className="flex items-center gap-3"><SketchIcon name="mic" className="h-6 w-6 text-gold" /><span>Con plan de pago, llamadas de práctica con IA y correcciones al terminar</span></li>
+          <li className="flex items-center gap-3"><SketchIcon name="mic" className="h-6 w-6 text-gold" /><span>{FREE_CALLS} conversaciones de prueba con un personaje de IA, con correcciones al terminar</span></li>
         </ul>
         {tooHard && (
           <p role="note" className="mt-5 rounded-xl border border-gold bg-surface px-4 py-3 text-sm">
@@ -801,9 +805,16 @@ function Result({ saved, categories, loggedIn, error, onRestart }: { saved: Save
         ) : (
           <>
             <h2 className="font-display text-2xl font-bold mb-1">Crea tu cuenta y guarda tu plan</h2>
-            <p className="text-foreground/60 text-sm mb-5">Gratis y en 10 segundos: solo email y contraseña.</p>
+            <p className="text-foreground/60 text-sm mb-5">{google ? "Gratis y en 10 segundos." : "Gratis y en 10 segundos: solo email y contraseña."}</p>
             {error && (
               <div role="alert" className="bg-rose-500/10 border border-rose-500/40 text-foreground text-sm rounded-lg p-3 mb-4">{error}</div>
+            )}
+            {/* The result waits in this browser: back here, signed in, they save it. */}
+            {google && (
+              <>
+                <GoogleButton redirectTo="/test-nivel" />
+                <OrEmail />
+              </>
             )}
             <form action={registerFromTest} className="space-y-3">
               <input type="hidden" name="onboarding" value={onboarding} />

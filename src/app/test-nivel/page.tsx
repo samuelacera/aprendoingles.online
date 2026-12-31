@@ -1,6 +1,7 @@
 import { Metadata } from "next";
 import { getCategories } from "@/sanity/queries";
 import { createClient } from "@/lib/supabase/server";
+import { googleLoginOpen } from "@/lib/google-login";
 import LevelTest, { type TestCategory } from "@/components/level-test/LevelTest";
 
 export const metadata: Metadata = {
@@ -19,10 +20,11 @@ export default async function TestNivelPage({
 }: {
   searchParams: Promise<{ error?: string }>;
 }) {
-  const [{ error }, categories, supabase] = await Promise.all([
+  const [{ error }, categories, supabase, google] = await Promise.all([
     searchParams,
     getCategories(),
     createClient(),
+    googleLoginOpen(),
   ]);
   const { data: { user } } = await supabase.auth.getUser();
 
@@ -40,6 +42,7 @@ export default async function TestNivelPage({
     <LevelTest
       categories={data}
       loggedIn={!!user}
+      google={google}
       error={error ? (ERRORS[error] ?? "No se pudo crear la cuenta. Revisa los datos e inténtalo de nuevo.") : undefined}
     />
   );
