@@ -18,6 +18,7 @@ export default function Page() {
         <li><strong>Test de nivel</strong>: guarda tu resultado para que no lo pierdas si recargas la página.</li>
         <li><strong>Progreso de los vídeos</strong>: recuerda por dónde ibas en una lección.</li>
         <li><strong>Solicitud de un curso</strong>: conserva lo que has escrito hasta que la envías o cierras la pestaña.</li>
+        <li><strong>Cuestionario de opinión</strong>: conserva lo que has respondido hasta que lo envías.</li>
       </ul>
       <p>Salvo la sesión, todo eso se queda en tu dispositivo, en el almacenamiento del navegador. El resultado del test también pasa a tu cuenta si te registras.</p>
       <h2>Cómo borrarlo</h2>

@@ -28,6 +28,7 @@ export default function Page() {
         <li><strong>Progreso:</strong> cursos, lecciones y ejercicios que haces.</li>
         <li><strong>Prácticas por voz:</strong> tu voz y lo que dices en la conversación, su transcripción, la duración, la nota y las correcciones. Sirven para mantener la conversación, corregirte y enseñarte tu evolución.</li>
         <li><strong>Solicitudes de cursos:</strong> tu email, tu profesión, tu nivel y lo que nos cuentas. Sirven para responderte.</li>
+        <li><strong>Opiniones sobre la web:</strong> lo que respondes en el cuestionario y, si nos los dejas, tu nombre y tu contacto. Sirven para mejorar la web y para llamarte si nos lo has pedido.</li>
         <li><strong>Datos técnicos:</strong> dirección IP y registros del servidor, para la seguridad y para evitar abusos.</li>
       </ul>
       <p>
@@ -37,6 +38,7 @@ export default function Page() {
       <h2>Por qué podemos usarlos</h2>
       <ul>
         <li><strong>Para prestarte el servicio</strong> que pides al crear la cuenta, practicar o solicitar un curso.</li>
+        <li><strong>Con tu consentimiento,</strong> cuando respondes al cuestionario de opinión. Puedes retirarlo cuando quieras.</li>
         <li><strong>Por interés legítimo,</strong> para proteger la web y evitar abusos.</li>
         <li><strong>Por obligación legal,</strong> cuando la ley nos exige conservar o entregar algo.</li>
       </ul>
@@ -56,7 +58,7 @@ export default function Page() {
         <li><strong>Vercel:</strong> alojamiento de la web.</li>
         <li><strong>ElevenLabs:</strong> voz de las prácticas. Genera al personaje, procesa, transcribe y conserva la conversación, con ayuda de un modelo de Google.</li>
         <li><strong>Anthropic:</strong> corrección de las prácticas y sugerencias a partir de la transcripción.</li>
-        <li><strong>Resend:</strong> envío de las solicitudes de cursos por email.</li>
+        <li><strong>Resend:</strong> envío por email de las solicitudes de cursos y de las opiniones sobre la web.</li>
       </ul>
       <p>
         Varios son empresas de Estados Unidos, así que tus datos pueden tratarse fuera del Espacio Económico Europeo. En
@@ -69,6 +71,7 @@ export default function Page() {
       <ul>
         <li><strong>Cuenta, progreso y prácticas por voz:</strong> mientras tengas la cuenta.</li>
         <li><strong>Solicitudes de cursos:</strong> hasta un año después de la última conversación.</li>
+        <li><strong>Opiniones sobre la web:</strong> hasta un año.</li>
       </ul>
       <p>Si pides que borremos tu cuenta, eliminamos todo salvo lo que la ley nos obligue a conservar.</p>
 

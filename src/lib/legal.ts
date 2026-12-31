@@ -9,4 +9,4 @@ export const COMPANY = {
   email: "hola@oposicionespolicianacional.com",
 };
 
-export const LEGAL_UPDATED = "27 de diciembre de 2026";
+export const LEGAL_UPDATED = "31 de diciembre de 2026";
