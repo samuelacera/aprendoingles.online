@@ -2,6 +2,7 @@ import { getApiUser } from "@/lib/api/auth";
 import { apiError, apiOk, apiOptions, guard } from "@/lib/api/response";
 import { canViewLesson, getCourseAccessForUser } from "@/lib/access";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { courseCopy } from "@/lib/course-copy";
 import { proOpen } from "@/lib/billing";
 import { FREE_CALLS } from "@/lib/plans";
 import { getPracticeUsage, getSettledUsage, isInvited, settleAbandonedCalls, trialsFullToday } from "@/lib/practice-usage";
@@ -24,11 +25,6 @@ export const OPTIONS = apiOptions;
 const CLOSING_NUDGE =
   "FIRST GOODBYE RULE (it overrides any other instruction about how the conversation ends): the first time the conversation is about to end, whether YOU are about to say goodbye or THE LEARNER says goodbye, thanks you or says that is everything, check whether they have achieved everything they are trying to achieve. If something is missing, do not say goodbye and do not end the conversation: answer with one short, natural question that fits your character and gives them another chance, for example \"Oh, is that everything? Nothing else you need to ask me?\" or \"Before you go, was there anything else?\". Never say what is missing. That turn is a question, not a goodbye: NEVER use end_call in it, stay and wait for their answer. Then carry on normally with whatever they ask. Do it only once: the second time, say goodbye. Skip it only if they were rude or pushy, or if they have really covered everything.";
 
-const NEEDS_MESSAGE = {
-  pro: `Ya has usado tus ${FREE_CALLS} conversaciones de prueba.`,
-  topup: "Has gastado tus minutos de este mes.",
-};
-
 const slug = (v: unknown) =>
   typeof v === "string" && /^[a-z0-9-]{1,120}$/.test(v) ? v : null;
 
@@ -50,14 +46,15 @@ export async function POST(request: Request) {
     const lessonSlug = slug(body?.lessonSlug);
     if (!courseSlug || !lessonSlug) return apiError("bad_request", "Petición incompleta.");
 
+    const t = courseCopy(courseSlug).api;
     const scenario = await getPracticeScenario(courseSlug, lessonSlug, user.email ?? null);
-    if (!scenario) return apiError("not_found", "Esta lección no tiene práctica por voz.");
+    if (!scenario) return apiError("not_found", t.noPractice);
 
     const access = await getCourseAccessForUser(user.id, courseSlug);
     // With Pro on sale the free lessons have no practice: the trial calls work
     // in any lesson, and getPracticeUsage below decides.
     if (!canViewLesson(access, scenario.lessonFree) && !proOpen()) {
-      return apiError("payment_required", "Esta práctica es parte del curso completo.");
+      return apiError("payment_required", t.paidCourse);
     }
 
     const admin = createAdminClient();
@@ -79,10 +76,7 @@ export async function POST(request: Request) {
     ]);
 
     if ((count ?? 0) >= DAILY_CALLS_PER_USER) {
-      return apiError(
-        "forbidden",
-        `Has hecho ${DAILY_CALLS_PER_USER} llamadas en las últimas 24 horas. Vuelve mañana.`,
-      );
+      return apiError("forbidden", t.dailyLimit(DAILY_CALLS_PER_USER));
     }
 
     // Every call costs us money: a plan with minutes, or one of the trial
@@ -92,10 +86,10 @@ export async function POST(request: Request) {
     if (!isInvited(access)) {
       await settleAbandonedCalls(user);
       const { plan, needs } = await getPracticeUsage(user);
-      if (needs) return apiError("payment_required", NEEDS_MESSAGE[needs]);
+      if (needs) return apiError("payment_required", needs === "pro" ? t.needsPro(FREE_CALLS) : t.needsTopup);
       trial = plan === "free";
       if (trial && (await trialsFullToday())) {
-        return apiError("forbidden", "Hoy se han agotado las conversaciones de prueba. Vuelve mañana: las tuyas siguen aquí.");
+        return apiError("forbidden", t.trialsFull);
       }
     }
 
@@ -130,7 +124,7 @@ export async function POST(request: Request) {
     // from this call, the others must still leave room for it.
     if (trial && (await getPracticeUsage(user, session.id)).needs) {
       await admin.from("practice_sessions").update({ status: "failed" }).eq("id", session.id);
-      return apiError("payment_required", NEEDS_MESSAGE.pro);
+      return apiError("payment_required", t.needsPro(FREE_CALLS));
     }
 
     let signedUrl: string;

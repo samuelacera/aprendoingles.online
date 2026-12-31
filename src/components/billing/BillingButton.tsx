@@ -9,10 +9,15 @@ export default function BillingButton({
   action,
   children,
   secondary,
+  busyLabel = "Un momento…",
+  errorLabel,
 }: {
   action: Purchase | "portal";
   children: ReactNode;
   secondary?: boolean;
+  /** Inside a course in English: the API answers in Spanish, so its message isn't shown. */
+  busyLabel?: string;
+  errorLabel?: string;
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -36,7 +41,7 @@ export default function BillingButton({
       if (!res.ok) throw new Error(json.error?.message);
       window.location.assign(json.url);
     } catch (e) {
-      setError((e instanceof Error && e.message) || "No se ha podido abrir. Inténtalo de nuevo.");
+      setError(errorLabel || (e instanceof Error && e.message) || "No se ha podido abrir. Inténtalo de nuevo.");
       setBusy(false);
     }
   }
@@ -53,7 +58,7 @@ export default function BillingButton({
             : "bg-gold text-ink hover:bg-gold-light"
         }`}
       >
-        {busy ? "Un momento…" : children}
+        {busy ? busyLabel : children}
       </button>
       {error && (
         <p role="alert" className="mt-2 text-sm text-foreground/80">

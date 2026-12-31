@@ -1,3 +1,6 @@
+import { COPY } from "@/lib/course-copy";
+import type { CourseLang } from "@/lib/course-levels";
+
 /**
  * Shows whether a course is ready ("Disponible") or made to order
  * ("Bajo demanda", lib/course-requests.ts). A course is considered available when it has at least one
@@ -6,9 +9,12 @@
 export default function CourseStatusBadge({
   lessonCount,
   className = "",
+  lang = "es",
 }: {
   lessonCount: number;
   className?: string;
+  /** Only the course's own page follows its language; the catalog is in Spanish. */
+  lang?: CourseLang;
 }) {
   const available = lessonCount > 0;
 
@@ -18,7 +24,7 @@ export default function CourseStatusBadge({
         className={`inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-emerald-400 ${className}`}
       >
         <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-        Disponible
+        {COPY[lang].course.available}
       </span>
     );
   }
@@ -28,7 +34,7 @@ export default function CourseStatusBadge({
       className={`inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-gold ${className}`}
     >
       <span className="w-1.5 h-1.5 rounded-full bg-gold" />
-      Bajo demanda
+      {COPY[lang].course.onDemand}
     </span>
   );
 }

@@ -10,6 +10,8 @@ import {
   getCoursePrice,
 } from "@/sanity/queries";
 import { getCourseAccess, canViewLesson } from "@/lib/access";
+import { courseCopy } from "@/lib/course-copy";
+import { courseLang } from "@/lib/course-levels";
 import LessonPaywall from "@/components/lms/LessonPaywall";
 import VoicePractice from "@/components/lms/VoicePractice";
 import { proOpen } from "@/lib/billing";
@@ -42,7 +44,7 @@ export async function generateMetadata({
       title: lesson.title,
       description: lesson.metaDescription,
       type: "article",
-      locale: "es_ES",
+      locale: courseCopy(slug).ogLocale,
       siteName: "aprendoingles.online",
     },
   };
@@ -79,6 +81,8 @@ export default async function LessonPage({
     canView = canViewLesson(access, lesson.free);
   }
 
+  const lang = courseLang(slug);
+  const t = courseCopy(slug);
   const influences = course.influences ?? [];
   const currentIndex = lessons.findIndex((l) => l.slug === lessonSlug);
 
@@ -104,7 +108,7 @@ export default async function LessonPage({
       "@type": "Organization",
       name: "aprendoingles.online",
     },
-    inLanguage: "es",
+    inLanguage: lang,
     isPartOf: {
       "@type": "Course",
       name: course.h1,
@@ -116,26 +120,26 @@ export default async function LessonPage({
 
   const header = (
     <>
-      <nav aria-label="Ruta" className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-foreground/60">
+      <nav aria-label={t.lesson.breadcrumb} className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-foreground/60">
         <Link href={`/cursos/${slug}`} className="transition-colors hover:text-gold">
           {course.h1}
         </Link>
         <span className="font-semibold text-gold">
-          Lección {currentIndex + 1} de {lessons.length}
+          {t.lesson.position(currentIndex + 1, lessons.length)}
         </span>
       </nav>
       <h1 className="text-balance font-display text-3xl font-bold leading-tight sm:text-4xl">{lesson.h1}</h1>
       <p className="mt-3 text-foreground/70">{lesson.description}</p>
       <p className="mt-3 flex flex-wrap items-center gap-x-2 text-sm text-foreground/60">
         {lesson.duration}
-        {videoCount > 0 && ` · ${videoCount} ${videoCount === 1 ? "vídeo" : "vídeos"}`}
-        {lesson.free && <span className="rounded-full bg-gold/15 px-2 py-0.5 text-[13px] font-medium text-gold">Gratis</span>}
+        {videoCount > 0 && ` · ${t.lesson.videos(videoCount)}`}
+        {lesson.free && <span className="rounded-full bg-gold/15 px-2 py-0.5 text-[13px] font-medium text-gold">{t.free}</span>}
       </p>
     </>
   );
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div lang={lang} className="min-h-screen bg-background text-foreground">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -169,8 +173,8 @@ export default async function LessonPage({
         />
         {author && (
           <p className="mt-12 text-sm text-foreground/60">
-            Lección de {author.name}.
-            {influences.length > 0 && ` Contenido influenciado por los aprendizajes de ${influences.slice(0, 3).join(", ")} y otros.`}
+            {t.lesson.by(author.name)}
+            {influences.length > 0 && t.lesson.influencedBy(influences.slice(0, 3))}
           </p>
         )}
       </div>

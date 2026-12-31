@@ -42,7 +42,7 @@ export interface PracticeScenario {
   learnerGoal: string;
   behaviour: string;
   skillCriteria: string[];
-  /** The criteria as the learner sees them (Spanish), same order; may be empty. */
+  /** The criteria as the learner sees them (in the language of the course), same order; may be empty. */
   steps: string[];
   /** What the learner has on screen in each step (same order) and their position. */
   notes: { facts: { label: string; en: string }[] }[];

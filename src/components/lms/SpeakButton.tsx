@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { courseCopy } from "@/lib/course-copy";
 import { speechUrl } from "@/lib/speech";
 
 /**
@@ -53,6 +54,7 @@ export default function SpeakButton({
   className?: string;
 }) {
   const url = speechUrl(courseSlug, lessonSlug, text);
+  const t = courseCopy(courseSlug).stop;
   const [, force] = useState(0);
   useEffect(() => {
     const l = () => force((n) => n + 1);
@@ -73,8 +75,8 @@ export default function SpeakButton({
         type="button"
         onClick={() => play(url, 1, url)}
         className={`${btn} ${current === url ? on : off}`}
-        aria-label={`Escuchar: ${text}`}
-        title="Escuchar"
+        aria-label={`${t.listen}: ${text}`}
+        title={t.listen}
       >
         {current === url ? <StopIcon /> : <PlayIcon />}
       </button>
@@ -82,8 +84,8 @@ export default function SpeakButton({
         type="button"
         onClick={() => play(url, 0.7, `${url}#slow`)}
         className={`${btn} px-2 text-sm ${current === `${url}#slow` ? on : off}`}
-        aria-label={`Escuchar despacio: ${text}`}
-        title="Escuchar despacio"
+        aria-label={`${t.listenSlowly}: ${text}`}
+        title={t.listenSlowly}
       >
         <span aria-hidden>🐢</span>
       </button>

@@ -5,7 +5,8 @@ import { NextResponse } from "next/server";
  * single error shape: { error: { code, message } }.
  *
  * Codes are stable identifiers the app can branch on (e.g. show the paywall
- * on "payment_required"); messages are Spanish and user-presentable.
+ * on "payment_required"); messages are user-presentable, in Spanish except
+ * those of a practice whose course is in English (lib/course-copy.ts).
  */
 
 export type ApiErrorCode =

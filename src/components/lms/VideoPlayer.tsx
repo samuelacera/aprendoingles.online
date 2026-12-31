@@ -2,12 +2,14 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { SanityChapter } from "@/sanity/queries";
+import type { CourseCopy } from "@/lib/course-copy";
 
 interface VideoPlayerProps {
   chapter: SanityChapter;
   /** Start playing on load (after an automatic jump to the next chapter). */
   autoplay: boolean;
   onEnded: () => void;
+  t: CourseCopy;
 }
 
 const VIMEO_ORIGIN = "https://player.vimeo.com";
@@ -41,7 +43,7 @@ function youtubeSrc(url: string, autoplay: boolean) {
  * a chapter ends and the next iframe mounts, the viewer stays fullscreen.
  * iPhone Safari can't fullscreen a div, so there we ask Vimeo to do it.
  */
-export default function VideoPlayer({ chapter, autoplay, onEnded }: VideoPlayerProps) {
+export default function VideoPlayer({ chapter, autoplay, onEnded, t }: VideoPlayerProps) {
   const frame = useRef<HTMLIFrameElement>(null);
   const wrapper = useRef<HTMLDivElement>(null);
   const endedRef = useRef(onEnded);
@@ -145,8 +147,8 @@ export default function VideoPlayer({ chapter, autoplay, onEnded }: VideoPlayerP
       <button
         type="button"
         onClick={toggleFullscreen}
-        aria-label={isFullscreen ? "Salir de pantalla completa" : "Pantalla completa (F)"}
-        title={isFullscreen ? "Salir de pantalla completa (F)" : "Pantalla completa (F)"}
+        aria-label={isFullscreen ? t.stop.exitFullscreen : t.stop.fullscreen}
+        title={isFullscreen ? `${t.stop.exitFullscreen} (F)` : t.stop.fullscreen}
         className="absolute right-3 top-3 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur transition hover:scale-105 hover:bg-black/75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold"
       >
         <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

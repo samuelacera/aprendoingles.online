@@ -47,12 +47,15 @@ export default function PathTrack({
   stops,
   offset = 0,
   fresh = null,
+  doneLabel,
 }: {
   stops: TrackStop[];
   /** Stops before this stretch, so the curve doesn't repeat on each one. */
   offset?: number;
   /** Key of the stop just finished: only the line leaving it is drawn again. */
   fresh?: string | null;
+  /** What the tick says to a screen reader, in the language of the course. */
+  doneLabel: string;
 }) {
   const height = TOP + (stops.length - 1) * STEP + BOTTOM;
   const xOf = (j: number) => X[(j + offset) % X.length];
@@ -126,7 +129,7 @@ export default function PathTrack({
                   <SketchIcon name={s.icon} className={s.now || s.video ? "h-10 w-10" : "h-8 w-8"} />
                 )}
                 {s.done ? (
-                  <DoneMark className="absolute -bottom-1.5 -right-1.5 h-8 w-8 border-[3px] border-background" />
+                  <DoneMark label={doneLabel} className="absolute -bottom-1.5 -right-1.5 h-8 w-8 border-[3px] border-background" />
                 ) : s.photo ? (
                   <span className="absolute -bottom-1.5 -right-1.5 flex h-8 w-8 items-center justify-center rounded-full border-[3px] border-background bg-foreground text-background">
                     <svg viewBox="0 0 14 14" className="h-3 w-3" aria-hidden="true">

@@ -1,3 +1,5 @@
+import type { CourseLang } from "@/lib/course-levels";
+
 /**
  * What we sell. Plain numbers, safe to import from the browser. The amounts
  * charged are the ones in Stripe (found by lookup key): if a price changes
@@ -26,6 +28,8 @@ export const PRICES = {
 
 export type Purchase = keyof typeof PRICES;
 
-/** "14,99 €" · "119 €" */
-export const price = (eur: number) =>
-  `${eur.toLocaleString("es-ES", { minimumFractionDigits: Number.isInteger(eur) ? 0 : 2 })} €`;
+/** "14,99 €" · "119 €"; inside a course in English, "€14.99" · "€119". */
+export const price = (eur: number, lang: CourseLang = "es") => {
+  const digits = { minimumFractionDigits: Number.isInteger(eur) ? 0 : 2 };
+  return lang === "en" ? `€${eur.toLocaleString("en-GB", digits)}` : `${eur.toLocaleString("es-ES", digits)} €`;
+};

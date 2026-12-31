@@ -1,6 +1,7 @@
 import type { SketchIconName } from "@/components/SketchIcon";
 import type { SanityChapter, SanityLesson } from "@/sanity/queries";
 import { formatDuration } from "@/lib/chapterProgress";
+import { COPY, courseCopy, type CourseCopy } from "@/lib/course-copy";
 import { lessonScript } from "@/lib/lesson-scripts";
 
 /**
@@ -64,8 +65,6 @@ export const QUIZ_STOP = "ejercicio";
 /** Beginner lessons carry the example inside the definition. */
 const shortDefinition = (d: string) => d.split(/\s*Ejemplo:/)[0].trim();
 
-const words = (n: number) => `${n} ${n === 1 ? "palabra" : "palabras"}`;
-
 /** "Link, sender, fake…": the first terms that fit. */
 function termsLabel(cards: Vocab[]) {
   const terms = cards.map((c) => c.term.replace(/\s*\(.*?\)/g, "").trim());
@@ -75,23 +74,28 @@ function termsLabel(cards: Vocab[]) {
   return n < terms.length ? `${out}…` : out;
 }
 
-export function wordsStop(key: string, cards: Vocab[], over: { label?: string; rounds?: MatchRound[] } = {}): LessonStop {
+export function wordsStop(
+  key: string,
+  cards: Vocab[],
+  over: { label?: string; rounds?: MatchRound[] } = {},
+  t: CourseCopy = COPY.es,
+): LessonStop {
   return {
     key,
     kind: "words",
     icon: "words",
     label: over.label ?? termsLabel(cards),
-    meta: words(cards.length),
+    meta: t.stop.words(cards.length),
     cards,
     rounds: over.rounds ?? [
       {
-        title: "Une cada palabra con su significado",
-        hint: "Toca una en inglés y después su significado.",
+        title: t.stop.matchWords,
+        hint: t.stop.matchWordsHint,
         // A term listed twice would have two right answers: only its first meaning.
         pairs: cards
           .filter((c, i) => cards.findIndex((o) => o.term.toLowerCase() === c.term.toLowerCase()) === i)
           .map((c) => [c.term, shortDefinition(c.definition)]),
-        done: cards.length === 1 ? "Eso es." : "Todas. Ahora, a usarlas.",
+        done: cards.length === 1 ? t.stop.right : t.stop.matchWordsDone,
       },
     ],
   };
@@ -102,23 +106,23 @@ const wordCount = (s: string) => s.split(/\s+/).length;
 const canOrder = (p: Phrase) =>
   !/\.\.\.|…|_{2,}|[[\]/—]/.test(p.phrase) && wordCount(p.phrase) >= 4 && wordCount(p.phrase) <= 9;
 
-function phrasesStop(cards: Phrase[]): LessonStop {
+function phrasesStop(cards: Phrase[], t: CourseCopy): LessonStop {
   const short = [...cards].sort((a, b) => a.phrase.length - b.phrase.length).slice(0, 4);
   const order = cards.filter(canOrder).slice(0, 2);
   return {
     key: "frases",
     kind: "phrases",
     icon: "chat",
-    label: "Las frases que usarás",
-    meta: `${cards.length} ${cards.length === 1 ? "frase" : "frases"}`,
+    label: t.stop.phrasesLabel,
+    meta: t.stop.phrases(cards.length),
     cards,
     match:
       short.length > 1
         ? {
-            title: "¿Qué significa cada frase?",
-            hint: "Toca una en inglés y después su traducción.",
+            title: t.stop.matchPhrases,
+            hint: t.stop.matchPhrasesHint,
             pairs: short.map((p) => [p.phrase, p.translation]),
-            done: "Eso es.",
+            done: t.stop.right,
           }
         : null,
     order: order.map((p) => ({ es: p.translation, en: p.phrase })),
@@ -127,6 +131,7 @@ function phrasesStop(cards: Phrase[]): LessonStop {
 
 export function buildLessonPath(courseSlug: string, lesson: SanityLesson): LessonStop[] {
   const script = lessonScript(courseSlug, lesson.slug);
+  const t = courseCopy(courseSlug);
   const vocabulary = lesson.vocabulary ?? [];
   const phrases = lesson.keyPhrases ?? [];
 
@@ -135,7 +140,7 @@ export function buildLessonPath(courseSlug: string, lesson: SanityLesson): Lesso
     kind: "video",
     icon: "video",
     label: chapter.title,
-    meta: ["Vídeo", formatDuration(chapter.durationSeconds)].filter(Boolean).join(" · "),
+    meta: [t.stop.video, formatDuration(chapter.durationSeconds)].filter(Boolean).join(" · "),
     chapter,
     photo: script?.photos?.[i],
   }));
@@ -145,9 +150,9 @@ export function buildLessonPath(courseSlug: string, lesson: SanityLesson): Lesso
     practice = [];
     // Up to five words fit in one stop; more than that, two halves.
     const half = vocabulary.length > 5 ? Math.ceil(vocabulary.length / 2) : vocabulary.length;
-    if (vocabulary.length) practice.push(wordsStop("palabras-1", vocabulary.slice(0, half)));
-    if (vocabulary.length > half) practice.push(wordsStop("palabras-2", vocabulary.slice(half)));
-    if (phrases.length) practice.push(phrasesStop(phrases));
+    if (vocabulary.length) practice.push(wordsStop("palabras-1", vocabulary.slice(0, half), {}, t));
+    if (vocabulary.length > half) practice.push(wordsStop("palabras-2", vocabulary.slice(half), {}, t));
+    if (phrases.length) practice.push(phrasesStop(phrases, t));
   }
 
   // Watch, do, watch, do… and whatever is left of either, before the exercise.
@@ -162,8 +167,8 @@ export function buildLessonPath(courseSlug: string, lesson: SanityLesson): Lesso
       key: QUIZ_STOP,
       kind: "quiz",
       icon: "checklist",
-      label: lesson.practice ? "Ponte a prueba" : "Ejercicio final",
-      meta: `${questions} ${questions === 1 ? "pregunta" : "preguntas"}`,
+      label: lesson.practice ? t.stop.quizBeforeTalk : t.stop.quizLast,
+      meta: t.stop.questions(questions),
     });
   }
   if (lesson.practice) {
@@ -172,7 +177,7 @@ export function buildLessonPath(courseSlug: string, lesson: SanityLesson): Lesso
       kind: "call",
       icon: "mic",
       label: lesson.practice.title,
-      meta: `${lesson.practice.inPerson ? "Conversación" : "Llamada"} · 5 min`,
+      meta: t.stop.talkMeta(!!lesson.practice.inPerson),
     });
   }
   return stops;

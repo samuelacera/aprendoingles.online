@@ -1,5 +1,7 @@
 import Link from "next/link";
 import EnrollButton from "./EnrollButton";
+import { courseCopy } from "@/lib/course-copy";
+import { courseLang } from "@/lib/course-levels";
 import { INTERVIEW_PACK, PRICES, PRO_MINUTES, price as formatPrice } from "@/lib/plans";
 
 interface LessonPaywallProps {
@@ -32,6 +34,7 @@ export default function LessonPaywall({
   next,
 }: LessonPaywallProps) {
   const isFreeCourse = price <= 0;
+  const t = courseCopy(courseSlug).paywall;
 
   return (
     <div className="border border-line rounded-2xl p-8 sm:p-10 text-center bg-surface">
@@ -43,17 +46,18 @@ export default function LessonPaywall({
 
       {pro ? (
         <>
-          <h3 className="font-display text-xl font-semibold text-foreground mb-2">Sigue con Pro</h3>
+          <h3 className="font-display text-xl font-semibold text-foreground mb-2">{t.proTitle}</h3>
           <p className="text-foreground/60 max-w-md mx-auto mb-6">
-            Todos los cursos completos y {PRO_MINUTES} minutos de llamadas al mes, desde {formatPrice(PRICES.monthly.eur)} al mes.
+            {t.proText(PRO_MINUTES, formatPrice(PRICES.monthly.eur, courseLang(courseSlug)))}
           </p>
           <div className="max-w-xs mx-auto space-y-3">
             <Link
               href="/precios"
               className="block w-full text-center bg-gold text-ink font-semibold py-3 rounded-lg hover:bg-gold-light transition-colors"
             >
-              Ver Pro
+              {t.seePro}
             </Link>
+            {/* That course is in Spanish. */}
             {courseSlug === INTERVIEW_PACK.courseSlug && (
               <Link
                 href="/precios#entrevista"
@@ -64,9 +68,9 @@ export default function LessonPaywall({
             )}
             {!loggedIn && (
               <p className="text-sm text-foreground/50">
-                ¿Ya lo tienes?{" "}
+                {t.haveIt}{" "}
                 <Link href={`/login?next=${encodeURIComponent(next)}`} className="text-gold hover:text-gold-light font-medium">
-                  Inicia sesión
+                  {t.login}
                 </Link>
               </p>
             )}
@@ -75,25 +79,25 @@ export default function LessonPaywall({
       ) : !loggedIn ? (
         <>
           <h3 className="font-display text-xl font-semibold text-foreground mb-2">
-            Crea tu cuenta para acceder
+            {t.accountTitle}
           </h3>
           <p className="text-foreground/60 max-w-md mx-auto mb-6">
-            Regístrate gratis para acceder a las lecciones y guardar tu progreso.
+            {t.accountText}
           </p>
           <div className="max-w-xs mx-auto space-y-3">
             <Link
               href={`/registro?next=${encodeURIComponent(next)}`}
               className="block w-full text-center bg-gold text-ink font-semibold py-3 rounded-lg hover:bg-gold-light transition-colors"
             >
-              Crear cuenta gratis
+              {t.createAccount}
             </Link>
             <p className="text-sm text-foreground/50">
-              ¿Ya tienes cuenta?{" "}
+              {t.haveAccount}{" "}
               <Link
                 href={`/login?next=${encodeURIComponent(next)}`}
                 className="text-gold hover:text-gold-light font-medium"
               >
-                Inicia sesión
+                {t.login}
               </Link>
             </p>
           </div>
@@ -101,10 +105,10 @@ export default function LessonPaywall({
       ) : isFreeCourse ? (
         <>
           <h3 className="font-display text-xl font-semibold text-foreground mb-2">
-            Inscríbete para continuar
+            {t.enrollTitle}
           </h3>
           <p className="text-foreground/60 max-w-md mx-auto mb-6">
-            Este curso es gratuito. Inscríbete para desbloquear todas las lecciones.
+            {t.enrollText}
           </p>
           <div className="max-w-xs mx-auto">
             <EnrollButton courseSlug={courseSlug} courseName={courseName} free />
@@ -113,18 +117,17 @@ export default function LessonPaywall({
       ) : (
         <>
           <h3 className="font-display text-xl font-semibold text-foreground mb-2">
-            Lección premium
+            {t.premiumTitle}
           </h3>
           <p className="text-foreground/60 max-w-md mx-auto mb-6">
-            Accede a este curso completo por {price}&nbsp;€ o suscríbete para
-            tener acceso a todos los cursos.
+            {t.premiumText(price)}
           </p>
           <div className="max-w-xs mx-auto space-y-3">
             <Link
               href={`/cursos/${courseSlug}`}
               className="block w-full text-center bg-gold text-ink font-semibold py-3 rounded-lg hover:bg-gold-light transition-colors"
             >
-              Ver opciones de acceso
+              {t.seeOptions}
             </Link>
           </div>
         </>

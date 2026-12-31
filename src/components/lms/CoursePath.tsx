@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import SketchIcon from "@/components/SketchIcon";
+import { courseCopy } from "@/lib/course-copy";
 import { coursePath } from "@/lib/course-path";
 import LessonLock from "./LessonLock";
 import PathTrack, { PathDrawing } from "./PathTrack";
@@ -49,9 +50,9 @@ export function courseSections(lessons: PathLesson[]) {
   }, []);
 }
 
-/** "Nivel A2 · Soporte y avisos" → ["A2", "Soporte y avisos"]; others, as they are. */
+/** "Nivel A2 · Soporte y avisos" (or "Level A2 · …") → ["A2", "Soporte y avisos"]; others, as they are. */
 function sectionTitle(name: string): { level: string | null; title: string } {
-  const m = name.match(/^Nivel (\S+)(?: · (.*))?$/);
+  const m = name.match(/^(?:Nivel|Level) (\S+)(?: · (.*))?$/);
   return m ? { level: m[1], title: m[2] ?? "" } : { level: null, title: name };
 }
 
@@ -67,6 +68,7 @@ export function CourseStretches({
   current?: string;
 }) {
   const path = coursePath(courseSlug);
+  const t = courseCopy(courseSlug);
   const progress = useNextLesson(courseSlug, lessons);
   const sections = courseSections(lessons);
   const count = progress?.done.size ?? 0;
@@ -84,6 +86,7 @@ export function CourseStretches({
           {look && <p className="mt-1 text-foreground/60">{look.line}</p>}
         </div>
         <PathTrack
+          doneLabel={t.done}
           offset={s.items[0].i}
           stops={s.items.map(({ lesson, i }) => {
             const done = !!progress?.done.has(lesson.slug);
@@ -98,8 +101,8 @@ export function CourseStretches({
               meta: (
                 <>
                   {lesson.slug === current
-                    ? done ? "Hecha · estás aquí" : "Estás aquí"
-                    : done ? "Hecha" : now ? (count ? "Sigue por aquí" : "Empieza aquí") : lesson.duration}
+                    ? done ? t.path.doneAndHere : t.path.youAreHere
+                    : done ? t.done : now ? (count ? t.path.carryOnHere : t.path.startHere) : lesson.duration}
                   {!done && <LessonLock courseSlug={courseSlug} free={lesson.free} />}
                 </>
               ),
@@ -109,7 +112,7 @@ export function CourseStretches({
         {(level || last) && (
           <p className="pt-1 text-center text-sm text-foreground/60">
             <SketchIcon name="flag" className="mx-auto mb-1 h-9 w-9 text-gold" />
-            {level ? `Fin del nivel ${level}` : "Fin del curso"}
+            {level ? t.path.endOfLevel(level) : t.endOfCourse}
           </p>
         )}
       </div>
@@ -156,26 +159,27 @@ export default function CoursePath({ courseSlug, lessons }: { courseSlug: string
   const count = progress?.done.size ?? 0;
   const next = progress?.next ?? 0;
   const nextLesson = next >= 0 ? lessons[next] : null;
+  const t = courseCopy(courseSlug);
 
   return (
     <section id="camino" className="scroll-mt-16 border-b border-line py-14">
       <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-        <h2 className="font-display text-2xl font-semibold sm:text-3xl">Tu camino</h2>
+        <h2 className="font-display text-2xl font-semibold sm:text-3xl">{t.yourPath}</h2>
         <p className="mt-2 max-w-xl text-foreground/70">
-          {lessons.length} paradas. {leveled ? "Empieza por tu nivel: el orden" : "Puedes saltar a la que necesites: el orden"} es solo una recomendación.
+          {t.path.intro(lessons.length, leveled)}
         </p>
 
         <div className="mt-6 rounded-2xl border border-gold/40 bg-surface-2 p-5 sm:flex sm:items-center sm:gap-8">
           <div className="min-w-0 flex-1">
             <p className="text-sm text-foreground/60">
-              {nextLesson ? (count ? "Tu siguiente parada" : "Primera parada") : "Has llegado al final"}
+              {nextLesson ? (count ? t.nextStop : t.firstStop) : t.theEnd}
             </p>
             <p className="font-semibold">
-              {nextLesson ? labelOf(courseSlug, nextLesson) : "Has hecho todas las paradas del curso"}
+              {nextLesson ? labelOf(courseSlug, nextLesson) : t.path.allStopsDone}
             </p>
             <div
               role="progressbar"
-              aria-label="Paradas hechas"
+              aria-label={t.stopsDone}
               aria-valuemin={0}
               aria-valuemax={lessons.length}
               aria-valuenow={count}
@@ -184,12 +188,12 @@ export default function CoursePath({ courseSlug, lessons }: { courseSlug: string
               <div className="h-full rounded-full bg-gold transition-[width] duration-700" style={{ width: `${(count / lessons.length) * 100}%` }} />
             </div>
             <p className="mt-2 text-sm text-foreground/60">
-              {count} de {lessons.length} hechas
+              {t.path.count(count, lessons.length)}
               {progress && !progress.loggedIn && (
                 <>
                   {" · "}
                   <Link href={`/login?next=${encodeURIComponent(`/cursos/${courseSlug}`)}`} className="text-gold underline">
-                    Entra para guardar tu avance
+                    {t.path.loginToSave}
                   </Link>
                 </>
               )}
@@ -200,7 +204,7 @@ export default function CoursePath({ courseSlug, lessons }: { courseSlug: string
               href={`/cursos/${courseSlug}/${nextLesson.slug}`}
               className="mt-4 block rounded-lg bg-gold px-8 py-3 text-center font-semibold text-ink transition-colors hover:bg-gold-light sm:mt-0"
             >
-              {count ? "Seguir" : "Empezar"}
+              {count ? t.next : t.start}
             </Link>
           )}
         </div>
@@ -210,7 +214,7 @@ export default function CoursePath({ courseSlug, lessons }: { courseSlug: string
           {sections.length > 1 && (
             <nav
               ref={row}
-              aria-label={leveled ? "Niveles del curso" : "Tramos del curso"}
+              aria-label={leveled ? t.path.levels : t.path.stretches}
               className="sticky top-16 z-10 -mx-4 flex gap-2 overflow-x-auto border-b border-line bg-background px-4 py-3 sm:mx-0 sm:px-0 md:top-24 md:flex-col md:self-start md:border-b-0 md:py-0"
             >
               {sections.map((s, k) => {
@@ -227,7 +231,7 @@ export default function CoursePath({ courseSlug, lessons }: { courseSlug: string
                     <span className={`block ${leveled ? "font-semibold" : "whitespace-nowrap text-sm font-medium md:whitespace-normal"}`}>{level ?? title}</span>
                     {level && <span className="mb-1 hidden text-sm md:block">{title}</span>}
                     <span className="text-[13px] text-foreground/60">
-                      {s.items.filter(({ lesson }) => progress?.done.has(lesson.slug)).length} de {s.items.length}
+                      {t.of(s.items.filter(({ lesson }) => progress?.done.has(lesson.slug)).length, s.items.length)}
                     </span>
                   </a>
                 );
@@ -271,14 +275,15 @@ function NextStopBar({ courseSlug, lessons, children }: { courseSlug: string; le
   const progress = useNextLesson(courseSlug, lessons);
   const lesson = progress && progress.next >= 0 ? lessons[progress.next] : null;
   if (!access?.hasFullAccess || !lesson) return children;
+  const t = courseCopy(courseSlug);
   return (
     <div className="flex items-center gap-3">
       <div className="min-w-0 flex-1">
-        <p className="text-xs text-foreground/60">Tu siguiente parada</p>
+        <p className="text-xs text-foreground/60">{t.nextStop}</p>
         <p className="text-sm font-semibold leading-tight">{labelOf(courseSlug, lesson)}</p>
       </div>
       <Link href={`/cursos/${courseSlug}/${lesson.slug}`} className="shrink-0 rounded-lg bg-gold px-6 py-3 font-semibold text-ink">
-        {progress!.done.size ? "Seguir" : "Empezar"}
+        {progress!.done.size ? t.next : t.start}
       </Link>
     </div>
   );

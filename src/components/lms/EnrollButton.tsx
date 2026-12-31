@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { courseCopy } from "@/lib/course-copy";
 import { createClient } from "@/lib/supabase/client";
 import { refreshCourseAccess, useCourseAccess } from "./useCourseAccess";
 
@@ -15,6 +16,7 @@ interface EnrollButtonProps {
 
 export default function EnrollButton({ courseSlug, courseName, free, pro }: EnrollButtonProps) {
   const router = useRouter();
+  const t = courseCopy(courseSlug).enroll;
   const [user, setUser] = useState<string | null>(null);
   const [enrolled, setEnrolled] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -82,13 +84,13 @@ export default function EnrollButton({ courseSlug, courseName, free, pro }: Enro
     return (
       <div className="text-center">
         <div className="bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 font-semibold py-3 rounded-lg text-sm mb-2">
-          {enrolled ? "Inscrito en este curso" : "Tienes acceso completo"}
+          {enrolled ? t.enrolled : t.fullAccess}
         </div>
         <button
           onClick={() => router.push(`/cursos/${courseSlug}`)}
           className="text-sm text-gold hover:text-gold-light"
         >
-          Ir al temario
+          {t.toSyllabus}
         </button>
       </div>
     );
@@ -103,7 +105,7 @@ export default function EnrollButton({ courseSlug, courseName, free, pro }: Enro
       {/* shine sweep on hover */}
       <span className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/40 to-transparent transition-transform duration-700 group-hover/cta:translate-x-full" />
       <span className="relative inline-flex items-center justify-center gap-2">
-        {pro ? "Hacerme Pro" : free ? "Inscribirme gratis" : "Comprar acceso"}
+        {pro ? t.pro : free ? t.free : t.buy}
         <svg className="w-4 h-4 transition-transform group-hover/cta:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
         </svg>

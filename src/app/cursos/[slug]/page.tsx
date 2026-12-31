@@ -17,7 +17,8 @@ import CourseCta from "@/components/lms/CourseCta";
 import { categoryAccent } from "@/lib/categoryColors";
 import CourseStatusBadge from "@/components/CourseStatusBadge";
 import CourseRequestForm from "@/components/lms/CourseRequestForm";
-import { courseLevel, levelLabel } from "@/lib/course-levels";
+import { courseCopy } from "@/lib/course-copy";
+import { courseLang, courseLevel, levelLabel } from "@/lib/course-levels";
 import { requestMode } from "@/lib/course-leads";
 import { REQUEST_PRICE_EUR, suggestedLevel } from "@/lib/course-requests";
 import { proOpen } from "@/lib/billing";
@@ -47,7 +48,7 @@ export async function generateMetadata({
       title: course.title,
       description: course.metaDescription,
       type: "website",
-      locale: "es_ES",
+      locale: courseCopy(slug).ogLocale,
       siteName: "aprendoingles.online",
     },
   };
@@ -67,11 +68,17 @@ export default async function CoursePage({
   ]);
   if (!course) notFound();
 
+  const lang = courseLang(slug);
+  const t = courseCopy(slug);
+  const category = t.categories[course.categorySlug] ?? course.category;
   const influences = course.influences ?? [];
   const accent = categoryAccent(course.color);
   const related = course.isPrivate
     ? []
-    : await getRelatedCourses(course.categorySlug, slug);
+    : lang === "es"
+      ? await getRelatedCourses(course.categorySlug, slug)
+      : // From a course in English, only to others in English.
+        (await getRelatedCourses(course.categorySlug, slug, 50)).filter((r) => courseLang(r.slug) === lang).slice(0, 3);
 
   const available = lessons.length > 0;
   const level = available ? courseLevel(slug) : undefined;
@@ -79,8 +86,8 @@ export default async function CoursePage({
   const hasFree = lessons.some((l) => l.free);
   const pro = proOpen();
   const isFreeCourse = !pro && (price ?? 0) <= 0;
-  const priceLabel = pro ? "Pro" : isFreeCourse ? "Gratis" : `${price} €`;
-  const ctaTitle = pro ? "Todos los cursos" : isFreeCourse ? "Empieza gratis" : "Accede al curso";
+  const priceLabel = pro ? "Pro" : isFreeCourse ? t.free : `${price} €`;
+  const ctaTitle = pro ? t.course.ctaPro : isFreeCourse ? t.course.ctaFree : t.course.ctaPaid;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -96,10 +103,11 @@ export default async function CoursePage({
       instructor: {
         "@type": "Person",
         name: author.name,
-        description: author.bio,
+        // The bio is written in Spanish.
+        ...(lang === "es" && { description: author.bio }),
       },
     }),
-    inLanguage: "es",
+    inLanguage: lang,
     isAccessibleForFree: false,
     offers: {
       "@type": "Offer",
@@ -129,7 +137,7 @@ export default async function CoursePage({
   }));
 
   return (
-    <div className="bg-background text-foreground pb-24 lg:pb-0">
+    <div lang={lang} className="bg-background text-foreground pb-24 lg:pb-0">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -150,17 +158,17 @@ export default async function CoursePage({
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
             </svg>
-            Todos los cursos
+            {t.course.all}
           </Link>
           <div className="flex items-center gap-3 mb-4">
             <span className="inline-flex items-center gap-2 border border-line text-foreground/80 text-sm px-3 py-1 rounded-full">
               <span className={`w-1.5 h-1.5 rounded-full ${accent.dot}`} />
-              {course.category}
+              {category}
             </span>
-            <CourseStatusBadge lessonCount={lessons.length} />
+            <CourseStatusBadge lang={lang} lessonCount={lessons.length} />
             {level && (
               <span className="border border-gold/40 text-gold text-sm px-3 py-1 rounded-full">
-                Nivel {levelLabel(slug)}
+                {t.course.level(levelLabel(slug)!)}
               </span>
             )}
           </div>
@@ -189,7 +197,7 @@ export default async function CoursePage({
               {!course.celebrities?.length && influences.length > 0 && (
                 <div className="sm:ml-auto">
                   <p className="text-xs text-foreground/40 italic">
-                    Contenido influenciado por los aprendizajes de {influences.slice(0, -1).join(", ")} y {influences[influences.length - 1]}
+                    {t.influencedBy(influences)}
                   </p>
                 </div>
               )}
@@ -197,7 +205,7 @@ export default async function CoursePage({
           )}
           {course.celebrities && course.celebrities.length > 0 && (
             <div className="mt-6">
-              <CourseCelebrities celebrities={course.celebrities} />
+              <CourseCelebrities courseSlug={slug} celebrities={course.celebrities} />
             </div>
           )}
         </div>
@@ -210,13 +218,13 @@ export default async function CoursePage({
           <div className="grid md:grid-cols-3 gap-12">
             <div className="md:col-span-2 space-y-10">
               <div>
-                <h2 className="font-display text-2xl font-semibold mb-4">Qué vas a aprender</h2>
+                <h2 className="font-display text-2xl font-semibold mb-4">{t.course.learnTitle}</h2>
                 <ul className="space-y-3">
                   {([
-                    ["words", "Vocabulario especializado de tu sector con ejemplos reales"],
-                    ["chat", "Expresiones y frases clave para situaciones profesionales"],
-                    ["mic", "Simulaciones de escenarios reales de trabajo"],
-                    ["doc", "Documentos y plantillas profesionales en inglés"],
+                    ["words", t.course.learn.words],
+                    ["chat", t.course.learn.phrases],
+                    ["mic", t.course.learn.practice],
+                    ["doc", t.course.learn.documents],
                   ] as [SketchIconName, string][]).map(([icon, item]) => (
                     <li key={item} className="group flex items-center gap-4">
                       <SketchIcon name={icon} className="w-8 h-8 text-gold" />
@@ -227,19 +235,16 @@ export default async function CoursePage({
               </div>
 
               <div>
-                <h2 className="font-display text-2xl font-semibold mb-4">Para quién es este curso</h2>
+                <h2 className="font-display text-2xl font-semibold mb-4">{t.course.whoTitle}</h2>
                 <p className="text-foreground/70 leading-relaxed">
-                  Este curso está diseñado para profesionales del sector de {course.category.toLowerCase()} que
-                  necesitan comunicarse en inglés en su día a día laboral, con vocabulario y situaciones
-                  relevantes para su trabajo.
+                  {t.course.who(category)}
                 </p>
                 {level && (
                   <p className="mt-3 text-foreground/70 leading-relaxed">
-                    <strong className="text-foreground">Necesitas al menos un {level.from}</strong>
-                    {level.to !== level.from && <>, y hay lecciones que llegan a {level.to}</>}. Las explicaciones
-                    están en español.{" "}
+                    <strong className="text-foreground">{t.course.needLevel(level.from)}</strong>
+                    {t.course.needLevelRest(level.from, level.to)}{" "}
                     <Link href="/test-nivel" className="text-gold underline">
-                      ¿No sabes tu nivel? Haz el test
+                      {t.course.levelTest}
                     </Link>
                     .
                   </p>
@@ -247,18 +252,18 @@ export default async function CoursePage({
               </div>
 
               <div>
-                <h2 className="font-display text-2xl font-semibold mb-4">Metodología</h2>
+                <h2 className="font-display text-2xl font-semibold mb-4">{t.course.methodTitle}</h2>
                 <div className="grid sm:grid-cols-2 gap-4">
                   {[
-                    { icon: "clock" as const, title: "Lecciones de 15-20 min", desc: "Pensadas para profesionales con poco tiempo disponible" },
-                    { icon: "exercise" as const, title: "Ejercicios prácticos", desc: "Basados en situaciones reales de tu sector profesional" },
-                    { icon: "chart" as const, title: "Evaluaciones por módulo", desc: "Mide tu progreso y obtén feedback inmediato" },
-                    { icon: "devices" as const, title: "Acceso 24/7", desc: "Aprende cuando quieras, desde cualquier dispositivo" },
-                  ].map((m) => (
-                    <div key={m.title} className="bg-surface border border-line rounded-xl p-5 transition-all duration-300 hover:-translate-y-1 hover:border-gold/30 hover:shadow-lg hover:shadow-gold/5">
-                      <SketchIcon name={m.icon} className="mb-3 w-9 h-9 text-gold" />
-                      <p className="font-semibold text-foreground mb-1">{m.title}</p>
-                      <p className="text-sm text-foreground/50">{m.desc}</p>
+                    { icon: "clock" as const, text: t.course.method.short },
+                    { icon: "exercise" as const, text: t.course.method.exercises },
+                    { icon: "chart" as const, text: t.course.method.progress },
+                    { icon: "devices" as const, text: t.course.method.anywhere },
+                  ].map(({ icon, text: [title, desc] }) => (
+                    <div key={title} className="bg-surface border border-line rounded-xl p-5 transition-all duration-300 hover:-translate-y-1 hover:border-gold/30 hover:shadow-lg hover:shadow-gold/5">
+                      <SketchIcon name={icon} className="mb-3 w-9 h-9 text-gold" />
+                      <p className="font-semibold text-foreground mb-1">{title}</p>
+                      <p className="text-sm text-foreground/50">{desc}</p>
                     </div>
                   ))}
                 </div>
@@ -279,10 +284,11 @@ export default async function CoursePage({
                       </span>
                     </div>
                     <p className="text-sm text-foreground/50 mb-6">
-                      {lessons.length} lecciones · {pro ? `desde ${formatPrice(PRICES.monthly.eur)} al mes` : hasFree ? "Primera lección gratuita" : "Acceso completo al temario"}
+                      {t.course.lessons(lessons.length)} · {pro ? t.course.fromMonthly(formatPrice(PRICES.monthly.eur, lang)) : hasFree ? t.course.firstFree : t.course.fullSyllabus}
                     </p>
                     <ContinueButton courseSlug={slug} lessons={titles} />
                     <EnrollButton courseSlug={slug} courseName={course.h1} free={hasFree} pro={pro} />
+                    {/* That course is in Spanish. */}
                     {pro && slug === INTERVIEW_PACK.courseSlug && (
                       <Link
                         href="/precios#entrevista"
@@ -293,14 +299,14 @@ export default async function CoursePage({
                     )}
                     <div className="mt-6 space-y-3 text-sm text-foreground/50">
                       {(pro
-                        ? ["Primera lección gratis", `${PRO_MINUTES} minutos de llamadas al mes`, "Cancelas cuando quieras"]
-                        : ["Sin compromiso", "Acceso desde cualquier dispositivo"]
-                      ).map((t) => (
-                        <div key={t} className="flex items-center gap-2">
+                        ? t.course.perksPro(PRO_MINUTES)
+                        : t.course.perks
+                      ).map((perk) => (
+                        <div key={perk} className="flex items-center gap-2">
                           <svg className="w-4 h-4 text-gold shrink-0" fill="currentColor" viewBox="0 0 20 20">
                             <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                           </svg>
-                          {t}
+                          {perk}
                         </div>
                       ))}
                     </div>
@@ -308,11 +314,12 @@ export default async function CoursePage({
                   </div>
                 </div>
               ) : onDemand ? (
-                <div id="pedir" className="scroll-mt-24 bg-surface-2 border border-gold/30 rounded-2xl p-6">
+                // Made to order: the order is in Spanish, whatever the course.
+                <div id="pedir" lang="es" className="scroll-mt-24 bg-surface-2 border border-gold/30 rounded-2xl p-6">
                   <CourseRequestForm mode={onDemand} courseSlug={slug} price={REQUEST_PRICE_EUR} suggestedLevel={suggestedLevel(slug)} proMonth={pro} />
                 </div>
               ) : (
-                <div className="sticky top-24 bg-surface-2 border border-line rounded-2xl p-6 text-center">
+                <div lang="es" className="sticky top-24 bg-surface-2 border border-line rounded-2xl p-6 text-center">
                   <div className="w-12 h-12 bg-overlay rounded-xl flex items-center justify-center mx-auto mb-4 text-foreground/40">
                     <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -340,7 +347,7 @@ export default async function CoursePage({
         <section className="py-16 bg-background border-t border-line">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
             <h2 className="font-display text-2xl font-semibold mb-8">
-              Otros cursos de {course.category}
+              {t.course.related(category)}
             </h2>
             <div className="grid sm:grid-cols-3 gap-6">
               {related.map((r) => (
@@ -369,7 +376,7 @@ export default async function CoursePage({
             <div className="flex-1 min-w-0">
               <p className="font-display font-semibold text-foreground text-sm leading-tight">{ctaTitle}</p>
               <p className="text-xs text-foreground/50">
-                {lessons.length} lecciones · <span className={isFreeCourse ? "text-gold" : "text-foreground/70"}>{priceLabel}</span>
+                {t.course.lessons(lessons.length)} · <span className={isFreeCourse ? "text-gold" : "text-foreground/70"}>{priceLabel}</span>
               </p>
             </div>
             <div className="shrink-0">
@@ -379,7 +386,7 @@ export default async function CoursePage({
           </CourseCta>
           </PathBar>
         ) : onDemand ? (
-          <div className="flex items-center gap-3">
+          <div lang="es" className="flex items-center gap-3">
             <div className="flex-1 min-w-0">
               <p className="font-display font-semibold text-foreground text-sm leading-tight">A tu medida en 48 h</p>
               <p className="text-xs text-foreground/60">{REQUEST_PRICE_EUR} € · {onDemand === "email" ? "hoy no pagas nada" : "pagas al recibirlo"}</p>
@@ -389,7 +396,7 @@ export default async function CoursePage({
             </a>
           </div>
         ) : (
-          <div className="flex items-center gap-3">
+          <div lang="es" className="flex items-center gap-3">
             <div className="flex-1 min-w-0">
               <CourseStatusBadge lessonCount={0} />
               <p className="text-xs text-foreground/50 leading-tight">Muy pronto podrás pedirlo</p>

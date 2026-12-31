@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import SketchIcon from "@/components/SketchIcon";
 import type { SanityLesson } from "@/sanity/queries";
 import { markOpened, markWatched, parseProgress, readRaw, subscribe as subscribeProgress } from "@/lib/chapterProgress";
+import { courseCopy, talkWords } from "@/lib/course-copy";
 import { coursePath } from "@/lib/course-path";
 import { buildLessonPath, QUIZ_STOP, type LessonStop } from "@/lib/lesson-path";
 import { lessonScript } from "@/lib/lesson-scripts";
@@ -66,6 +67,7 @@ export default function LessonPath({ courseSlug, lessonSlug, duration, header, l
   const course = useCourseProgress(courseSlug);
   const canCall = !!access?.canPractice;
 
+  const t = courseCopy(courseSlug);
   const script = lessonScript(courseSlug, lessonSlug);
   const stops = useMemo(() => (lesson ? buildLessonPath(courseSlug, lesson) : []), [courseSlug, lesson]);
   const lessonDone = !!course?.done.has(lessonSlug);
@@ -132,7 +134,7 @@ export default function LessonPath({ courseSlug, lessonSlug, duration, header, l
     setFresh(key);
   };
 
-  const talk = lesson?.practice?.inPerson ? "conversación" : "llamada";
+  const talk = talkWords(t, lesson?.practice?.inPerson).noun;
   const nextHref = nextLesson && `/cursos/${courseSlug}/${nextLesson.slug}`;
 
   const tabClass = (on: boolean) =>
@@ -148,7 +150,7 @@ export default function LessonPath({ courseSlug, lessonSlug, duration, header, l
               <>
                 <div
                   role="progressbar"
-                  aria-label="Paradas hechas"
+                  aria-label={t.stopsDone}
                   aria-valuemin={0}
                   aria-valuemax={total}
                   aria-valuenow={done.size}
@@ -157,12 +159,12 @@ export default function LessonPath({ courseSlug, lessonSlug, duration, header, l
                   <div className="h-full rounded-full bg-gold transition-[width] duration-700" style={{ width: `${(done.size / Math.max(1, total)) * 100}%` }} />
                 </div>
                 <p className="mt-2 text-sm text-foreground/60">
-                  {done.size} de {total} paradas · {duration} en total
+                  {t.lesson.stopsAndTime(done.size, total, duration)}
                 </p>
                 {lessonDone && (
                   <p role="status" className="mt-3 flex items-center gap-2 font-semibold text-gold">
-                    <DoneMark className="h-6 w-6" />
-                    Lección hecha
+                    <DoneMark label={t.done} className="h-6 w-6" />
+                    {t.lessonDone}
                   </p>
                 )}
                 {/* Fixed on phones, a card under the title on desktop. */}
@@ -173,10 +175,10 @@ export default function LessonPath({ courseSlug, lessonSlug, duration, header, l
                 >
                   <div className="min-w-0 flex-1">
                     <p className="text-sm text-foreground/60">
-                      {next ? (done.size ? "Tu siguiente parada" : "Primera parada") : nextLesson ? "Tu siguiente lección" : "Has llegado al final"}
+                      {next ? (done.size ? t.nextStop : t.firstStop) : nextLesson ? t.nextLesson : t.theEnd}
                     </p>
                     <p className="line-clamp-2 font-semibold leading-tight lg:text-lg">
-                      {next ? next.label : nextLesson ? labelOf(courseSlug, nextLesson) : "Curso terminado"}
+                      {next ? next.label : nextLesson ? labelOf(courseSlug, nextLesson) : t.lesson.courseDone}
                     </p>
                   </div>
                   {next ? (
@@ -185,14 +187,14 @@ export default function LessonPath({ courseSlug, lessonSlug, duration, header, l
                       onClick={() => start(next.key, next.kind)}
                       className="shrink-0 rounded-lg bg-gold px-6 py-3 font-semibold text-ink transition-colors hover:bg-gold-light lg:mt-4 lg:w-full"
                     >
-                      {done.size ? "Seguir" : "Empezar"}
+                      {done.size ? t.next : t.start}
                     </button>
                   ) : (
                     <Link
                       href={nextHref ?? `/cursos/${courseSlug}#camino`}
                       className="shrink-0 rounded-lg bg-gold px-6 py-3 text-center font-semibold text-ink transition-colors hover:bg-gold-light lg:mt-4 lg:block"
                     >
-                      {nextLesson ? "Seguir" : "Ver el curso"}
+                      {nextLesson ? t.next : t.seeCourse}
                     </Link>
                   )}
                 </div>
@@ -205,13 +207,13 @@ export default function LessonPath({ courseSlug, lessonSlug, duration, header, l
           {lesson && <ProgressTracker courseSlug={courseSlug} lessonSlug={lessonSlug} />}
           <div data-lesson-tabs className="sticky top-16 z-20 flex gap-2 border-b border-line bg-background py-3">
             <button type="button" aria-pressed={tab === "lesson"} onClick={() => setTab("lesson")} className={tabClass(tab === "lesson")}>
-              <span className="block font-semibold">Esta lección</span>
-              <span className="text-[13px] text-foreground/60">{lesson ? `${done.size} de ${total} paradas` : "Con tu plan"}</span>
+              <span className="block font-semibold">{t.lesson.thisLesson}</span>
+              <span className="text-[13px] text-foreground/60">{lesson ? t.lesson.stops(done.size, total) : t.lesson.withPlan}</span>
             </button>
             <button type="button" aria-pressed={tab === "course"} onClick={() => setTab("course")} className={tabClass(tab === "course")}>
-              <span className="block font-semibold">El curso entero</span>
+              <span className="block font-semibold">{t.lesson.wholeCourse}</span>
               <span className="text-[13px] text-foreground/60">
-                {course?.done.size ? `${lessons.filter((l) => course.done.has(l.slug)).length} de ${lessons.length} lecciones` : `${lessons.length} lecciones`}
+                {course?.done.size ? t.lesson.lessonsOf(lessons.filter((l) => course.done.has(l.slug)).length, lessons.length) : t.lesson.lessons(lessons.length)}
               </span>
             </button>
           </div>
@@ -222,11 +224,12 @@ export default function LessonPath({ courseSlug, lessonSlug, duration, header, l
                 <div ref={track} className="mx-auto max-w-[440px] pt-8">
                   <div className="text-center">
                     {look && <PathDrawing art={look.art} />}
-                    <h2 className="mt-2 font-display text-2xl font-semibold leading-tight sm:text-3xl">{script?.title ?? "Tu camino"}</h2>
+                    <h2 className="mt-2 font-display text-2xl font-semibold leading-tight sm:text-3xl">{script?.title ?? t.yourPath}</h2>
                   </div>
                   {lesson.intro && <p className="mt-3 leading-relaxed text-foreground/70">{lesson.intro}</p>}
                   <PathTrack
                     fresh={fresh}
+                    doneLabel={t.done}
                     stops={stops.map((s, i) => ({
                       key: s.key,
                       label: s.label,
@@ -235,7 +238,7 @@ export default function LessonPath({ courseSlug, lessonSlug, duration, header, l
                       photo: s.kind === "video" ? s.photo : undefined,
                       done: done.has(s.key),
                       now: i === nextIndex,
-                      meta: done.has(s.key) ? "Hecha" : locked(s) ? (access?.loggedIn ? "Con plan de pago" : access ? "Con cuenta gratis" : s.meta) : s.meta,
+                      meta: done.has(s.key) ? t.done : locked(s) ? (access?.loggedIn ? t.lesson.needsPaidPlan : access ? t.lesson.needsAccount : s.meta) : s.meta,
                       onSelect: () => start(s.key, s.kind),
                     }))}
                   />
@@ -243,20 +246,19 @@ export default function LessonPath({ courseSlug, lessonSlug, duration, header, l
                     <SketchIcon name="flag" className="mx-auto mb-1 h-9 w-9 text-gold" />
                     {nextLesson && nextHref ? (
                       <>
-                        Fin de la lección. La siguiente:{" "}
+                        {t.lesson.endNext}{" "}
                         <Link href={nextHref} className="font-semibold text-gold underline">
                           {labelOf(courseSlug, nextLesson)}
                         </Link>
-                        {nextLocked && " (con tu plan)"}
+                        {nextLocked && t.lesson.endNextLocked}
                       </>
                     ) : (
-                      "Fin del curso"
+                      t.endOfCourse
                     )}
                   </div>
                   {course?.loggedIn && !lessonDone && (
                     <p className="mt-4 text-center text-sm text-foreground/60">
-                      La lección se marca como hecha al terminar el ejercicio
-                      {lesson.practice && canCall && ` o al hablar un minuto en la ${talk}`}.
+                      {t.lesson.howItCounts(lesson.practice && canCall ? talk : null)}
                     </p>
                   )}
                 </div>
@@ -290,15 +292,15 @@ export default function LessonPath({ courseSlug, lessonSlug, duration, header, l
           after={
             lesson.practice && canCall
               ? {
-                  label: `Ahora, la ${talk}`,
+                  label: t.lesson.nowTalk(talk),
                   go: () => {
                     setOpenStop(null);
                     requestAnimationFrame(toCall);
                   },
                 }
               : nextLesson && nextHref
-                ? { label: `Siguiente: ${labelOf(courseSlug, nextLesson)}`, href: nextHref }
-                : { label: "Ver el curso", href: `/cursos/${courseSlug}#camino` }
+                ? { label: t.lesson.nextUp(labelOf(courseSlug, nextLesson)), href: nextHref }
+                : { label: t.seeCourse, href: `/cursos/${courseSlug}#camino` }
           }
           onClose={() => setOpenStop(null)}
           onFinish={() => finish(open.key)}

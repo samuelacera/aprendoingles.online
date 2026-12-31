@@ -10,6 +10,7 @@
  */
 import { createClient } from "@sanity/client";
 import { sheets } from "./practice-sheets.data.mjs";
+import { sheetErrors, toNotes, toStance } from "./practice-sheet-format.mjs";
 
 const publish = process.argv.includes("--publicar");
 const only = process.argv.slice(2).find((a) => !a.startsWith("--"));
@@ -32,16 +33,7 @@ for (const id of ids) {
     errors.push(`${id}: no está en el archivo o no tiene pasos en Sanity`);
     continue;
   }
-  if (s.notes.length !== n) errors.push(`${id}: ${s.notes.length} fichas para ${n} pasos`);
-  if (s.stance.length < 2 || s.stance.length > 3) errors.push(`${id}: stance debe tener 2 o 3`);
-  if (s.stance.some(([l, t]) => !l || !t)) errors.push(`${id}: stance incompleta`);
-  s.notes.forEach((facts, i) => {
-    if (facts.length > 4) errors.push(`${id}, paso ${i + 1}: más de 4 datos no se leen hablando`);
-    for (const [label, en] of facts) {
-      if (!label || !en) errors.push(`${id}, paso ${i + 1}: dato incompleto`);
-      else if (en.split(/\s+/).length > 12) errors.push(`${id}, paso ${i + 1}: «${en}» pasa de 12 palabras`);
-    }
-  });
+  for (const e of sheetErrors(s, n)) errors.push(`${id}: ${e}`);
 }
 if (errors.length) {
   console.error("❌ Errores:\n- " + errors.join("\n- "));
@@ -55,12 +47,8 @@ if (publish) {
     const { stance, notes } = sheets[id];
     tx.patch(id, (p) =>
       p.set({
-        "practice.stance": stance.map(([label, text], i) => ({ _key: `s${i}`, _type: "stanceItem", label, text })),
-        "practice.notes": notes.map((facts, i) => ({
-          _key: `n${i}`,
-          _type: "stepNote",
-          facts: facts.map(([label, en, es], j) => ({ _key: `f${j}`, _type: "fact", label, en, ...(es && { es }) })),
-        })),
+        "practice.stance": toStance(stance),
+        "practice.notes": toNotes(notes),
       }),
     );
   }

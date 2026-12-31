@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { SanityCelebrity } from "@/sanity/queries";
+import { courseCopy, type CourseCopy } from "@/lib/course-copy";
 
 function initials(name: string) {
   return name
@@ -13,7 +14,7 @@ function initials(name: string) {
     .toUpperCase();
 }
 
-function CelebrityChip({ celebrity }: { celebrity: SanityCelebrity }) {
+function CelebrityChip({ celebrity, t }: { celebrity: SanityCelebrity; t: CourseCopy["course"] }) {
   const [open, setOpen] = useState(false); // click-to-pin (mobile / accessibility)
 
   return (
@@ -45,13 +46,13 @@ function CelebrityChip({ celebrity }: { celebrity: SanityCelebrity }) {
           )}
           {celebrity.knownFor && (
             <p className="text-sm text-foreground/70 leading-relaxed mb-2">
-              <span className="text-foreground/50">Conocido por: </span>
+              <span className="text-foreground/50">{t.knownFor}</span>
               {celebrity.knownFor}
             </p>
           )}
           {celebrity.whyRelevant && (
             <p className="text-sm text-foreground/70 leading-relaxed">
-              <span className="text-foreground/50">Por qué en este curso: </span>
+              <span className="text-foreground/50">{t.whyHere}</span>
               {celebrity.whyRelevant}
             </p>
           )}
@@ -63,19 +64,22 @@ function CelebrityChip({ celebrity }: { celebrity: SanityCelebrity }) {
 
 export default function CourseCelebrities({
   celebrities,
+  courseSlug,
 }: {
   celebrities: SanityCelebrity[];
+  courseSlug: string;
 }) {
   if (!celebrities?.length) return null;
+  const t = courseCopy(courseSlug).course;
 
   return (
     <div>
       <p className="text-xs text-foreground/40 mb-3">
-        Contenido inspirado en los aprendizajes de
+        {t.inspiredBy}
       </p>
       <div className="flex flex-wrap gap-2">
         {celebrities.map((c) => (
-          <CelebrityChip key={c.name} celebrity={c} />
+          <CelebrityChip key={c.name} celebrity={c} t={t} />
         ))}
       </div>
     </div>

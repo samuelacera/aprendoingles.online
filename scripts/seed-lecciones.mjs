@@ -7,8 +7,15 @@
  *
  * Cursos: enfermeria-irlanda, liderazgo-b1, hosteleria-a2, reuniones-b1, entrevistas-b1
  * y ciberseguridad-a2, ciberseguridad-b1 y ciberseguridad-b2 (un solo curso en tres bloques).
+ * Inglés policial: policial-a2 y policial-b1 (un curso en dos bloques), policial-b2-cooperation,
+ * policial-b2-cyber y policial-b2-borders. La ficha de cada curso va antes: policial-cursos.mjs.
+ *
+ * `practice` puede traer ya los pasos y la chuleta: steps (textos), notes (por paso, lista de
+ * [etiqueta, en, es?]) y stance (lista de [etiqueta, texto]). Sin ellos, se suben después con
+ * practice-steps.mjs y practice-sheets.mjs.
  */
 import { existsSync, readFileSync } from "node:fs";
+import { sheetErrors, toNotes, toStance } from "./practice-sheet-format.mjs";
 
 const name = process.argv[2];
 if (!/^[a-z0-9-]+$/.test(name ?? "")) {
@@ -37,6 +44,12 @@ for (const l of lessons) {
   for (const f of PRACTICE) if (!String(l.practice[f] ?? "").trim()) bad(`práctica: falta ${f}`);
   if (l.practice.mustUse.length < 2 || l.practice.mustUse.length > 5) bad("mustUse: de 2 a 5");
   if (l.practice.skillCriteria.length < 4 || l.practice.skillCriteria.length > 7) bad("skillCriteria: de 4 a 7");
+  const { steps, notes, stance } = l.practice;
+  if (steps && steps.length !== l.practice.skillCriteria.length) bad(`${steps.length} pasos para ${l.practice.skillCriteria.length} criterios`);
+  if (steps?.some((s) => !s.trim())) bad("paso vacío");
+  if (!notes !== !stance) bad("la chuleta lleva notes y stance");
+  if (notes && !steps) bad("la chuleta necesita steps");
+  if (notes && stance && steps) for (const e of sheetErrors({ notes, stance }, steps.length)) bad(e);
 }
 if (errors.length) {
   console.error("❌ Errores:\n- " + errors.join("\n- "));
@@ -84,7 +97,12 @@ for (const { slug, imageAlt, imageScene, practice, vocabulary, keyPhrases, exerc
       vocabulary: keyed(vocabulary, "vocab", "vocabItem"),
       keyPhrases: keyed(keyPhrases, "phrase", "phraseItem"),
       exercise: { instruction: exercise.instruction, questions: keyed(exercise.questions, "q", "questionItem") },
-      practice: { enabled: true, ...practice, ...(image && { image }) },
+      practice: {
+        enabled: true,
+        ...practice,
+        ...(practice.notes && { notes: toNotes(practice.notes), stance: toStance(practice.stance) }),
+        ...(image && { image }),
+      },
       aiTutor: { enabled: false },
     },
   });

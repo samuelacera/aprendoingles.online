@@ -62,14 +62,14 @@ export interface SanityLesson {
   practice?: SanityPracticeBrief | null;
 }
 
-/** One line of a step's crib sheet: label (ES), what to say (EN), meaning (ES). */
+/** One line of a step's crib sheet: label, what to say (EN), meaning. Label and meaning go in the course's language. */
 export interface SanityPracticeFact {
   label: string;
   en: string;
   es?: string | null;
 }
 
-/** Part of the learner's position: "Defiendes", "Puedes ofrecer"… (ES). */
+/** Part of the learner's position: "Defiendes", "Puedes ofrecer"… In the course's language. */
 export interface SanityPracticeStance {
   label: string;
   text: string;
@@ -192,6 +192,15 @@ export async function getAllCategorySlugs(): Promise<{ slug: string }[]> {
   );
 }
 
+/**
+ * Courses that don't show the names of their category as an influence: under
+ * police content they would read as an endorsement.
+ */
+const INFLUENCES = `select(
+    slug.current == "ingles-para-fuerzas-seguridad" || string::startsWith(slug.current, "police-english-") => [],
+    category->influences
+  )`;
+
 export async function getAllCourses(): Promise<SanityCourse[]> {
   return client.fetch(
     `*[_type == "course" && published == true] | order(title asc) {
@@ -204,7 +213,7 @@ export async function getAllCourses(): Promise<SanityCourse[]> {
       "color": category->color,
       "category": category->name,
       "categorySlug": category->slug.current,
-      "influences": category->influences,
+      "influences": ${INFLUENCES},
       "lessonCount": count(*[_type == "lesson" && course._ref == ^._id && published == true])
     }`,
   );
@@ -220,7 +229,7 @@ const COURSE_PROJECTION = `{
   "color": category->color,
   "category": category->name,
   "categorySlug": category->slug.current,
-  "influences": category->influences,
+  "influences": ${INFLUENCES},
   "celebrities": celebrities[]{ name, role, knownFor, whyRelevant },
   "lessonCount": count(*[_type == "lesson" && course._ref == ^._id && published == true]),
   "isPrivate": _id in path("private.**")

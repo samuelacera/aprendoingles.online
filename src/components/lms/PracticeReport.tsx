@@ -2,31 +2,33 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import {
   ORDER,
-  SCORE_LABELS,
+  SCORES,
   STATUS,
   points,
   practiceHref,
   stepsSummary,
-  wordsFor,
   type Report,
 } from "@/lib/practice-report";
+import { courseCopy, talkWords, type CourseCopy } from "@/lib/course-copy";
+import { courseLang } from "@/lib/course-levels";
 import type { PracticeSessionView } from "@/lib/practice-session";
 import { DoneMark } from "./LessonDone";
 
-const WHEN = new Intl.DateTimeFormat("es-ES", {
-  day: "numeric",
-  month: "long",
-  hour: "2-digit",
-  minute: "2-digit",
-  timeZone: "Europe/Madrid",
-});
+const when = (iso: string, t: CourseCopy) =>
+  new Intl.DateTimeFormat(t.dateLocale, {
+    day: "numeric",
+    month: "long",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Europe/Madrid",
+  }).format(new Date(iso));
 
 /** Encouraging, but never says it went well when it didn't. */
-function headline(goalAchieved: boolean | null, pts: number, total: number) {
-  if (goalAchieved) return "¡Misión conseguida!";
-  if (!total) return "Primer contacto hecho";
-  if (pts / total >= 0.5) return "Te ha faltado poco";
-  return "Ya has roto el hielo";
+function headline(goalAchieved: boolean | null, pts: number, total: number, t: CourseCopy["report"]) {
+  if (goalAchieved) return t.goal;
+  if (!total) return t.contact;
+  if (pts / total >= 0.5) return t.close;
+  return t.iceBroken;
 }
 
 /**
@@ -41,7 +43,9 @@ export default function PracticeReport({
   report: Report;
 }) {
   const { practice, previousSteps, courseSlug, lessonSlug, lessonDone, nextLesson } = session;
-  const w = wordsFor(practice.inPerson);
+  const copy = courseCopy(courseSlug);
+  const t = copy.report;
+  const w = talkWords(copy, practice.inPerson);
   const f = report.feedback;
   const secs = Math.round(report.durationSeconds ?? 0);
   const used = new Set((f?.phrases_used ?? []).map((p) => p.trim().toLowerCase()));
@@ -58,17 +62,17 @@ export default function PracticeReport({
 
       <header className="mt-6">
         <p className="text-sm text-foreground/60">
-          {practice.title}, con {practice.characterName} · {WHEN.format(new Date(session.startedAt))} ·{" "}
-          {Math.floor(secs / 60)} min {secs % 60} s{session.guided && " · guiada"}
+          {t.who(practice.title, practice.characterName)} · {when(session.startedAt, copy)} ·{" "}
+          {Math.floor(secs / 60)} min {secs % 60} s{session.guided && t.guided}
         </p>
         <h1 className="mt-2 font-display text-3xl font-bold sm:text-5xl">
-          {headline(report.goalAchieved, points(steps), steps.length)}
+          {headline(report.goalAchieved, points(steps), steps.length, t)}
         </h1>
         {steps.length > 0 && (
           <>
             <p className="mt-3 text-lg text-foreground/70">
-              Tus {steps.length} pasos: <strong className="text-gold">{stepsSummary(steps)}</strong>.
-              {improved && " Mejor que la última vez."}
+              {t.yourSteps(steps.length)} <strong className="text-gold">{stepsSummary(steps, copy)}</strong>.
+              {improved && t.improved}
             </p>
             <div className="mt-4 flex gap-1.5" aria-hidden>
               {sorted.map((s) => (
@@ -83,12 +87,12 @@ export default function PracticeReport({
 
         {f?.must_fix && (
           <p className="mt-6 rounded-xl border border-gold bg-surface px-4 py-3">
-            <strong>Imprescindible para la próxima:</strong> {f.must_fix}
+            <strong>{t.mustFix}</strong> {f.must_fix}
           </p>
         )}
         {f?.next_focus && (
           <p className="mt-6 rounded-xl border border-gold/30 bg-gold/10 px-4 py-3">
-            <strong>Para la próxima {w.noun}:</strong> {f.next_focus}
+            <strong>{t.nextFocus(w.noun)}</strong> {f.next_focus}
           </p>
         )}
 
@@ -97,23 +101,23 @@ export default function PracticeReport({
             href={practiceHref(courseSlug, lessonSlug)}
             className="rounded-full bg-gold px-6 py-3 text-center font-semibold text-ink transition hover:bg-gold-light"
           >
-            {points(steps) < steps.length ? "Repetir y rematar los pasos" : `Repetir la ${w.noun}`}
+            {points(steps) < steps.length ? t.repeatSteps : t.repeat(w.noun)}
           </Link>
           {nextLesson && lessonDone !== null && (
             <Link
               href={`/cursos/${courseSlug}/${nextLesson.slug}`}
               className="rounded-full border border-line px-6 py-3 text-center font-semibold transition hover:border-gold"
             >
-              Siguiente lección ›
+              {t.nextLesson}
             </Link>
           )}
           {lessonDone === true && (
             <p className="flex items-center gap-2 font-semibold text-gold">
-              <DoneMark className="h-6 w-6" /> Lección hecha
+              <DoneMark label={copy.done} className="h-6 w-6" /> {copy.lessonDone}
             </p>
           )}
           {lessonDone === false && (
-            <p className="text-sm text-foreground/70">Para que la lección cuente como hecha, habla al menos un minuto.</p>
+            <p className="text-sm text-foreground/70">{t.oneMinute}</p>
           )}
         </div>
       </header>
@@ -121,7 +125,7 @@ export default function PracticeReport({
       <div className="mt-10 grid gap-6 lg:grid-cols-2 lg:items-start">
         <div className="space-y-6">
           {steps.length > 0 && (
-            <Card title="Tus pasos">
+            <Card title={t.steps}>
               <ul className="divide-y divide-line">
                 {sorted.map((s) => (
                   <li key={s.step} className="flex gap-3 py-3 first:pt-0 last:pb-0">
@@ -130,12 +134,12 @@ export default function PracticeReport({
                     </span>
                     <div className="min-w-0">
                       <p className="font-semibold">
-                        <span className="sr-only">{STATUS[s.status].sr}</span>
+                        <span className="sr-only">{t.status[s.status]}</span>
                         {s.step}
                       </p>
                       {s.status !== "done" && s.tip && <p className="mt-0.5 text-sm text-foreground/70">{s.tip}</p>}
                       {s.status !== "done" && s.phrase && (
-                        <p lang="en" className="mt-1 text-gold">«{s.phrase}»</p>
+                        <p lang="en" className="mt-1 text-gold">{copy.quote[0]}{s.phrase}{copy.quote[1]}</p>
                       )}
                     </div>
                   </li>
@@ -147,7 +151,7 @@ export default function PracticeReport({
 
         <div className="space-y-6">
           {f && f.strengths.length > 0 && (
-            <Card title="Lo que has hecho bien">
+            <Card title={t.strengths}>
               <ul className="space-y-2">
                 {f.strengths.map((s) => (
                   <li key={s} className="flex gap-3">
@@ -160,27 +164,27 @@ export default function PracticeReport({
           )}
 
           {(f?.level_note || report.cefr || first) && (
-            <Card title={report.cefr ? `Tu inglés: nivel ${report.cefr} en esta ${w.noun}` : "Tu inglés"}>
+            <Card title={report.cefr ? t.englishAt(report.cefr, w.noun) : t.english}>
               {f?.level_note && <p className="text-foreground/80">{f.level_note}</p>}
               <p className="mt-3 text-sm">
                 <Link href="/mi-cuenta/ingles" className="font-semibold text-gold hover:underline">
-                  Cómo hablas en todas tus prácticas ›
+                  {t.allPractices}
                 </Link>
               </p>
               {first && (
                 <div className="mt-5">
-                  <h3 className="text-sm font-semibold text-gold">La mejora que más se va a notar</h3>
+                  <h3 className="text-sm font-semibold text-gold">{t.topFix}</h3>
                   <ul className="mt-2">
-                    <Correction c={first} />
+                    <Correction t={copy} c={first} />
                   </ul>
                   {others.length > 0 && (
                     <details className="mt-2">
                       <summary className="cursor-pointer py-2 text-sm font-semibold text-gold">
-                        Ver {others.length === 1 ? "otra mejora" : `otras ${others.length} mejoras`}
+                        {t.moreFixes(others.length)}
                       </summary>
                       <ul className="mt-2 space-y-3">
                         {others.map((c) => (
-                          <Correction key={c.said} c={c} />
+                          <Correction key={c.said} t={copy} c={c} />
                         ))}
                       </ul>
                     </details>
@@ -191,14 +195,14 @@ export default function PracticeReport({
           )}
 
           {practice.mustUse.length > 0 && (
-            <Card title="Expresiones de la lección">
+            <Card title={t.expressions}>
               <ul className="space-y-1.5" lang="en">
                 {practice.mustUse.map((p) => {
                   const ok = used.has(p.trim().toLowerCase());
                   return (
                     <li key={p} className={ok ? "" : "text-foreground/60"}>
                       <span aria-hidden className={ok ? "text-green-500" : ""}>{ok ? "✓" : "○"}</span>{" "}
-                      <span className="sr-only" lang="es">{ok ? "Usada: " : "Sin usar: "}</span>
+                      <span className="sr-only" lang={courseLang(courseSlug)}>{ok ? t.used : t.unused}</span>
                       {p}
                     </li>
                   );
@@ -211,11 +215,11 @@ export default function PracticeReport({
 
       <div className="mt-6 space-y-2">
         {session.transcript.length > 0 && (
-          <Details title={`Leer la ${w.noun} entera`}>
+          <Details title={t.readAll(w.noun)}>
             <div className="max-w-3xl space-y-3" lang="en">
-              {session.transcript.map((t, i) => (
-                <p key={i} className={t.role === "user" ? "" : "text-foreground/60"}>
-                  <span className="font-semibold">{t.role === "user" ? "Tú" : practice.characterName}:</span> {t.text}
+              {session.transcript.map((m, i) => (
+                <p key={i} className={m.role === "user" ? "" : "text-foreground/60"}>
+                  <span className="font-semibold">{m.role === "user" ? copy.practice.you : practice.characterName}:</span> {m.text}
                 </p>
               ))}
             </div>
@@ -223,17 +227,17 @@ export default function PracticeReport({
         )}
 
         {report.scores && (
-          <Details title="Ver el detalle por apartados">
+          <Details title={t.detail}>
             <p className="text-sm text-foreground/60">
-              Aquí un 10 es un profesional que habla como un nativo: con un B1, lo normal es moverse entre 4 y 6.
+              {t.scale}
             </p>
             <div className="mt-3 grid gap-x-8 gap-y-3 sm:grid-cols-2">
-              {SCORE_LABELS.map((s) => (
+              {SCORES.map((s) => (
                 <div key={s.key}>
                   <div className="flex justify-between text-sm">
                     <span>
-                      {s.label}
-                      <span className="ml-1 text-xs text-foreground/60">{s.group === "skill" ? "habilidad" : "inglés"}</span>
+                      {t.scores[s.key]}
+                      <span className="ml-1 text-xs text-foreground/60">{s.group === "skill" ? t.skill : t.language}</span>
                     </span>
                     <span className="font-mono">{report.scores![s.key]}/10</span>
                   </div>
@@ -249,7 +253,7 @@ export default function PracticeReport({
 
       {secs > 0 && (
         <p className="mt-6 text-sm text-foreground/60">
-          Has practicado {Math.floor(secs / 60)} min {secs % 60} s.
+          {t.practised(Math.floor(secs / 60), secs % 60)}
         </p>
       )}
     </article>
@@ -274,10 +278,10 @@ function Details({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-function Correction({ c }: { c: { said: string; better: string; why: string } }) {
+function Correction({ t, c }: { t: CourseCopy; c: { said: string; better: string; why: string } }) {
   return (
     <li className="rounded-xl border border-line bg-surface-2 p-4">
-      <p className="text-sm text-foreground/60">Dijiste: «<span lang="en">{c.said}</span>»</p>
+      <p className="text-sm text-foreground/60">{t.report.youSaid} {t.quote[0]}<span lang="en">{c.said}</span>{t.quote[1]}</p>
       <p lang="en" className="mt-1 font-semibold">{c.better}</p>
       <p className="mt-1 text-sm text-foreground/60">{c.why}</p>
     </li>

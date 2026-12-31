@@ -6,7 +6,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ConversationProvider, useConversation } from "@elevenlabs/react";
 import type { SanityPracticeBrief } from "@/sanity/queries";
 import type { PracticeUsage } from "@/lib/practice-usage";
-import { callKey, count, stepsSummary, wordsFor, type Step } from "@/lib/practice-report";
+import { callKey, count, stepsSummary, type Step } from "@/lib/practice-report";
+import { apiMessage, courseCopy, talkWords, type CourseCopy } from "@/lib/course-copy";
+import { courseLang } from "@/lib/course-levels";
 import { FREE_CALLS, INTERVIEW_PACK, PRICES, TOPUP_MINUTES, price } from "@/lib/plans";
 import { markWatched } from "@/lib/chapterProgress";
 import { CALL_STOP } from "@/lib/lesson-path";
@@ -59,7 +61,9 @@ export default function VoicePractice(props: Props) {
 }
 
 function VoicePracticeInner({ courseSlug, lessonSlug, practice }: Props) {
-  const w = wordsFor(practice.inPerson);
+  const t = courseCopy(courseSlug);
+  const w = talkWords(t, practice.inPerson);
+  const cutOff = t.practice.cutOff(w.noun);
   const [stage, setStage] = useState<Stage>("brief");
   const router = useRouter();
   const access = useCourseAccess(courseSlug);
@@ -160,7 +164,7 @@ function VoicePracticeInner({ courseSlug, lessonSlug, practice }: Props) {
     },
     onError: (message) => {
       console.error("[practice]", message);
-      if (alive.current) setError(`Se ha cortado la ${w.noun}. Revisa tu conexión y el micrófono.`);
+      if (alive.current) setError(cutOff);
     },
     onMessage: ({ message, role }) => {
       // Expressive TTS leaves audio tags like "[slow]" in the text.
@@ -232,7 +236,7 @@ function VoicePracticeInner({ courseSlug, lessonSlug, practice }: Props) {
       const mic = await navigator.mediaDevices.getUserMedia({ audio: true });
       mic.getTracks().forEach((t) => t.stop());
     } catch {
-      setError("Necesito permiso para usar el micrófono. Actívalo en el navegador y vuelve a llamar.");
+      setError(t.practice.noMic);
       return setStage("brief");
     }
 
@@ -248,7 +252,7 @@ function VoicePracticeInner({ courseSlug, lessonSlug, practice }: Props) {
         return setStage("brief");
       }
       if (r.status === 402) loadHistory();
-      if (!r.ok) throw new Error(j?.error?.message || "La práctica no está disponible ahora.");
+      if (!r.ok) throw new Error(apiMessage(t, j) || t.practice.unavailable);
 
       sessionId.current = j.sessionId;
       setMaxSeconds(j.maxSeconds ?? 300);
@@ -263,7 +267,7 @@ function VoicePracticeInner({ courseSlug, lessonSlug, practice }: Props) {
       });
     } catch (e) {
       console.error("[practice]", e);
-      setError(e instanceof Error ? e.message : "La práctica no está disponible ahora.");
+      setError(e instanceof Error ? e.message : t.practice.unavailable);
       setStage("brief");
     }
   }
@@ -276,7 +280,7 @@ function VoicePracticeInner({ courseSlug, lessonSlug, practice }: Props) {
     <section ref={section} aria-labelledby="practice-title" className="scroll-mt-18 rounded-2xl border border-line bg-surface p-4 sm:p-7">
       {/* During the call the room is for the steps, their data and the ideas. */}
       <p className={`text-xs font-semibold uppercase tracking-wider text-gold ${stage === "live" ? "hidden" : ""}`}>
-        Práctica por voz · 5 min
+        {t.practice.kicker}
       </p>
       <h2
         id="practice-title"
@@ -303,31 +307,30 @@ function VoicePracticeInner({ courseSlug, lessonSlug, practice }: Props) {
 
           <div className={`grid gap-3 ${practice.steps.length ? "" : "sm:grid-cols-2"}`}>
             <div className="rounded-xl border border-line bg-surface-2 p-4">
-              <p className="text-xs font-semibold uppercase tracking-wider text-foreground/50">Hablas con</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-foreground/50">{t.practice.talkingTo}</p>
               <p className="mt-1 font-semibold">{practice.characterName}</p>
               <p className="text-sm text-foreground/60">{practice.characterRole}</p>
             </div>
             <div className="rounded-xl border border-gold/30 bg-gold/10 p-4">
-              <p className="text-xs font-semibold uppercase tracking-wider text-gold">Tu misión</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-gold">{t.practice.mission}</p>
               <p className="mt-1 font-semibold">{practice.mission}</p>
               {practice.steps.length > 0 && (
                 <div className="mt-4 border-t border-gold/30 pt-4">
                   <p className="mb-3 text-sm text-foreground/70">
-                    Son {practice.steps.length} pasos{practice.notes.length > 0 && ", con los datos que necesitas en cada uno"}. Los
-                    tendrás delante mientras hablas y se marcan según los haces.
+                    {t.practice.steps(practice.steps.length, practice.notes.length > 0)}
                   </p>
-                  <CallSteps steps={practice.steps} notes={practice.notes} />
+                  <CallSteps t={t} steps={practice.steps} notes={practice.notes} />
                 </div>
               )}
             </div>
           </div>
 
-          <CallStance stance={practice.stance} />
+          <CallStance t={t} stance={practice.stance} />
 
           {practice.mustUse.length > 0 && (
             <div>
-              <p className="text-sm font-semibold">Intenta usar estas expresiones</p>
-              <p className="text-sm text-foreground/60">Escúchalas y repítelas en voz alta antes de llamar.</p>
+              <p className="text-sm font-semibold">{t.practice.tryThese}</p>
+              <p className="text-sm text-foreground/60">{t.practice.tryTheseHint}</p>
               <ul className="mt-3 space-y-2">
                 {practice.mustUse.map((p) => (
                   <li
@@ -348,8 +351,8 @@ function VoicePracticeInner({ courseSlug, lessonSlug, practice }: Props) {
             <legend className="text-sm font-semibold">{w.how}</legend>
             <div className="mt-2 grid gap-2 sm:grid-cols-2">
               {[
-                { value: true, title: "Guiada", text: "Ves tus pasos y te salen ideas de qué decir. Ideal para empezar." },
-                { value: false, title: "Libre", text: "Solo ves tus pasos: las palabras las pones tú. Para ver tu nivel de verdad." },
+                { value: true, title: t.practice.guided[0], text: t.practice.guided[1] },
+                { value: false, title: t.practice.free[0], text: t.practice.free[1] },
               ].map((o) => {
                 const active = (guided ?? true) === o.value;
                 return (
@@ -377,12 +380,12 @@ function VoicePracticeInner({ courseSlug, lessonSlug, practice }: Props) {
           </fieldset>
 
           <ul className="space-y-1 text-sm text-foreground/60">
-            <li>· La {w.noun} es en inglés y dura 5 minutos como máximo.</li>
+            <li>· {t.practice.rule(w.noun)}</li>
             <li>· {practice.characterName} {w.leaves}</li>
-            <li>· Al terminar ves qué pasos has conseguido y cómo mejorar tu inglés y la habilidad.</li>
+            <li>· {t.practice.ruleReport}</li>
           </ul>
 
-          {usage && <UsageNote usage={usage} noun={w.noun} plural={w.plural} />}
+          {usage && <UsageNote usage={usage} courseSlug={courseSlug} noun={w.noun} plural={w.plural} />}
 
           {error && !usage?.needs && (
             <p role="alert" className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm">
@@ -391,12 +394,12 @@ function VoicePracticeInner({ courseSlug, lessonSlug, practice }: Props) {
           )}
           {needsLogin && (
             <p className="rounded-xl border border-line bg-surface-2 px-4 py-3 text-sm">
-              Tu sesión ha caducado.{" "}
+              {t.practice.expired}{" "}
               <Link
                 href={`/login?next=/cursos/${courseSlug}/${lessonSlug}`}
                 className="font-semibold text-gold underline"
               >
-                Vuelve a iniciar sesión
+                {t.practice.loginAgain}
               </Link>
               .
             </p>
@@ -410,20 +413,19 @@ function VoicePracticeInner({ courseSlug, lessonSlug, practice }: Props) {
               className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-gold px-6 py-3 font-semibold text-ink transition hover:bg-gold-light disabled:opacity-60 sm:w-auto"
             >
               {practice.inPerson ? <MicIcon /> : <PhoneIcon />}
-              {stage === "connecting" ? "Conectando…" : history.length ? w.again : w.start}
+              {stage === "connecting" ? t.practice.connecting : history.length ? w.again : w.start}
             </button>
             {lastSteps && (
               <span className="text-sm text-foreground/60">
-                La última vez:{" "}
-                <strong className="text-foreground">{stepsSummary(lastSteps)}</strong>
+                {t.practice.lastTime}{" "}
+                <strong className="text-foreground">{stepsSummary(lastSteps, t)}</strong>
               </span>
             )}
           </div>
           <p className="text-xs text-foreground/60">
-            Hablas con una inteligencia artificial. La {w.noun} se transcribe y se conserva para poder corregirte.
-            No des datos reales de otras personas.{" "}
+            {t.practice.aiNotice(w.noun)}{" "}
             <Link href="/privacidad" target="_blank" className="text-gold underline">
-              Cómo tratamos tus datos
+              {t.practice.privacy}
             </Link>
           </p>
           </>
@@ -443,6 +445,7 @@ function VoicePracticeInner({ courseSlug, lessonSlug, practice }: Props) {
       {/* ── Live call ── */}
       {stage === "live" && (
         <CallScreen
+          t={t}
           practice={practice}
           speaking={conv.isSpeaking}
           remaining={remaining}
@@ -458,19 +461,19 @@ function VoicePracticeInner({ courseSlug, lessonSlug, practice }: Props) {
       )}
 
       {stage === "leaving" && (
-        <p role="status" className="py-16 text-center font-semibold">Abriendo tu resumen…</p>
+        <p role="status" className="py-16 text-center font-semibold">{t.practice.opening}</p>
       )}
 
       {history.length > 0 && stage !== "live" && stage !== "leaving" && (
         <div className="mt-8 border-t border-line pt-5">
-          <p className="text-sm font-semibold">Tus {w.plural} en esta lección</p>
-          <p className="text-sm text-foreground/60">Abre cualquiera para volver a ver su resumen.</p>
+          <p className="text-sm font-semibold">{t.practice.history(w.plural)}</p>
+          <p className="text-sm text-foreground/60">{t.practice.historyHint}</p>
           <ol className="mt-3 flex flex-wrap gap-2">
             {[...history].reverse().map((h, i) => (
               <li key={h.id}>
                 <Link
                   href={`/practica/${h.id}`}
-                  aria-label={`Resumen de la ${w.noun} ${i + 1}`}
+                  aria-label={t.practice.reportOf(w.noun, i + 1)}
                   className="block rounded-lg border border-line bg-surface-2 px-3 py-2 text-center text-xs transition hover:border-gold"
                 >
                 <span className="block text-foreground/50">#{i + 1}</span>
@@ -478,9 +481,9 @@ function VoicePracticeInner({ courseSlug, lessonSlug, practice }: Props) {
                   {h.goal_achieved ? "✓" : h.steps?.length ? "◐" : "–"}
                 </span>
                 {h.steps?.length ? (
-                  <span className="block text-[10px] text-foreground/60">{count(h.steps, "done")} conseguidos</span>
+                  <span className="block text-[10px] text-foreground/60">{t.practice.achieved(count(h.steps, "done"))}</span>
                 ) : null}
-                {h.guided && <span className="block text-[10px] text-gold">guiada</span>}
+                {h.guided && <span className="block text-[10px] text-gold">{t.practice.guidedTag}</span>}
                 </Link>
               </li>
             ))}
@@ -491,7 +494,8 @@ function VoicePracticeInner({ courseSlug, lessonSlug, practice }: Props) {
   );
 }
 
-const DAY = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "long", timeZone: "Europe/Madrid" });
+const dayOf = (iso: string, t: CourseCopy) =>
+  new Intl.DateTimeFormat(t.dateLocale, { day: "numeric", month: "long", timeZone: "Europe/Madrid" }).format(new Date(iso));
 
 /** Instead of the button: no account yet, or trial calls used up. */
 function LockedNote({
@@ -507,24 +511,24 @@ function LockedNote({
   courseSlug: string;
   lessonSlug: string;
 }) {
+  const t = courseCopy(courseSlug).practice;
   const link = "font-semibold text-gold underline";
   const next = `?next=/cursos/${courseSlug}/${lessonSlug}`;
   if (!loggedIn) {
     return (
       <div className="space-y-3 rounded-xl border border-gold/30 bg-gold/10 p-4 text-sm">
         <p>
-          <strong>Tienes {FREE_CALLS} {plural} de prueba con tu cuenta gratuita.</strong> Al terminar cada una ves qué has
-          conseguido y qué decir mejor.
+          <strong>{t.trial(FREE_CALLS, plural)}</strong> {t.trialRest}
         </p>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
           <Link
             href={`/registro${next}`}
             className="w-full rounded-full bg-gold px-6 py-3 text-center text-base font-semibold text-ink transition hover:bg-gold-light sm:w-auto"
           >
-            Crear cuenta gratis
+            {t.createAccount}
           </Link>
           <Link href={`/login${next}`} className={link}>
-            Ya tengo cuenta
+            {t.haveAccount}
           </Link>
         </div>
       </div>
@@ -533,12 +537,13 @@ function LockedNote({
   return (
     <div className="space-y-2 rounded-xl border border-gold/30 bg-gold/10 px-4 py-3 text-sm">
       <p>
-        <strong>Has usado tus {FREE_CALLS} {plural} de prueba.</strong>{" "}
+        <strong>{t.trialUsed(FREE_CALLS, plural)}</strong>{" "}
         {plansOpen ? (
           <>
             <Link href="/precios" className={link}>
-              Ver Pro
+              {t.seePro}
             </Link>
+            {/* That course is in Spanish. */}
             {courseSlug === INTERVIEW_PACK.courseSlug && (
               <>
                 {" "}o el{" "}
@@ -550,27 +555,29 @@ function LockedNote({
             .
           </>
         ) : (
-          "Los planes para seguir practicando todavía no están a la venta."
+          t.plansClosed
         )}
       </p>
       <p className="text-foreground/70">
-        Mientras, ensaya los pasos en voz alta con la chuleta: el resto de la lección lo tienes entero.
+        {t.meanwhile}
       </p>
     </div>
   );
 }
 
 /** Minutes left, or what to do to be able to call. */
-function UsageNote({ usage, noun, plural }: { usage: PracticeUsage; noun: string; plural: string }) {
+function UsageNote({ usage, courseSlug, noun, plural }: { usage: PracticeUsage; courseSlug: string; noun: string; plural: string }) {
+  const copy = courseCopy(courseSlug);
+  const t = copy.practice;
   if (usage.plan === "team") return null;
   if (usage.plan === "free") {
     if (!usage.trialLeft) return null;
     return (
       <p className="rounded-xl border border-gold/30 bg-gold/10 px-4 py-3 text-sm">
         <strong>
-          {usage.trialLeft === 1 ? `Te queda 1 ${noun} de prueba.` : `Te quedan ${usage.trialLeft} ${plural} de prueba.`}
+          {t.trialLeft(usage.trialLeft, noun, plural)}
         </strong>{" "}
-        Sirven para cualquier lección: lee tu misión antes de empezar.
+        {t.trialLeftRest}
       </p>
     );
   }
@@ -580,24 +587,26 @@ function UsageNote({ usage, noun, plural }: { usage: PracticeUsage; noun: string
       {usage.needs === "topup" && (
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p>
-            <strong>Has gastado tus minutos.</strong> Los del plan vuelven el {DAY.format(new Date(usage.monthly!.resetsAt))}.
+            <strong>{t.noMinutes}</strong> {t.noMinutesRest(dayOf(usage.monthly!.resetsAt, copy))}
           </p>
           <div className="shrink-0">
-            <BillingButton action="topup">
-              Añadir {TOPUP_MINUTES} min por {price(PRICES.topup.eur)}
+            <BillingButton
+              action="topup"
+              {...(courseLang(courseSlug) !== "es" && { busyLabel: t.topupBusy, errorLabel: t.topupError })}
+            >
+              {t.topup(TOPUP_MINUTES, price(PRICES.topup.eur, courseLang(courseSlug)))}
             </BillingButton>
           </div>
         </div>
       )}
       {!usage.needs && usage.plan === "pack" && (
         <p>
-          <strong>Te quedan {left} minutos.</strong> No caducan.
+          <strong>{t.minutesLeft(left)}</strong> {t.neverExpire}
         </p>
       )}
       {!usage.needs && usage.plan === "pro" && (
         <p>
-          <strong>Te quedan {left} minutos.</strong> Los del plan se renuevan el{" "}
-          {DAY.format(new Date(usage.monthly!.resetsAt))}.
+          <strong>{t.minutesLeft(left)}</strong> {t.renews(dayOf(usage.monthly!.resetsAt, copy))}
         </p>
       )}
     </div>

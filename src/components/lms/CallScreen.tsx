@@ -1,15 +1,18 @@
 import type { SanityPracticeBrief } from "@/sanity/queries";
+import type { CourseCopy } from "@/lib/course-copy";
 import CallStance from "./CallStance";
 import CallSteps from "./CallSteps";
 
 export interface Suggestion {
   en: string;
+  /** What it is for: in Spanish, or in English if the course is in English. */
   es: string;
 }
 
 export type Line = { id: number; who: "me" | "them"; text: string };
 
 interface Props {
+  t: CourseCopy;
   practice: SanityPracticeBrief;
   speaking: boolean;
   remaining: number;
@@ -31,6 +34,7 @@ interface Props {
  * position, transcript.
  */
 export default function CallScreen({
+  t,
   practice,
   speaking,
   remaining,
@@ -59,7 +63,7 @@ export default function CallScreen({
             {practice.characterName}
             <span className="font-normal text-foreground/60 max-sm:hidden"> · {practice.characterRole}</span>
           </p>
-          <p className="text-sm text-foreground/60">{speaking ? "Está hablando…" : "Te escucha"}</p>
+          <p className="text-sm text-foreground/60">{speaking ? t.practice.speaking : t.practice.listening}</p>
         </div>
         <div className="flex shrink-0 flex-col items-end gap-1 sm:flex-row sm:items-center sm:gap-3">
           <p className={`font-mono text-lg tabular-nums ${remaining < 30 ? "text-red-500" : "text-foreground/70"}`}>
@@ -77,15 +81,15 @@ export default function CallScreen({
 
       <div className="flex flex-col gap-3 sm:gap-4 lg:grid lg:grid-cols-2 lg:items-start">
         <div className="order-3 empty:hidden lg:order-none lg:col-span-2">
-          <CallStance stance={practice.stance} />
+          <CallStance t={t} stance={practice.stance} />
         </div>
 
         <div className="order-1 rounded-xl border border-gold/40 bg-gold/5 p-3 sm:p-4 lg:order-none">
           <p className="flex items-baseline justify-between gap-3">
-            <span className="text-xs font-semibold uppercase tracking-wider text-gold">Tu misión</span>
+            <span className="text-xs font-semibold uppercase tracking-wider text-gold">{t.practice.mission}</span>
             {practice.steps.length > 0 && (
               <span className="text-sm font-semibold tabular-nums" role="status">
-                {done.size} de {practice.steps.length} pasos
+                {t.practice.stepsDone(done.size, practice.steps.length)}
               </span>
             )}
           </p>
@@ -93,9 +97,9 @@ export default function CallScreen({
             <div className="mt-2">
               {/* Without data yet, the situation is all the learner has. */}
               {practice.notes.length === 0 && <p className="mb-2 text-sm text-foreground/70">{practice.brief}</p>}
-              <CallSteps steps={practice.steps} notes={practice.notes} done={done} />
+              <CallSteps t={t} steps={practice.steps} notes={practice.notes} done={done} />
               {done.size >= practice.steps.length && (
-                <p className="mt-2 text-sm font-semibold text-gold">Ya lo tienes todo. Despídete cuando quieras.</p>
+                <p className="mt-2 text-sm font-semibold text-gold">{t.practice.allSet}</p>
               )}
             </div>
           ) : (
@@ -108,16 +112,16 @@ export default function CallScreen({
           {guided && (
             <div className="order-2 rounded-xl border border-gold/30 bg-gold/5 p-3 sm:p-4">
               <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-gold">
-                Ideas para responder
+                {t.practice.ideas}
                 {hintsLoading && (
                   <span
                     className="h-3 w-3 animate-spin rounded-full border-2 border-gold/30 border-t-gold"
-                    aria-label="Pensando ideas"
+                    aria-label={t.practice.thinking}
                   />
                 )}
               </p>
               {hints.length === 0 ? (
-                <p className="mt-2 text-sm text-foreground/50">Preparando ideas…</p>
+                <p className="mt-2 text-sm text-foreground/50">{t.practice.preparing}</p>
               ) : (
                 <ol className={`mt-2 space-y-2 transition-opacity ${hintsLoading ? "opacity-50" : ""}`}>
                   {hints.map((h) => (
@@ -130,7 +134,7 @@ export default function CallScreen({
               )}
               {pending.length > 0 && (
                 <div className="mt-3">
-                  <p className="text-xs text-foreground/50">Expresiones que aún no has usado:</p>
+                  <p className="text-xs text-foreground/50">{t.practice.notUsed}</p>
                   <ul className="mt-1 flex flex-wrap gap-1.5">
                     {pending.map((p) => (
                       <li key={p} className="rounded-full border border-line px-2.5 py-0.5 text-xs">
@@ -146,10 +150,10 @@ export default function CallScreen({
           {/* column-reverse keeps the scroll at the latest line. */}
           <div className="order-4 flex max-h-40 min-h-20 flex-col-reverse overflow-y-auto rounded-xl border border-line bg-surface-2 p-4 lg:max-h-52">
             <div className="space-y-2" aria-live="polite">
-              {lines.length === 0 && <p className="text-sm text-foreground/40">La conversación aparecerá aquí…</p>}
+              {lines.length === 0 && <p className="text-sm text-foreground/40">{t.practice.transcriptEmpty}</p>}
               {lines.map((l) => (
                 <p key={l.id} className={`text-sm ${l.who === "me" ? "text-foreground" : "text-foreground/60"}`}>
-                  <span className="font-semibold">{l.who === "me" ? "Tú" : practice.characterName}:</span> {l.text}
+                  <span className="font-semibold">{l.who === "me" ? t.practice.you : practice.characterName}:</span> {l.text}
                 </p>
               ))}
             </div>

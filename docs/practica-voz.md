@@ -25,7 +25,7 @@ Lección (Sanity: lesson.practice)
 
 ## Cómo se crea un escenario nuevo
 1. Añade un objeto a `scripts/practice-scenarios.mjs` (`lessonId` de Sanity y `practice`) y súbelo con `node --env-file=.env.local scripts/seed-practice.mjs <clave>`. Con `--check` solo se valida. También se puede editar a mano en `/studio` → lección → pestaña «Práctica por voz», pero entonces el archivo deja de ser la fuente: mejor el archivo.
-2. Campos que **ve el alumno** (en español): título, situación, misión, expresiones a usar (en inglés, sacadas de las frases clave de la lección), nombre y cargo del personaje.
+2. Campos que **ve el alumno** (en español; en los cursos en inglés, en inglés: `cursos-en-ingles.md`): título, situación, misión, expresiones a usar (en inglés, sacadas de las frases clave de la lección), nombre y cargo del personaje.
 3. Campos **para el agente** (en inglés): personaje, situación, objetivo del alumno y cómo reacciona. En «cómo reacciona» van siempre:
    - dos objeciones fijas, en orden;
    - qué le hace abrirse (y que se abra poco a poco, un dato por buena pregunta);

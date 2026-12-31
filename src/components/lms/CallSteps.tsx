@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { SanityPracticeBrief, SanityPracticeFact } from "@/sanity/queries";
+import type { CourseCopy } from "@/lib/course-copy";
 
 /**
  * The learner's to-do list for a call: the same steps the report grades.
@@ -18,10 +19,12 @@ export default function CallSteps({
   steps,
   notes = [],
   done,
+  t,
 }: {
   steps: string[];
   notes?: SanityPracticeBrief["notes"];
   done?: ReadonlySet<number>;
+  t: CourseCopy;
 }) {
   const [opened, setOpened] = useState<ReadonlySet<number>>(new Set());
   const next = done ? steps.findIndex((_, i) => !done.has(i)) : -1;
@@ -56,7 +59,7 @@ export default function CallSteps({
                 ok ? "text-foreground/50 line-through" : now || (!done && facts.length) ? "font-semibold" : ""
               } ${canToggle && !open ? "max-sm:truncate" : ""}`}
             >
-              {ok && <span className="sr-only">Hecho: </span>}
+              {ok && <span className="sr-only">{t.practice.stepDone}</span>}
               {s}
             </span>
             {canToggle && (
@@ -96,7 +99,7 @@ export default function CallSteps({
   );
 }
 
-/** Label in Spanish, what to say in English (big: it is read mid-sentence). */
+/** Label in the language of the course, what to say in English (big: it is read mid-sentence). */
 function Facts({ facts, className }: { facts: SanityPracticeFact[]; className: string }) {
   return (
     <dl className={`space-y-1.5 ${className}`}>

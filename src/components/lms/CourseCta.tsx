@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useSyncExternalStore, type ReactNode } from "react";
+import { courseCopy } from "@/lib/course-copy";
 import { readLastInCourse, subscribe } from "@/lib/chapterProgress";
 import { useNextLesson } from "./CoursePath";
 import { useCourseAccess } from "./useCourseAccess";
@@ -55,6 +56,7 @@ export default function CourseCta({
 
   return (
     <CourseProgressCard
+      courseSlug={courseSlug}
       compact={compact}
       count={count}
       total={lessons.length}
@@ -65,12 +67,14 @@ export default function CourseCta({
 }
 
 export function CourseProgressCard({
+  courseSlug,
   compact,
   count,
   total,
   started,
   next,
 }: {
+  courseSlug: string;
   compact?: boolean;
   count: number;
   total: number;
@@ -78,10 +82,11 @@ export function CourseProgressCard({
   /** null = every lesson is done. */
   next: { n: number; title: string; href: string } | null;
 }) {
+  const t = courseCopy(courseSlug);
   const bar = (
     <div
       role="progressbar"
-      aria-label="Lecciones hechas"
+      aria-label={t.progress.lessonsDone}
       aria-valuemin={0}
       aria-valuemax={total}
       aria-valuenow={count}
@@ -97,7 +102,7 @@ export function CourseProgressCard({
         compact ? "px-6 py-2.5 text-sm" : "px-5 py-3"
       }`}
     >
-      {started ? "Continuar" : "Empezar"}
+      {started ? t.progress.carryOn : t.start}
     </Link>
   );
 
@@ -106,7 +111,7 @@ export function CourseProgressCard({
       <div className="flex items-center gap-4">
         <div className="min-w-0 flex-1">
           <p className="mb-1.5 truncate text-sm font-semibold">
-            {next ? `Lección ${next.n} · ${next.title}` : "Has hecho todo el curso"}
+            {next ? t.progress.lesson(next.n, next.title) : t.progress.courseDone}
           </p>
           {bar}
         </div>
@@ -116,24 +121,24 @@ export function CourseProgressCard({
   }
   return (
     <div>
-      <h3 className="font-display text-lg font-semibold">Tu curso</h3>
+      <h3 className="font-display text-lg font-semibold">{t.progress.yourCourse}</h3>
       <p className="mb-3 mt-1 text-sm text-foreground/60">
-        {count} de {total} lecciones hechas
+        {t.progress.count(count, total)}
       </p>
       {bar}
       {next ? (
         <>
-          <p className="mt-6 text-sm text-foreground/60">{started ? "Tu siguiente lección" : "Primera lección"}</p>
+          <p className="mt-6 text-sm text-foreground/60">{started ? t.nextLesson : t.progress.firstLesson}</p>
           <p className="mb-4 mt-0.5 font-semibold leading-snug">
             {next.n}. {next.title}
           </p>
           {cta}
         </>
       ) : (
-        <p className="mt-6 font-semibold">Has hecho todas las lecciones. ¡Enhorabuena!</p>
+        <p className="mt-6 font-semibold">{t.progress.allDone}</p>
       )}
       <a href="#temario" className="mt-4 block text-center text-sm text-gold hover:text-gold-light">
-        Ver el temario
+        {t.progress.seeSyllabus}
       </a>
     </div>
   );

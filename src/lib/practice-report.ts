@@ -1,4 +1,6 @@
-/** Shapes and words of a graded practice, shared by the lesson and its report page. */
+/** Shapes of a graded practice, shared by the lesson and its report page. */
+
+import type { CourseCopy } from "@/lib/course-copy";
 
 export interface Report {
   id: string;
@@ -30,9 +32,9 @@ export interface Step {
 }
 
 export const STATUS = {
-  done: { icon: "✓", color: "text-green-500", sr: "Conseguido: ", fill: "100%" },
-  almost: { icon: "◐", color: "text-gold", sr: "A medias: ", fill: "50%" },
-  pending: { icon: "○", color: "text-foreground/50", sr: "Pendiente: ", fill: "0%" },
+  done: { icon: "✓", color: "text-green-500", fill: "100%" },
+  almost: { icon: "◐", color: "text-gold", fill: "50%" },
+  pending: { icon: "○", color: "text-foreground/50", fill: "0%" },
 } as const;
 export const ORDER: Step["status"][] = ["done", "almost", "pending"];
 
@@ -40,57 +42,20 @@ export const count = (steps: Step[], status: Step["status"]) => steps.filter((s)
 /** A half-done step counts half. */
 export const points = (steps: Step[]) => count(steps, "done") + count(steps, "almost") / 2;
 
-/** "2 conseguidos, 3 a medias y 1 pendiente" */
-export function stepsSummary(steps: Step[]) {
-  const d = count(steps, "done");
-  const a = count(steps, "almost");
-  const p = count(steps, "pending");
-  const parts = [
-    d && `${d} ${d === 1 ? "conseguido" : "conseguidos"}`,
-    a && `${a} a medias`,
-    p && `${p} ${p === 1 ? "pendiente" : "pendientes"}`,
-  ].filter(Boolean) as string[];
-  return parts.length > 1 ? `${parts.slice(0, -1).join(", ")} y ${parts.at(-1)}` : parts[0];
-}
-
-/** Words for a phone call or for a face-to-face scene (practice.inPerson). */
-export function wordsFor(inPerson?: boolean) {
-  return inPerson
-    ? {
-        noun: "conversación",
-        plural: "conversaciones",
-        how: "¿Cómo quieres practicar?",
-        leaves: "puede dar por terminada la conversación, como en la vida real.",
-        prepare: "Prepárala antes de empezar y aprovéchala.",
-        start: "Empezar la conversación",
-        again: "Repetir la conversación",
-        end: "Terminar",
-        theyLeft: "ha terminado la conversación.",
-        finished: "Conversación terminada.",
-      }
-    : {
-        noun: "llamada",
-        plural: "llamadas",
-        how: "¿Cómo quieres llamar?",
-        leaves: "puede colgarte, como en la vida real.",
-        prepare: "Prepárala antes de marcar y aprovéchala.",
-        start: "Llamar ahora",
-        again: "Volver a llamar",
-        end: "Colgar",
-        theyLeft: "ha colgado.",
-        finished: "Llamada terminada.",
-      };
-}
+/** "2 conseguidos, 3 a medias y 1 pendiente", in the language of the course. */
+export const stepsSummary = (steps: Step[], t: CourseCopy) =>
+  t.report.summary(count(steps, "done"), count(steps, "almost"), count(steps, "pending"));
 
 export type ScoreKey = "task" | "skill" | "fluency" | "grammar" | "vocabulary" | "clarity";
 
-export const SCORE_LABELS: { key: ScoreKey; label: string; group: "skill" | "english" }[] = [
-  { key: "task", label: "Misión", group: "skill" },
-  { key: "skill", label: "Método", group: "skill" },
-  { key: "fluency", label: "Fluidez", group: "english" },
-  { key: "grammar", label: "Gramática", group: "english" },
-  { key: "vocabulary", label: "Vocabulario", group: "english" },
-  { key: "clarity", label: "Claridad", group: "english" },
+/** In the order they are shown; their names are in course-copy.ts. */
+export const SCORES: { key: ScoreKey; group: "skill" | "english" }[] = [
+  { key: "task", group: "skill" },
+  { key: "skill", group: "skill" },
+  { key: "fluency", group: "english" },
+  { key: "grammar", group: "english" },
+  { key: "vocabulary", group: "english" },
+  { key: "clarity", group: "english" },
 ];
 
 /** sessionStorage: { conversationId, theyLeft } of a call that has just ended. */

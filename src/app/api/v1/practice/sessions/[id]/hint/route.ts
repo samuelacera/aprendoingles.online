@@ -1,5 +1,7 @@
 import { getApiUser } from "@/lib/api/auth";
 import { apiError, apiOk, apiOptions, guard } from "@/lib/api/response";
+import { courseCopy } from "@/lib/course-copy";
+import { courseLang } from "@/lib/course-levels";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getPracticeScenario } from "@/lib/practice";
 import { MAX_HINTS_PER_CALL, suggestNext } from "@/lib/practice-hints";
@@ -16,7 +18,8 @@ const UUID = /^[0-9a-f-]{36}$/i;
  *
  * Live help for the learner's own session while the call is open: which
  * steps they have done (positions in practice.steps) and, in "modo guiado",
- * 3 options for what to say next. The lines come from the client (it has the
+ * 3 options for what to say next (`es` comes in English if the course is in
+ * English: the app reads that name). The lines come from the client (it has the
  * live transcript); they steer the screen, never the grade.
  */
 export async function POST(
@@ -39,11 +42,12 @@ export async function POST(
       .maybeSingle();
     if (error) throw error;
     if (!row || row.user_id !== user.id) return apiError("not_found", "Sesión no encontrada.");
+    const t = courseCopy(row.course_slug).api;
     if (!["started", "connected"].includes(row.status)) {
-      return apiError("conflict", "La llamada ya ha terminado.");
+      return apiError("conflict", t.callOver);
     }
     if ((row.hints_used ?? 0) >= MAX_HINTS_PER_CALL) {
-      return apiError("forbidden", "Ya no quedan sugerencias en esta llamada.");
+      return apiError("forbidden", t.noMoreHints);
     }
 
     const body = await request.json().catch(() => null);
@@ -59,7 +63,7 @@ export async function POST(
       .map((l: { who: "me" | "them"; text: string }) => ({ who: l.who, text: l.text.slice(0, 500) }));
 
     const scenario = await getPracticeScenario(row.course_slug, row.lesson_slug, user.email ?? null);
-    if (!scenario) return apiError("not_found", "Esta lección no tiene práctica por voz.");
+    if (!scenario) return apiError("not_found", t.noPractice);
 
     const learnerName =
       (user.user_metadata?.full_name as string | undefined)?.split(" ")[0] ||
@@ -72,6 +76,7 @@ export async function POST(
       learnerName,
       lines,
       guided: row.guided !== false,
+      lang: courseLang(row.course_slug),
     });
 
     if (typeof row.hints_used === "number") {

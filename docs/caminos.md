@@ -20,6 +20,7 @@ Conviene añadir su nombre corto (30 caracteres como mucho) y su icono en `cours
 
 ## Un curso nuevo
 Una entrada en `PATHS` (`course-path.ts`): `stops` por slug y `sections` en el mismo orden que los tramos de Sanity, con un dibujo de `ART`. Los iconos están en `SketchIcon.tsx`.
+Los nombres y las frases van en el idioma del curso: `cursos-en-ingles.md`.
 **Un curso privado no se añade nunca aquí**: el repo es público. Funciona igual, sin dibujos.
 
 ## Qué se guarda

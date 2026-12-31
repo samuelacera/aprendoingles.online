@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { SanityLesson } from "@/sanity/queries";
+import { courseCopy, type CourseCopy } from "@/lib/course-copy";
 import { shuffled, type LessonStop, type MailRound, type MatchRound, type OrderRound } from "@/lib/lesson-path";
 import type { LessonScript } from "@/lib/lesson-scripts";
 import { DoneMark } from "./LessonDone";
@@ -40,6 +41,7 @@ const WRONG = "border-line opacity-40";
 
 export default function LessonStopDialog(props: Props) {
   const { stop, onClose } = props;
+  const t = courseCopy(props.courseSlug);
   const ref = useRef<HTMLDialogElement>(null);
   // Steps done and in total of this stop, reported by each practice.
   const [bar, setBar] = useState<[number, number]>([0, 1]);
@@ -71,7 +73,7 @@ export default function LessonStopDialog(props: Props) {
           <button
             type="button"
             onClick={onClose}
-            aria-label="Volver al camino"
+            aria-label={t.backToPath}
             className="-ml-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-foreground/70 hover:text-gold"
           >
             <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
@@ -85,20 +87,21 @@ export default function LessonStopDialog(props: Props) {
           </div>
         </div>
         <div className="flex flex-1 flex-col gap-4 pt-5">
-          <StopBody {...props} setBar={setBar} />
+          <StopBody {...props} t={t} setBar={setBar} />
         </div>
       </div>
     </dialog>
   );
 }
 
-function StopBody(props: Props & { setBar: (b: [number, number]) => void }) {
-  const { stop, courseSlug, lesson, onFinish, setBar } = props;
+function StopBody(props: Props & { t: CourseCopy; setBar: (b: [number, number]) => void }) {
+  const { stop, courseSlug, lesson, onFinish, setBar, t } = props;
   switch (stop.kind) {
     case "video":
       return (
         <>
           <VideoPlayer
+            t={t}
             chapter={stop.chapter}
             autoplay
             onEnded={() => {
@@ -109,7 +112,7 @@ function StopBody(props: Props & { setBar: (b: [number, number]) => void }) {
           <Title>{stop.label}</Title>
           {stop.chapter.summary && <p className="text-foreground/70">{stop.chapter.summary}</p>}
           <button type="button" onClick={onFinish} className={MAIN}>
-            Visto, seguir
+            {t.stop.watched}
           </button>
         </>
       );
@@ -121,7 +124,8 @@ function StopBody(props: Props & { setBar: (b: [number, number]) => void }) {
           steps={[
             (next) => (
               <Listen
-                title="Escúchalas y repítelas"
+                title={t.stop.listenWords}
+                action={t.stop.practise}
                 items={stop.cards.map((c) => ({ en: c.term, es: c.definition, more: c.example, speakMore: true }))}
                 courseSlug={courseSlug}
                 lessonSlug={lesson.slug}
@@ -129,7 +133,7 @@ function StopBody(props: Props & { setBar: (b: [number, number]) => void }) {
               />
             ),
             ...stop.rounds.map((round) => {
-              const step = (next: () => void) => <Match round={round} onNext={next} />;
+              const step = (next: () => void) => <Match t={t} round={round} onNext={next} />;
               return step;
             }),
           ]}
@@ -144,16 +148,17 @@ function StopBody(props: Props & { setBar: (b: [number, number]) => void }) {
           steps={[
             (next) => (
               <Listen
-                title="Dilas en voz alta"
+                title={t.stop.listenPhrases}
+                action={t.stop.practise}
                 items={stop.cards.map((c) => ({ en: c.phrase, es: c.translation, more: c.context }))}
                 courseSlug={courseSlug}
                 lessonSlug={lesson.slug}
                 onNext={next}
               />
             ),
-            ...(match ? [(next: () => void) => <Match round={match} onNext={next} />] : []),
+            ...(match ? [(next: () => void) => <Match t={t} round={match} onNext={next} />] : []),
             ...stop.order.map((round) => {
-              const step = (next: () => void) => <Order round={round} onNext={next} />;
+              const step = (next: () => void) => <Order t={t} round={round} onNext={next} />;
               return step;
             }),
           ]}
@@ -161,7 +166,7 @@ function StopBody(props: Props & { setBar: (b: [number, number]) => void }) {
       );
     }
     case "mail":
-      return <Mail mail={stop.mail} setBar={setBar} onFinish={onFinish} />;
+      return <Mail t={t} mail={stop.mail} setBar={setBar} onFinish={onFinish} />;
     case "quiz":
       return <Quiz {...props} />;
     default:
@@ -176,7 +181,7 @@ const Title = ({ children, lang }: { children: ReactNode; lang?: string }) => (
 );
 
 /** What the learner is told, and the button that waits for them. */
-function Footer({ message, ready, onNext, label = "Seguir" }: { message: string; ready: boolean; onNext: () => void; label?: string }) {
+function Footer({ message, ready, onNext, label }: { message: string; ready: boolean; onNext: () => void; label: string }) {
   const button = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (ready) button.current?.focus();
@@ -218,12 +223,15 @@ function Steps({
 
 function Listen({
   title,
+  action,
   items,
   courseSlug,
   lessonSlug,
   onNext,
 }: {
   title: string;
+  /** The button to go on. */
+  action: string;
   items: { en: string; es: string; more?: string; speakMore?: boolean }[];
   courseSlug: string;
   lessonSlug: string;
@@ -252,13 +260,13 @@ function Listen({
         ))}
       </ul>
       <button type="button" onClick={onNext} className={MAIN}>
-        Practicar
+        {action}
       </button>
     </>
   );
 }
 
-function Match({ round, onNext }: { round: MatchRound; onNext: () => void }) {
+function Match({ t, round, onNext }: { t: CourseCopy; round: MatchRound; onNext: () => void }) {
   const [picked, setPicked] = useState<number | null>(null);
   const [solved, setSolved] = useState<ReadonlySet<number>>(new Set());
   const [message, setMessage] = useState("");
@@ -266,8 +274,8 @@ function Match({ round, onNext }: { round: MatchRound; onNext: () => void }) {
   const ready = solved.size === round.pairs.length;
 
   function answer(i: number) {
-    if (picked === null) return setMessage("Empieza por la columna de la izquierda.");
-    if (i !== picked) return setMessage("Esa no es. Prueba con otra.");
+    if (picked === null) return setMessage(t.stop.startLeft);
+    if (i !== picked) return setMessage(t.stop.wrongPair);
     const all = new Set(solved).add(i);
     setSolved(all);
     setPicked(null);
@@ -311,12 +319,12 @@ function Match({ round, onNext }: { round: MatchRound; onNext: () => void }) {
           ];
         })}
       </div>
-      <Footer message={message} ready={ready} onNext={onNext} />
+      <Footer label={t.next} message={message} ready={ready} onNext={onNext} />
     </>
   );
 }
 
-function Order({ round, onNext }: { round: OrderRound; onNext: () => void }) {
+function Order({ t, round, onNext }: { t: CourseCopy; round: OrderRound; onNext: () => void }) {
   const words = shuffled(round.en.split(/\s+/));
   const [picked, setPicked] = useState<number[]>([]);
   const full = picked.length === words.length;
@@ -324,7 +332,7 @@ function Order({ round, onNext }: { round: OrderRound; onNext: () => void }) {
   const chip = "min-h-12 rounded-xl border-[1.5px] px-4 py-2 font-medium transition-colors";
   return (
     <>
-      <Title>Ordena la frase</Title>
+      <Title>{t.stop.order}</Title>
       <p className="text-foreground/70">{round.es}</p>
       <div className="flex min-h-20 flex-wrap items-center gap-2 border-b-2 border-line py-3" lang="en">
         {picked.map((i) => (
@@ -354,7 +362,8 @@ function Order({ round, onNext }: { round: OrderRound; onNext: () => void }) {
         ))}
       </div>
       <Footer
-        message={ok ? "Eso es." : full ? "Casi. Toca una palabra para devolverla y cambia el orden." : ""}
+        label={t.next}
+        message={ok ? t.stop.right : full ? t.stop.almost : ""}
         ready={ok}
         onNext={onNext}
       />
@@ -362,7 +371,7 @@ function Order({ round, onNext }: { round: OrderRound; onNext: () => void }) {
   );
 }
 
-function Mail({ mail, setBar, onFinish }: { mail: MailRound; setBar: (b: [number, number]) => void; onFinish: () => void }) {
+function Mail({ t, mail, setBar, onFinish }: { t: CourseCopy; mail: MailRound; setBar: (b: [number, number]) => void; onFinish: () => void }) {
   const { gaps } = mail;
   const [k, setK] = useState(0);
   const [missed, setMissed] = useState<number | null>(null);
@@ -372,7 +381,7 @@ function Mail({ mail, setBar, onFinish }: { mail: MailRound; setBar: (b: [number
   const width = ["w-[92%]", "w-[78%]", "w-[64%]"];
   return (
     <>
-      <Title>{ready ? "Tu email está listo" : gaps[k].ask}</Title>
+      <Title>{ready ? t.stop.mailReady : gaps[k].ask}</Title>
       <div lang="en" className="overflow-hidden rounded-xl border border-line bg-surface">
         <p className="border-b border-line px-4 py-2.5">
           <span className="text-foreground/50">To:</span> {mail.to}
@@ -392,7 +401,7 @@ function Mail({ mail, setBar, onFinish }: { mail: MailRound; setBar: (b: [number
         </div>
       </div>
       {ready ? (
-        <Footer message={mail.ready} ready onNext={onFinish} label="Enviar" />
+        <Footer message={mail.ready} ready onNext={onFinish} label={t.stop.send} />
       ) : (
         <>
           <div className="grid gap-2.5" lang="en">
@@ -422,7 +431,7 @@ function Mail({ mail, setBar, onFinish }: { mail: MailRound; setBar: (b: [number
   );
 }
 
-function Quiz({ lesson, courseSlug, ending, after, onQuizDone, setBar, onClose }: Props & { setBar: (b: [number, number]) => void }) {
+function Quiz({ t, lesson, courseSlug, ending, after, onQuizDone, setBar, onClose }: Props & { t: CourseCopy; setBar: (b: [number, number]) => void }) {
   const { questions, instruction } = lesson.exercise;
   const [k, setK] = useState(0);
   const [missed, setMissed] = useState<ReadonlySet<number>>(new Set());
@@ -458,33 +467,33 @@ function Quiz({ lesson, courseSlug, ending, after, onQuizDone, setBar, onClose }
           // eslint-disable-next-line @next/next/no-img-element -- one static picture, already at its size
           <img src={ending.image} alt={ending.alt} width={1000} height={563} className="aspect-video w-full rounded-2xl object-cover" />
         )}
-        <Title>{ending?.title ?? (score === questions.length ? "Todas a la primera" : "Lección terminada")}</Title>
+        <Title>{ending?.title ?? (score === questions.length ? t.stop.allFirstTry : t.stop.finished)}</Title>
         {ending && (
           <>
-            <p lang="en" className="text-lg font-medium">«{ending.quote}»</p>
+            <p lang="en" className="text-lg font-medium">{t.quote[0]}{ending.quote}{t.quote[1]}</p>
             <p className="text-foreground/70">{ending.translation}</p>
           </>
         )}
         <p>
-          Has acertado {score} de {questions.length} a la primera.
+          {t.stop.score(score, questions.length)}
           {ending && ` ${ending.text}`}
-          {!ending && score < questions.length && " Las palabras y las frases siguen en la chuleta, para cuando quieras repasarlas."}
+          {!ending && score < questions.length && t.stop.review}
         </p>
         <div role="status" className="min-h-7">
           {saved === "yes" && (
             <p className="flex items-center gap-2 font-semibold text-gold">
-              <DoneMark /> Lección hecha
+              <DoneMark label={t.done} /> {t.lessonDone}
             </p>
           )}
           {saved === "login" && (
             <p>
               <Link href={`/login?next=${encodeURIComponent(`/cursos/${courseSlug}/${lesson.slug}`)}`} className="text-gold underline">
-                Entra en tu cuenta
+                {t.stop.login}
               </Link>{" "}
-              para que se marque como hecha.
+              {t.stop.loginRest}
             </p>
           )}
-          {saved === "error" && <p>No se ha podido marcar como hecha. Recarga la página y repite el ejercicio.</p>}
+          {saved === "error" && <p>{t.stop.notSaved}</p>}
         </div>
         {after &&
           ("href" in after ? (
@@ -497,7 +506,7 @@ function Quiz({ lesson, courseSlug, ending, after, onQuizDone, setBar, onClose }
             </button>
           ))}
         <button type="button" onClick={onClose} className="min-h-11 text-foreground/60 hover:text-gold">
-          Volver al camino
+          {t.backToPath}
         </button>
       </>
     );
@@ -508,7 +517,7 @@ function Quiz({ lesson, courseSlug, ending, after, onQuizDone, setBar, onClose }
   return (
     <>
       <p className="text-foreground/60">
-        {instruction} <span className="whitespace-nowrap">({k + 1} de {questions.length})</span>
+        {instruction} <span className="whitespace-nowrap">({t.of(k + 1, questions.length)})</span>
       </p>
       <Title>{text}</Title>
       <div className="grid gap-2.5">
@@ -531,7 +540,8 @@ function Quiz({ lesson, courseSlug, ending, after, onQuizDone, setBar, onClose }
       </div>
       <Footer
         key={k}
-        message={right ? "Correcto." : missed.size ? "Esa no. Mira las otras." : ""}
+        label={t.next}
+        message={right ? t.stop.correct : missed.size ? t.stop.wrong : ""}
         ready={right}
         onNext={() => {
           setMissed(new Set());

@@ -1,6 +1,8 @@
 import { getApiUser } from "@/lib/api/auth";
 import { apiError, apiOk, apiOptions, guard } from "@/lib/api/response";
 import { canViewLesson, getCourseAccessForUser } from "@/lib/access";
+import { courseCopy, talkWords, type CourseCopy } from "@/lib/course-copy";
+import { courseLang } from "@/lib/course-levels";
 import { MIN_CALL_SECONDS, markLessonDone } from "@/lib/lesson-progress";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { extraSecondsFor } from "@/lib/practice-usage";
@@ -54,8 +56,10 @@ export async function POST(
     if (error) throw error;
     if (!row || row.user_id !== user.id) return apiError("not_found", "Sesión no encontrada.");
 
+    const copy = courseCopy(row.course_slug);
+    const t = copy.api;
     if (row.status === "evaluated") return apiOk({ ready: true, session: publicView(row) });
-    if (row.status === "failed") return apiError("conflict", "Esta llamada no se pudo evaluar.");
+    if (row.status === "failed") return apiError("conflict", t.notEvaluated);
 
     const body = await request.json().catch(() => ({}));
     const conversationId: string | null =
@@ -63,13 +67,13 @@ export async function POST(
       (typeof body?.conversationId === "string" && CONV.test(body.conversationId)
         ? body.conversationId
         : null);
-    if (!conversationId) return apiError("bad_request", "Falta la llamada.");
+    if (!conversationId) return apiError("bad_request", t.callMissing);
 
     const conversation = await getConversation(conversationId);
     const ownSession =
       conversation.conversation_initiation_client_data?.dynamic_variables?.session_id === id;
     if (conversation.agent_id !== AGENT_ID || !ownSession) {
-      return apiError("forbidden", "Esa llamada no corresponde a esta práctica.");
+      return apiError("forbidden", t.otherCall);
     }
 
     if (!row.elevenlabs_conversation_id) {
@@ -82,7 +86,7 @@ export async function POST(
 
     if (conversation.status === "failed") {
       await admin.from("practice_sessions").update({ status: "failed" }).eq("id", id);
-      return apiError("conflict", "La llamada se cortó antes de tiempo.");
+      return apiError("conflict", t.callDropped);
     }
     if (conversation.status !== "done") return apiOk({ ready: false });
 
@@ -100,17 +104,18 @@ export async function POST(
     const scenario = await getPracticeScenario(row.course_slug, row.lesson_slug, user.email ?? null);
     if (!scenario) {
       await admin.from("practice_sessions").update({ status: "failed" }).eq("id", id);
-      return apiError("not_found", "La práctica de esta lección ya no existe.");
+      return apiError("not_found", t.practiceGone);
     }
 
     const words = countLearnerWords(transcript);
     const update =
       words < MIN_WORDS
-        ? tooShort(durationSeconds, scenario.inPerson)
+        ? tooShort(durationSeconds, scenario.inPerson, copy)
         : await evaluateCall({
             scenario,
             englishLevel: row.english_level ?? "B1",
             guided: row.guided === true,
+            lang: courseLang(row.course_slug),
             transcript,
             durationSeconds,
           }).then((e) => ({
@@ -145,10 +150,10 @@ export async function POST(
         status: "evaluated",
         duration_seconds: durationSeconds,
         ...(topupSeconds > 0 && { topup_seconds: topupSeconds }),
-        transcript: transcript.map((t) => ({
-          role: t.role,
-          text: t.message ? stripAudioTags(t.message) : null,
-          t: t.time_in_call_secs,
+        transcript: transcript.map((m) => ({
+          role: m.role,
+          text: m.message ? stripAudioTags(m.message) : null,
+          t: m.time_in_call_secs,
         })),
         evaluated_at: new Date().toISOString(),
       })
@@ -191,23 +196,19 @@ export async function POST(
   });
 }
 
-function tooShort(durationSeconds: number, inPerson: boolean) {
+function tooShort(durationSeconds: number, inPerson: boolean, copy: CourseCopy) {
+  const t = copy.report;
   return {
     overall_score: 0,
     goal_achieved: false,
     cefr_estimate: null,
     scores: null,
     feedback: {
-      summary:
-        durationSeconds < 20
-          ? `La ${inPerson ? "conversación" : "llamada"} ha sido demasiado corta para darte una nota. Repítela y lánzate: equivocarse aquí es gratis.`
-          : "Apenas te hemos oído hablar, así que no hay mucho que corregir. Prueba otra vez y habla tú más que el personaje.",
+      summary: durationSeconds < 20 ? t.tooShort(talkWords(copy, inPerson).noun) : t.tooQuiet,
       strengths: [],
       corrections: [],
       phrases_used: [],
-      next_focus: inPerson
-        ? "Empieza por decir tu nombre, quién eres y qué vais a hacer, en una sola frase."
-        : "Abre la llamada con tu nombre, tu empresa y el motivo en una sola frase.",
+      next_focus: inPerson ? t.openScene : t.openCall,
     },
     evaluator_model: null,
   };

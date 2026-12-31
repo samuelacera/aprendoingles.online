@@ -342,6 +342,78 @@ const PATHS: Record<string, PathCourse> = {
       { line: "Contarlo en voz alta y que te crean", art: "screen" },
     ],
   },
+  "ingles-para-fuerzas-seguridad": {
+    stops: {
+      "saludar-y-ofrecer-ayuda": { label: "Saludar y ofrecer ayuda", icon: "chat" },
+      "dar-indicaciones-a-pie": { label: "Dar indicaciones a pie", icon: "pin" },
+      "pedir-la-documentacion": { label: "Pedir la documentación", icon: "doc" },
+      "un-objeto-perdido": { label: "Un objeto perdido", icon: "search" },
+      "una-calle-cortada": { label: "Una calle cortada", icon: "alert" },
+      "pedir-que-bajen-la-musica": { label: "Que bajen la música", icon: "speaker" },
+      "primeros-datos-de-un-robo": { label: "Primeros datos de un robo", icon: "question" },
+      "donde-denunciar-y-pedir-interprete": { label: "Dónde denunciar", icon: "people" },
+      "control-de-trafico": { label: "Un control de tráfico", icon: "flag" },
+      "recoger-una-denuncia-por-robo": { label: "Recoger una denuncia", icon: "exercise" },
+      "descripcion-de-un-testigo": { label: "Preguntar a un testigo", icon: "eye" },
+      "calmar-una-discusion": { label: "Calmar una discusión", icon: "scale" },
+      "accidente-de-trafico-leve": { label: "Un golpe de chapa", icon: "checklist" },
+      "primer-contacto-con-una-victima": { label: "El primer contacto", icon: "headphones" },
+      "derechos-de-una-persona-detenida": { label: "Los derechos del detenido", icon: "book" },
+      "patrulla-conjunta": { label: "Una patrulla conjunta", icon: "shield" },
+    },
+    sections: [
+      { line: "Frases cortas para ayudar en la calle", art: "map" },
+      { line: "Preguntar bien y explicar con calma", art: "sign" },
+    ],
+  },
+  "police-english-international-cooperation": {
+    stops: {
+      "first-call-liaison-officer": { label: "First call to a liaison", icon: "call" },
+      "following-up-information-request": { label: "Chasing a request", icon: "refresh" },
+      "sharing-information-handling-codes": { label: "What you can't share", icon: "lock" },
+      "briefing-foreign-colleagues": { label: "Briefing a case", icon: "screen" },
+      "setting-up-joint-investigation-team": { label: "Setting up a joint team", icon: "people" },
+      "clarifying-european-investigation-order": { label: "Clarifying an EIO", icon: "doc" },
+      "coordinating-joint-action-day": { label: "The joint action day", icon: "clock" },
+      "debrief-results-problems-credit": { label: "The debrief", icon: "checklist" },
+    },
+    sections: [
+      { line: "Ask, follow up and share with care", art: "links" },
+      { line: "One case, several countries", art: "team" },
+    ],
+  },
+  "police-english-cybercrime-fraud-crypto": {
+    stops: {
+      "interviewing-an-investment-fraud-victim": { label: "An investment fraud victim", icon: "headphones" },
+      "urgent-call-to-a-foreign-bank": { label: "An urgent call to a bank", icon: "bank" },
+      "deepfake-ceo-scam-talking-to-the-company": { label: "The deepfake CEO", icon: "video" },
+      "speaking-to-a-suspected-money-mule": { label: "A suspected money mule", icon: "question" },
+      "asking-a-provider-to-preserve-electronic-evidence": { label: "Preserving evidence", icon: "database" },
+      "request-to-a-crypto-exchange": { label: "Asking a crypto exchange", icon: "coin" },
+      "explaining-a-crypto-trail-to-a-prosecutor": { label: "Explaining a crypto trail", icon: "link" },
+      "what-an-ai-tool-can-and-cant-prove": { label: "What an AI tool can prove", icon: "robot" },
+    },
+    sections: [
+      { line: "Listen first, then move fast", art: "bank" },
+      { line: "Say what the data shows, and no more", art: "magnifier" },
+    ],
+  },
+  "police-english-borders-documents-smuggling": {
+    stops: {
+      "second-line-interview": { label: "The second-line interview", icon: "chat" },
+      "document-doubts-calling-an-expert": { label: "Doubts about a document", icon: "doc" },
+      "airline-reports-possible-impostor": { label: "A possible impostor", icon: "eye" },
+      "spotting-a-vulnerable-person": { label: "Spotting who needs help", icon: "alert" },
+      "smuggling-or-trafficking": { label: "Smuggling or trafficking?", icon: "scale" },
+      "interviewing-a-smuggled-person-as-a-witness": { label: "Talking to a witness", icon: "headphones" },
+      "joint-operation-shift-briefing": { label: "The shift briefing", icon: "clock" },
+      "coordinating-with-a-port-authority": { label: "Working with a port", icon: "flag" },
+    },
+    sections: [
+      { line: "Ask, check and keep an open mind", art: "door" },
+      { line: "People first, then the operation", art: "team" },
+    ],
+  },
 };
 
 export const coursePath = (slug: string): PathCourse | undefined => PATHS[slug];

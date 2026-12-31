@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
+import { courseCopy } from "@/lib/course-copy";
 import { readLastInCourse, subscribe } from "@/lib/chapterProgress";
 
 interface ContinueButtonProps {
@@ -26,6 +27,7 @@ export default function ContinueButton({ courseSlug, lessons }: ContinueButtonPr
   const n = lessons.findIndex((l) => l.slug === lessonSlug);
   if (n < 0) return null;
 
+  const t = courseCopy(courseSlug).progress;
   const chapterNumber = Number(chapterKey.match(/^cap\D*(\d+)$/)?.[1]);
 
   return (
@@ -40,11 +42,11 @@ export default function ContinueButton({ courseSlug, lessons }: ContinueButtonPr
       </span>
       <span className="min-w-0">
         <span className="block text-sm font-semibold text-foreground">
-          Continuar donde lo dejaste
+          {t.resume}
         </span>
         <span className="block truncate text-xs text-foreground/60">
-          Lección {n + 1} · {lessons[n].h1}
-          {Number.isFinite(chapterNumber) && chapterNumber > 0 && ` · Capítulo ${chapterNumber}`}
+          {t.lesson(n + 1, lessons[n].h1)}
+          {Number.isFinite(chapterNumber) && chapterNumber > 0 && t.chapter(chapterNumber)}
         </span>
       </span>
     </Link>
