@@ -12,7 +12,7 @@ const rank = (c: { lessonCount: number }) => (c.lessonCount > 0 ? 1 : 0);
 
 export const metadata: Metadata = {
   alternates: { canonical: "/cursos" },
-  title: "Todos los cursos de inglés profesional | aprendoingles.online",
+  title: "Todos los cursos de inglés profesional",
   description:
     "Más de 100 cursos de inglés especializados por sector profesional: negocios, marketing, tecnología, finanzas, derecho, medicina y mucho más. Encuentra el tuyo.",
   openGraph: {

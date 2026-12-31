@@ -15,6 +15,7 @@ import LessonPaywall from "@/components/lms/LessonPaywall";
 import { proOpen } from "@/lib/billing";
 import LessonPath from "@/components/lms/LessonPath";
 import type { PathLesson } from "@/components/lms/CoursePath";
+import { pageTitle } from "@/lib/page-title";
 
 type Params = { slug: string; lessonSlug: string };
 
@@ -34,7 +35,7 @@ export async function generateMetadata({
   ]);
   if (!lesson) return {};
   return {
-    title: lesson.title,
+    title: pageTitle(lesson.title),
     alternates: { canonical: `/cursos/${slug}/${lessonSlug}` },
     ...(course?.isPrivate && { robots: { index: false, follow: false } }),
     description: lesson.metaDescription,

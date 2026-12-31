@@ -21,7 +21,7 @@ export async function generateMetadata({
   if (!category) return {};
   const count = category.courses.length;
   return {
-    title: `Cursos de inglés para ${category.name} | aprendoingles.online`,
+    title: `Cursos de inglés para ${category.name}`,
     description: `${count} cursos de inglés especializados para profesionales de ${category.name}. Vocabulario, expresiones y situaciones reales de tu sector.`,
     alternates: { canonical: `/categorias/${slug}` },
     openGraph: {

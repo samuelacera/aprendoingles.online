@@ -27,6 +27,7 @@ import BottomBar from "@/components/lms/BottomBar";
 import CourseStart from "@/components/lms/CourseStart";
 import CoursePath, { PathBar } from "@/components/lms/CoursePath";
 import CourseCelebrities from "@/components/CourseCelebrities";
+import { pageTitle } from "@/lib/page-title";
 
 export async function generateStaticParams() {
   const courses = await getAllCourseSlugs();
@@ -42,7 +43,7 @@ export async function generateMetadata({
   const course = await getCourseBySlug(slug);
   if (!course) return {};
   return {
-    title: course.title,
+    title: pageTitle(course.title),
     alternates: { canonical: `/cursos/${slug}` },
     ...(course.isPrivate && { robots: { index: false, follow: false } }),
     description: course.metaDescription,

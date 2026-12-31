@@ -5,6 +5,7 @@ import { getAllBlogSlugs, getBlogPost } from "@/sanity/queries";
 import { urlForImage } from "@/sanity/image";
 import { categoryAccent } from "@/lib/categoryColors";
 import PortableTextBody from "@/components/PortableTextBody";
+import { pageTitle } from "@/lib/page-title";
 
 type Params = { slug: string };
 
@@ -21,7 +22,7 @@ export async function generateMetadata({
   const post = await getBlogPost(slug);
   if (!post) return {};
   return {
-    title: post.title,
+    title: pageTitle(post.title),
     alternates: { canonical: `/blog/${slug}` },
     description: post.metaDescription,
     openGraph: {

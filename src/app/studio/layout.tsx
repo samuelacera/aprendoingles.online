@@ -1,5 +1,5 @@
 export const metadata = {
-  title: "Studio | aprendoingles.online",
+  title: "Studio",
 };
 
 export default function StudioLayout({
