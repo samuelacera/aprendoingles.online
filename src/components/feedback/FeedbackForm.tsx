@@ -17,7 +17,6 @@ type Screen = number | "intro" | "done";
 export default function FeedbackForm() {
   const [screen, setScreen] = useState<Screen>("intro");
   const [answers, setAnswers] = useState<Answers>({});
-  const [id, setId] = useState("");
   const [pending, setPending] = useState<string[]>([]);
   const [website, setWebsite] = useState("");
   const [sending, setSending] = useState(false);
@@ -30,8 +29,7 @@ export default function FeedbackForm() {
     const t = setTimeout(() => {
       try {
         const d = JSON.parse(localStorage.getItem(DRAFT) ?? "null");
-        if (d?.id && d.answers && STEPS[d.screen]) {
-          setId(d.id);
+        if (d?.answers && STEPS[d.screen]) {
           setAnswers(d.answers);
           setScreen(d.screen);
         }
@@ -41,11 +39,11 @@ export default function FeedbackForm() {
   }, []);
 
   useEffect(() => {
-    if (typeof screen !== "number" || !id) return;
+    if (typeof screen !== "number") return;
     try {
-      localStorage.setItem(DRAFT, JSON.stringify({ id, screen, answers }));
+      localStorage.setItem(DRAFT, JSON.stringify({ screen, answers }));
     } catch {}
-  }, [id, screen, answers]);
+  }, [screen, answers]);
 
   // Each screen starts at the top, and is announced to screen readers.
   useEffect(() => {
@@ -58,11 +56,6 @@ export default function FeedbackForm() {
     setAnswers((a) => ({ ...a, [q.id]: value }));
     setPending((p) => p.filter((x) => x !== q.id));
   };
-
-  function start() {
-    setId(crypto.randomUUID());
-    setScreen(0);
-  }
 
   async function next(e: FormEvent) {
     e.preventDefault();
@@ -85,7 +78,7 @@ export default function FeedbackForm() {
       const res = await fetch("/api/v1/feedback", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id, answers, website }),
+        body: JSON.stringify({ answers, website }),
       });
       const json = await res.json().catch(() => null);
       if (!res.ok) throw new Error(json?.error?.message ?? "No se ha podido enviar. Inténtalo de nuevo.");
@@ -117,7 +110,7 @@ export default function FeedbackForm() {
           </p>
           <button
             type="button"
-            onClick={start}
+            onClick={() => setScreen(0)}
             className="mt-8 w-full rounded-full bg-gold px-10 py-4 text-lg font-semibold text-ink transition-colors hover:bg-gold-light sm:w-auto"
           >
             Empezar

@@ -1,7 +1,6 @@
 /**
  * User test questionnaire (/tu-opinion). One list for the form, the API and
- * the email. Answers are stored with the wording of their question, so old
- * answers stay readable when the questions change.
+ * the email.
  *
  * Wording rules: ask about what they did, not what they would do; never
  * suggest the answer; as much room for the bad as for the good.
@@ -21,7 +20,6 @@ export interface Question {
 }
 
 export type Answers = Record<string, string | string[] | number>;
-export type SavedAnswer = { id: string; question: string; answer: string };
 
 const TALKED = "Hablar con un personaje";
 const ifTalked = { id: "did", includes: TALKED };
