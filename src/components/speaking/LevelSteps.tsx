@@ -9,7 +9,7 @@ const top = (i: number) => FLOOR - 36 - i * RISE;
 const left = (i: number) => LEFT + i * STEP;
 
 /** The six levels as a pencil staircase: the learner on theirs, the flag on the next one. */
-export default function LevelSteps({ level, next, className = "" }: { level: Cefr; next: Cefr | null; className?: string }) {
+export default function LevelSteps({ level, next, label, className = "" }: { level: Cefr; next: Cefr | null; /** For a screen reader, if not in Spanish. */ label?: string; className?: string }) {
   const at = CEFR.indexOf(level);
   const outline = `M${LEFT} ${FLOOR}` + CEFR.map((_, i) => `V${top(i)}h${STEP}`).join("") + `V${FLOOR}z`;
   const x = left(at) + STEP / 2;
@@ -20,7 +20,7 @@ export default function LevelSteps({ level, next, className = "" }: { level: Cef
     <svg
       viewBox="0 0 360 282"
       role="img"
-      aria-label={`Escalera de niveles, del A1 al C2. Estás en el ${level}${next ? `; el siguiente es el ${next}` : ""}.`}
+      aria-label={label ?? `Escalera de niveles, del A1 al C2. Estás en el ${level}${next ? `; el siguiente es el ${next}` : ""}.`}
       fill="none"
       strokeLinecap="round"
       strokeLinejoin="round"

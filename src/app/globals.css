@@ -122,6 +122,12 @@ input:-webkit-autofill:focus {
   .path-draw {
     animation: pathDraw 1.4s ease-in-out;
   }
+  .ring-draw {
+    animation: ringDraw 0.6s ease-out backwards;
+  }
+}
+@keyframes ringDraw {
+  from { stroke-dasharray: 0 1000; }
 }
 @keyframes pathDraw {
   from { clip-path: inset(0 -20px 100% -20px); }

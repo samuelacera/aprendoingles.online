@@ -94,6 +94,7 @@ Las 67 prácticas tienen chuleta desde el 30-12-2026. Una práctica nueva necesi
 ## Resumen en su propia página (29-12-2026)
 - Al colgar, `VoicePractice` lleva a `/practica/<id de la sesión>`: primero espera la corrección (`PracticeGrading.tsx`, sondea `complete`) y después enseña el resumen (`PracticeReport.tsx`), que incluye la conversación entera.
 - Solo la abre su dueño (`lib/practice-session.ts`); sin sesión pide entrar. No se indexa.
+- **Orden del resumen (31-12-2026)**: de lo visual a lo descriptivo, como «Tu inglés». Medalla con un trozo por paso y tres datos, los pasos como camino (`PracticeSteps.tsx`), la próxima meta, la escalera de niveles con las seis notas y, al final, correcciones en bocadillos, aciertos y expresiones. Las citas «…» salen marcadas. Hay un solo botón principal: seguir si la misión está conseguida y la lección, hecha; si no, repetir.
 - El histórico de la lección enlaza a cada resumen. «Repetir» vuelve a la lección con `?practica=1`, que abre la llamada.
 
 ## «Tu inglés»: cómo habla el alumno en todas sus prácticas (30-12-2026)
