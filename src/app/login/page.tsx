@@ -23,11 +23,13 @@ export default async function LoginPage({
   const errorMessage =
     error === "auth" || error === "oauth"
       ? "No se pudo completar la autenticación. Inténtalo de nuevo."
-      : error?.toLowerCase().includes("invalid")
-        ? "Email o contraseña incorrectos. Si acabas de registrarte, confirma tu cuenta desde el email."
-        : error
-          ? "No se pudo iniciar sesión. Inténtalo de nuevo."
-          : null;
+      : error === "link"
+        ? "Este enlace ya se ha usado o ha caducado. Si ya confirmaste tu cuenta, entra con tu email y tu contraseña."
+        : error?.toLowerCase().includes("invalid")
+          ? "Email o contraseña incorrectos. Si acabas de registrarte, confirma tu cuenta desde el email."
+          : error
+            ? "No se pudo iniciar sesión. Inténtalo de nuevo."
+            : null;
 
   return (
     <section className="bg-background text-foreground min-h-[calc(100svh-64px)] flex items-center justify-center py-10 sm:py-16">

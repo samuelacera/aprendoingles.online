@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light only">
+<meta name="supported-color-schemes" content="light only">
+<title>Confirma tu cuenta de aprendoinglés</title>
+<style>
+  @media (max-width: 480px) {
+    .px { padding-left: 24px !important; padding-right: 24px !important; }
+    .h1 { font-size: 32px !important; }
+    .btn a { display: block !important; }
+  }
+</style>
+</head>
+<body style="margin:0;padding:0;background:#f1efea;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">Un clic y tu cuenta queda lista. El enlace dura una hora.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f1efea">
+<tr><td align="center" style="padding:32px 12px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;">
+
+  <tr><td class="px" bgcolor="#0a0a0b" style="background:#0a0a0b;border-radius:16px 16px 0 0;padding:32px 44px 40px;">
+    <p style="margin:0 0 40px;font:700 20px/1 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;letter-spacing:-.3px;color:#f5f4f1;">aprendo<span style="color:#c8a45c;">inglés</span></p>
+    <p style="margin:0 0 12px;font:600 12px/1.4 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:#c8a45c;">Tu cuenta</p>
+    <h1 class="h1" style="margin:0;font:400 40px/1.15 Georgia,'Times New Roman',serif;color:#f5f4f1;">Un clic y <em style="color:#dbbe82;">empezamos</em></h1>
+  </td></tr>
+  <tr><td height="4" bgcolor="#c8a45c" style="height:4px;line-height:4px;font-size:0;background:#c8a45c;">&nbsp;</td></tr>
+
+  <tr><td class="px" bgcolor="#ffffff" style="background:#ffffff;padding:36px 44px 40px;">
+    <p style="margin:0 0 28px;font:400 17px/1.6 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#18181b;">Ya casi tienes tu cuenta. Solo falta comprobar que este correo es tuyo y no de alguien que tecleó con prisas.</p>
+    <table role="presentation" class="btn" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td>
+      <a href="{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&amp;type=email&amp;next={{ .RedirectTo }}" style="display:inline-block;background:#c8a45c;border-radius:10px;padding:16px 32px;font:700 16px/1.2 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0a0a0b;text-align:center;text-decoration:none;">Confirmar mi cuenta</a>
+    </td></tr></table>
+    <p style="margin:16px 0 0;font:400 14px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#62626b;">El enlace dura una hora y sirve una sola vez.</p>
+  </td></tr>
+
+  <tr><td class="px" bgcolor="#faf8f4" style="background:#faf8f4;border-top:1px solid #e7e4dd;padding:32px 44px;">
+    <p style="margin:0 0 22px;font:400 22px/1.3 Georgia,'Times New Roman',serif;color:#18181b;">Y después, ¿qué?</p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+      <tr>
+        <td width="44" valign="top" style="padding:0 0 20px;font:400 26px/1.1 Georgia,'Times New Roman',serif;color:#a37f35;">1</td>
+        <td valign="top" style="padding:0 0 20px;font:400 15px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#62626b;"><strong style="color:#18181b;">Mide tu nivel</strong><br>Un test de 4 minutos adaptado a tu sector.</td>
+      </tr>
+      <tr>
+        <td width="44" valign="top" style="padding:0 0 20px;font:400 26px/1.1 Georgia,'Times New Roman',serif;color:#a37f35;">2</td>
+        <td valign="top" style="padding:0 0 20px;font:400 15px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#62626b;"><strong style="color:#18181b;">Elige tu curso</strong><br>El inglés de tu trabajo, no el de pedir un zumo de naranja.</td>
+      </tr>
+      <tr>
+        <td width="44" valign="top" style="padding:0 0 0px;font:400 26px/1.1 Georgia,'Times New Roman',serif;color:#a37f35;">3</td>
+        <td valign="top" style="padding:0 0 0px;font:400 15px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#62626b;"><strong style="color:#18181b;">Habla en voz alta</strong><br>Conversaciones con personajes que te escuchan y te contestan.</td>
+      </tr>
+    </table>
+  </td></tr>
+
+  <tr><td class="px" bgcolor="#ffffff" style="background:#ffffff;border-top:1px solid #e7e4dd;border-radius:0 0 16px 16px;padding:24px 44px 28px;">
+    <p style="margin:0 0 6px;font:400 13px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#62626b;">¿No funciona el botón? Copia este enlace en el navegador:</p>
+    <p style="margin:0;font:400 12px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;word-break:break-all;"><a href="{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&amp;type=email&amp;next={{ .RedirectTo }}" style="color:#7a5f24;">{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&amp;type=email&amp;next={{ .RedirectTo }}</a></p>
+  </td></tr>
+
+  <tr><td class="px" style="padding:24px 44px 0;">
+    <p style="margin:0 0 8px;font:400 13px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#62626b;">¿No has creado tú esta cuenta? Ignora este correo: sin ese clic no se activa nada.</p>
+    <p style="margin:0;font:400 13px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#62626b;"><a href="{{ .SiteURL }}" style="color:#62626b;">aprendoingles.online</a> &nbsp;·&nbsp; <a href="{{ .SiteURL }}/privacidad" style="color:#62626b;">Privacidad</a></p>
+  </td></tr>
+
+</table>
+</td></tr>
+</table>
+</body>
+</html>
