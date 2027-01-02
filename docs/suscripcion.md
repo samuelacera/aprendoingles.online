@@ -28,7 +28,7 @@ Con una clave de Stripe que no sea real (`sk_live_` o `rk_live_`), en producció
 
 ## IVA y condiciones de compra (02-01-2027)
 - El pago lleva `automatic_tax`: el precio no cambia y Stripe separa el IVA según la dirección de quien compra. Sin un registro de IVA en la cuenta de Stripe (Tax → Ubicaciones), calcula 0. En pruebas está el de España como vendedor pequeño: 21 % en la península y la UE; 0 % en Canarias y fuera de la UE.
-- `/condiciones-de-compra` da 404 hasta que se abra Pro, como `/precios`. El pago obliga a aceptarlas y a pedir el inicio inmediato (desistimiento de 14 días, con descuento de los minutos usados). Stripe exige tener la URL de condiciones en Configuración → Datos públicos.
+- `/condiciones-de-compra` da 404 hasta que se abra Pro, como `/precios`. El pago obliga a aceptarlas y a pedir el inicio inmediato (sin reembolsos: quien compra pide el acceso inmediato y renuncia al desistimiento; decisión de Samuel, 02-01-2027). Stripe exige tener la URL de condiciones en Configuración → Datos públicos.
 - Las condiciones prometen avisar 15 días antes de renovar el plan anual: hay que activar ese email en Stripe.
 - Los cursos a medida (49 €, cerrados) todavía no llevan IVA ni condiciones en el pago.
 

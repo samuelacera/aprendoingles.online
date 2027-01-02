@@ -85,8 +85,8 @@ export async function createPurchase(o: {
     // Needs the terms URL in Stripe → Settings → Public details.
     "consent_collection[terms_of_service]": "required",
     "custom_text[terms_of_service_acceptance][message]":
-      `Acepto las [condiciones de compra](${o.origin}${PURCHASE_TERMS}) y pido empezar ya. ` +
-      "Si desisto en los 14 días siguientes, pagaré solo la parte proporcional de los minutos que haya usado.",
+      `Acepto las [condiciones de compra](${o.origin}${PURCHASE_TERMS}) y pido el acceso inmediato. ` +
+      "Entiendo que, al empezar ya, pierdo el derecho de desistimiento y no hay reembolsos.",
     success_url: `${o.origin}/mi-cuenta?pago=${KIND[o.purchase].paid}`,
     cancel_url: `${o.origin}${o.purchase === "topup" ? "/mi-cuenta" : "/precios"}?pago=cancelado`,
   };

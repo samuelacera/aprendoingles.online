@@ -4,11 +4,11 @@ import { notFound } from "next/navigation";
 import LegalPage from "@/components/LegalPage";
 import { proOpen } from "@/lib/billing";
 import { COMPANY } from "@/lib/legal";
-import { CALL_MINUTES, INTERVIEW_PACK, PRICES, PRO_MINUTES, TOPUP_MINUTES, price } from "@/lib/plans";
+import { CALL_MINUTES, FREE_CALLS, INTERVIEW_PACK, PRICES, PRO_MINUTES, TOPUP_MINUTES, price } from "@/lib/plans";
 
 export const metadata: Metadata = {
   title: "Condiciones de compra",
-  description: "Precios, pago, renovación, cancelación y devoluciones de aprendoinglés Pro, las recargas y los packs.",
+  description: "Precios, pago, renovación, cancelación y reembolsos de aprendoinglés Pro, las recargas y los packs.",
   alternates: { canonical: "/condiciones-de-compra" },
 };
 
@@ -18,7 +18,7 @@ export default function Page() {
   return (
     <LegalPage
       title="Condiciones de compra"
-      summary="el precio que ves lleva el IVA incluido, cancelas cuando quieras desde «Mi cuenta» y tienes 14 días para echarte atrás."
+      summary="el precio que ves lleva el IVA incluido, cancelas cuando quieras desde «Mi cuenta» y, como el acceso es inmediato, no hay reembolsos."
     >
       <h2>Quién te vende</h2>
       <p>
@@ -64,24 +64,15 @@ export default function Page() {
         <li>Si cambia el precio, te avisamos con al menos 30 días. El nuevo solo se aplica a partir de la siguiente renovación, y puedes cancelar antes.</li>
       </ul>
 
-      <h2>Tienes 14 días para echarte atrás</h2>
+      <h2>No hay reembolsos</h2>
       <p>
-        Si compras como consumidor, puedes desistir en los 14 días naturales siguientes a la compra, sin dar motivos.
-        Escríbenos a {email} desde el email de tu cuenta y di que quieres desistir; puedes usar el modelo de abajo. Te
-        confirmaremos que lo hemos recibido.
-      </p>
-      <ul>
-        <li><strong>Si no has hecho ninguna llamada,</strong> te devolvemos todo lo que has pagado.</li>
-        <li><strong>Si ya has hecho llamadas,</strong> descontamos solo la parte proporcional: los minutos usados respecto a los incluidos en lo que has pagado. Por eso al comprar te pedimos que confirmes que quieres empezar ya.</li>
-      </ul>
-      <p>
-        Devolvemos el dinero a la misma tarjeta en un máximo de 14 días desde que nos lo comunicas. Al hacerlo, el acceso
-        y los minutos de esa compra se desactivan.
+        Lo que compras es contenido y servicio digital que se activa al momento. Por eso, antes de pagar te pedimos que
+        solicites el acceso inmediato y que aceptes que, al empezar, pierdes el derecho de desistimiento de 14 días. A
+        partir de ahí no devolvemos el importe, aunque no uses todos los minutos o canceles antes de que acabe el periodo.
       </p>
       <p>
-        <strong>Modelo de desistimiento:</strong> «A la atención de {COMPANY.name}, {COMPANY.address}, {COMPANY.email}.
-        Comunico que desisto de mi compra de [producto], hecha el [fecha]. Nombre: […]. Email de la cuenta: […]. Fecha:
-        […]».
+        Si tienes dudas, prueba antes: la primera lección de cada curso y {FREE_CALLS} llamadas son gratis. Esto no afecta
+        a los derechos que la ley te reconoce como consumidor y a los que no se puede renunciar.
       </p>
 
       <h2>Si algo no funciona</h2>

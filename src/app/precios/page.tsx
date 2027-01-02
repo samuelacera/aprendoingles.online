@@ -43,6 +43,10 @@ const QUESTIONS = [
     q: "¿Cómo cancelo?",
     a: "Desde «Mi cuenta», en dos clics. Mantienes Pro hasta el final de lo que ya has pagado.",
   },
+  {
+    q: "¿Hay reembolsos?",
+    a: `No: el acceso es inmediato. Por eso puedes probar antes, gratis, la primera lección de cada curso y ${FREE_CALLS} llamadas.`,
+  },
 ];
 
 function List({ items }: { items: string[] }) {
