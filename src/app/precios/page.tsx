@@ -5,7 +5,7 @@ import BillingButton from "@/components/billing/BillingButton";
 import PlanPicker from "@/components/billing/PlanPicker";
 import { proOpen } from "@/lib/billing";
 import { testPayments } from "@/lib/stripe";
-import { CALL_MINUTES, FREE_CALLS, INTERVIEW_PACK, PRICES, PRO_MINUTES, TOPUP_MINUTES, price } from "@/lib/plans";
+import { CALL_MINUTES, FREE_CALLS, INTERVIEW_PACK, PRICES, PRO_MINUTES, PURCHASE_TERMS, TOPUP_MINUTES, price } from "@/lib/plans";
 
 export const metadata: Metadata = {
   title: "Precios de aprendoinglés Pro",
@@ -125,7 +125,10 @@ export default function PricingPage() {
             <BillingButton action="interview" secondary>
               Preparar mi entrevista
             </BillingButton>
-            <p className="mt-3 text-xs text-foreground/60">IVA incluido. Sin suscripción.</p>
+            <p className="mt-3 text-xs text-foreground/60">
+              IVA incluido. Sin suscripción.{" "}
+              <Link href={PURCHASE_TERMS} target="_blank" className="text-gold underline">Condiciones de compra</Link>.
+            </p>
           </div>
         </div>
 

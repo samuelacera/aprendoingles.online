@@ -1,7 +1,7 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { grantsAccess } from "@/lib/access";
 import { stripe } from "@/lib/stripe";
-import { INTERVIEW_PACK, PRICES, TOPUP_MINUTES, type Purchase } from "@/lib/plans";
+import { INTERVIEW_PACK, PRICES, PURCHASE_TERMS, TOPUP_MINUTES, type Purchase } from "@/lib/plans";
 
 /**
  * aprendoinglés Pro on the web: Stripe Checkout, customer portal and the
@@ -79,11 +79,21 @@ export async function createPurchase(o: {
     client_reference_id: o.userId,
     "metadata[user_id]": o.userId,
     "metadata[kind]": KIND[o.purchase].kind,
+    // Prices include VAT: Stripe works out the part that is tax from the
+    // buyer's address (needs the tax registration in the Stripe account).
+    "automatic_tax[enabled]": "true",
+    // Needs the terms URL in Stripe → Settings → Public details.
+    "consent_collection[terms_of_service]": "required",
+    "custom_text[terms_of_service_acceptance][message]":
+      `Acepto las [condiciones de compra](${o.origin}${PURCHASE_TERMS}) y pido empezar ya. ` +
+      "Si desisto en los 14 días siguientes, pagaré solo la parte proporcional de los minutos que haya usado.",
     success_url: `${o.origin}/mi-cuenta?pago=${KIND[o.purchase].paid}`,
     cancel_url: `${o.origin}${o.purchase === "topup" ? "/mi-cuenta" : "/precios"}?pago=cancelado`,
   };
-  if (sub?.stripe_customer_id) params.customer = sub.stripe_customer_id;
-  else if (o.email) params.customer_email = o.email;
+  if (sub?.stripe_customer_id) {
+    params.customer = sub.stripe_customer_id;
+    params["customer_update[address]"] = "auto";
+  } else if (o.email) params.customer_email = o.email;
 
   if (o.purchase === "topup" || o.purchase === "interview") {
     params.mode = "payment";

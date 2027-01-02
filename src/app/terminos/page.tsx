@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import LegalPage from "@/components/LegalPage";
+import { proOpen } from "@/lib/billing";
 import { COMPANY } from "@/lib/legal";
+import { PURCHASE_TERMS } from "@/lib/plans";
 
 export const metadata: Metadata = {
   title: "Términos de uso",
@@ -44,7 +46,15 @@ export default function Page() {
 
       <h2>Precios y solicitudes</h2>
       <p>
-        Hoy puedes crear la cuenta y usar los cursos marcados como gratis sin pagar. Pedir un curso que aún no existe es
+        {proOpen() ? (
+          <>
+            Puedes crear la cuenta y usar lo que está marcado como gratis sin pagar. El plan Pro, las recargas y los
+            packs tienen sus propias <Link href={PURCHASE_TERMS}>condiciones de compra</Link>.
+          </>
+        ) : (
+          "Hoy puedes crear la cuenta y usar los cursos marcados como gratis sin pagar."
+        )}{" "}
+        Pedir un curso que aún no existe es
         una solicitud: no te compromete a comprarlo ni a nosotros a crearlo hasta que lo confirmemos contigo por escrito.
         Antes de cualquier pago verás el precio final con impuestos, las condiciones de compra y tu derecho de
         desistimiento.

@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { proOpen } from "@/lib/billing";
+import { PURCHASE_TERMS } from "@/lib/plans";
 import { EXPERIENCES } from "@/lib/experiences";
 import { getSitemapData, getBlogPosts, getAllCategorySlugs } from "@/sanity/queries";
 
@@ -56,6 +57,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   if (proOpen()) {
     staticPages.push({ url: `${BASE_URL}/precios`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.9 });
+    staticPages.push({ url: `${BASE_URL}${PURCHASE_TERMS}`, changeFrequency: "yearly", priority: 0.2 });
   }
 
   const blogPages: MetadataRoute.Sitemap = blogPosts.map((p) => ({

@@ -24,10 +24,18 @@ Suscripción con minutos de llamadas. Cerrada mientras no estén `PRO_OPEN=1`, `
 | `supabase/migrations/007_pro_minutes.sql` | Recargas y segundos pagados con ellas |
 
 ## Pagos de prueba en la web pública
-Con una clave de Stripe que no sea `sk_live_`, en producción solo pueden comprar los correos de `STRIPE_TESTERS` (separados por comas). Sin ese freno, la tarjeta de prueba de Stripe daría Pro y minutos de voz a cualquiera. El resto ve los precios con un aviso.
+Con una clave de Stripe que no sea real (`sk_live_` o `rk_live_`), en producción solo pueden comprar los correos de `STRIPE_TESTERS` (separados por comas). Sin ese freno, la tarjeta de prueba de Stripe daría Pro y minutos de voz a cualquiera. El resto ve los precios con un aviso.
+
+## IVA y condiciones de compra (02-01-2027)
+- El pago lleva `automatic_tax`: el precio no cambia y Stripe separa el IVA según la dirección de quien compra. Sin un registro de IVA en la cuenta de Stripe (Tax → Ubicaciones), calcula 0. En pruebas está el de España como vendedor pequeño: 21 % en la península y la UE; 0 % en Canarias y fuera de la UE.
+- `/condiciones-de-compra` da 404 hasta que se abra Pro, como `/precios`. El pago obliga a aceptarlas y a pedir el inicio inmediato (desistimiento de 14 días, con descuento de los minutos usados). Stripe exige tener la URL de condiciones en Configuración → Datos públicos.
+- Las condiciones prometen avisar 15 días antes de renovar el plan anual: hay que activar ese email en Stripe.
+- Los cursos a medida (49 €, cerrados) todavía no llevan IVA ni condiciones en el pago.
 
 ## Para abrirlo
-1. ~~Ejecutar las migraciones 006 y 007 en Supabase~~ (hecho el 26-12-2026).
-2. En Stripe real: productos con las mismas claves, portal, nombre público y webhook a `https://aprendoingles.online/api/v1/webhooks/stripe` con `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `checkout.session.completed`, `checkout.session.expired` y `payment_intent.canceled`.
-3. En Vercel: las tres variables, y volver a desplegar (las páginas de curso son estáticas).
-4. Antes: condiciones, desistimiento, privacidad y cookies publicadas, e IVA revisado con la asesoría.
+1. ~~Migraciones 006 y 007 en Supabase~~ (26-12-2026).
+2. ~~Stripe real: productos, webhook `web-aprendoingles` y las dos claves en Vercel~~ (02-01-2027).
+3. En Stripe real: registro de IVA y dirección fiscal, portal del cliente, URL de condiciones y de privacidad, nombre público y aviso de renovación.
+4. Visto bueno de la asesoría a las condiciones, el IVA y las facturas. Después, poner al día `LEGAL_UPDATED`.
+5. Vercel en plan Pro (el gratuito no permite uso comercial).
+6. `PRO_OPEN=1` en Vercel, volver a desplegar (las páginas de curso son estáticas) y una compra real de prueba, con su devolución.

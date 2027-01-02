@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { PRICES, price } from "@/lib/plans";
+import Link from "next/link";
+import { PRICES, PURCHASE_TERMS, price } from "@/lib/plans";
 import BillingButton from "./BillingButton";
 
 const perMonth = price(Math.round((PRICES.annual.eur / 12) * 100) / 100);
@@ -47,7 +48,8 @@ export default function PlanPicker() {
         <BillingButton action={plan}>Hacerme Pro</BillingButton>
       </div>
       <p className="mt-3 text-xs text-foreground/60">
-        IVA incluido. Se renueva solo cada {plan === "annual" ? "año" : "mes"} y lo cancelas cuando quieras desde «Mi cuenta».
+        IVA incluido. Se renueva solo cada {plan === "annual" ? "año" : "mes"} y lo cancelas cuando quieras desde «Mi cuenta».{" "}
+        <Link href={PURCHASE_TERMS} target="_blank" className="text-gold underline">Condiciones de compra</Link>.
       </p>
     </div>
   );

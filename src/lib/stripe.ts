@@ -6,7 +6,7 @@ const API_VERSION = "2026-12-16.endive";
  * (and real voice minutes), so only the emails in STRIPE_TESTERS can pay.
  */
 export const testPayments = () =>
-  process.env.VERCEL_ENV === "production" && !process.env.STRIPE_SECRET_KEY?.startsWith("sk_live_");
+  process.env.VERCEL_ENV === "production" && !/^(sk|rk)_live_/.test(process.env.STRIPE_SECRET_KEY ?? "");
 
 export function canPay(email: string | undefined) {
   if (!testPayments()) return true;

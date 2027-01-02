@@ -26,6 +26,9 @@ export const PRICES = {
   interview: { lookupKey: "pack_entrevista", eur: 19 },
 } as const;
 
+/** Purchase terms. Like /precios, 404 until Pro opens. */
+export const PURCHASE_TERMS = "/condiciones-de-compra";
+
 export type Purchase = keyof typeof PRICES;
 
 /** "14,99 €" · "119 €"; inside a course in English, "€14.99" · "€119". */
